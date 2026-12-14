@@ -109,3 +109,22 @@ export const hitSlop = { top: 8, bottom: 8, left: 8, right: 8 } as const;
 export const minTouch = 44;
 
 export type TypeVariant = keyof typeof type;
+
+export const shadow = {
+  card: '0 1px 2px rgba(21,25,28,0.05)',
+  raised: '0 6px 20px rgba(21,25,28,0.08)',
+  overlay: '0 12px 32px rgba(21,25,28,0.18)',
+} as const;
+
+/** Hero surface (the only dark area). */
+export const hero = {
+  bg: palette.green900,
+  text: palette.white,
+  textMuted: 'rgba(255,255,255,0.68)',
+  track: 'rgba(255,255,255,0.14)',
+  bar: 'rgba(255,255,255,0.88)',
+  barOver: '#F08A5D',
+  future: 'rgba(255,255,255,0.22)',
+  pill: 'rgba(255,255,255,0.10)',
+  accent: palette.green500,
+} as const;

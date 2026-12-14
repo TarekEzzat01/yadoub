@@ -1,9 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
-import { Platform } from 'react-native';
-import { openDatabaseAsync } from 'expo-sqlite';
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import migrations from '../../drizzle/migrations';
-import { getDb, DB_NAME } from './db';
+import { getDb, initDb } from './db';
 import type { Db } from './repo';
 
 interface DataCtx {
@@ -17,12 +15,10 @@ interface DataCtx {
 const Ctx = createContext<DataCtx | null>(null);
 
 export function DataProvider({ children, fallback }: { children: ReactNode; fallback?: ReactNode }) {
-  // Web: the SQLite wasm worker must finish loading before sync calls work.
-  const [ready, setReady] = useState(Platform.OS !== 'web');
+  const [ready, setReady] = useState(false);
   useEffect(() => {
-    if (ready) return;
-    openDatabaseAsync(DB_NAME).then(() => setReady(true));
-  }, [ready]);
+    initDb().then(() => setReady(true));
+  }, []);
   if (!ready) return <>{fallback ?? null}</>;
   return <DataProviderInner fallback={fallback}>{children}</DataProviderInner>;
 }

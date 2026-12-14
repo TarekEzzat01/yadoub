@@ -15,6 +15,8 @@ import { applyDirection, getLang, onLangChange } from '../i18n';
 import { colors } from '../design/tokens';
 import { DataProvider, useData } from '../data/store';
 import { seedDemo } from '../data/seed';
+import { runFollowUps } from '../data/ingest';
+import { CaptureToastHost } from '../components/CaptureToast';
 
 const DEMO = process.env.EXPO_PUBLIC_DEMO === '1';
 
@@ -22,8 +24,12 @@ function DemoSeeder({ children }: { children: React.ReactNode }) {
   const { db, refresh } = useData();
   const [ready, setReady] = useState(!DEMO);
   useEffect(() => {
-    if (!DEMO) return;
+    if (!DEMO) {
+      runFollowUps(db);
+      return;
+    }
     seedDemo(db).then(() => {
+      runFollowUps(db);
       refresh();
       setReady(true);
     });
@@ -64,6 +70,7 @@ export default function RootLayout() {
             </Stack>
           </DemoSeeder>
         </DataProvider>
+        <CaptureToastHost />
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

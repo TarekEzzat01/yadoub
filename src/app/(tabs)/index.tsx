@@ -1,180 +1,276 @@
-import { ScrollView, View, Pressable, StyleSheet } from 'react-native';
+import { useRef } from 'react';
+import { ScrollView, View, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Text, Money, Card, Row, Stack, ProgressBar, BankBadge, SectionHeader, Button } from '../../design/ui';
+import Animated, { FadeInDown } from 'react-native-reanimated';
+import { Text, Row, Stack, BankBadge, Money } from '../../design/ui';
 import { Icon } from '../../design/icons';
-import { colors, space, radius, minTouch } from '../../design/tokens';
+import { colors, space, radius, hero, font, minTouch } from '../../design/tokens';
+import { duration, stagger } from '../../design/motion';
 import { t, tr } from '../../i18n';
 import { formatAmount } from '../../core/money';
 import { BANKS } from '../../core/parser/banks';
-import { useQuery } from '../../data/store';
-import { homeModel } from '../../data/selectors';
-import { TxRow, formatDay } from '../../components/TxRow';
-import { ReviewCardView } from '../../components/ReviewCard';
+import { useData, useQuery } from '../../data/store';
+import { homeModel, runwayModel } from '../../data/selectors';
+import { TxRow, formatDay, merchantLabel } from '../../components/TxRow';
+import { ReviewDeck } from '../../components/ReviewDeck';
+import { Runway } from '../../components/Runway';
+import { AnimatedNumber } from '../../components/AnimatedNumber';
+import { PressableScale } from '../../components/PressableScale';
+import { showToast } from '../../components/CaptureToast';
+import { ingestMessage } from '../../data/ingest';
+import * as R from '../../data/repo';
+import { DEMO_INCOMING } from '../../data/demoIncoming';
 import type { BankCode } from '../../core/types';
+
+const DEMO = process.env.EXPO_PUBLIC_DEMO === '1';
+const enter = (i: number) => FadeInDown.delay(Math.min(i, stagger.max) * stagger.step).duration(duration.slow);
 
 export default function Home() {
   const insets = useSafeAreaInsets();
   const m = useQuery((db) => homeModel(db));
+  const rw = useQuery((db) => runwayModel(db));
+  const allCards = useQuery((db) => R.openReviewCards(db, 50));
   const s = m.summary;
-  const next = m.upcoming[0];
   const hour = new Date().getHours();
   const accountsById = new Map(m.accounts.map((a) => [a.id, a]));
 
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ paddingTop: insets.top + space.lg, paddingHorizontal: space.xl, paddingBottom: space.xxxl, gap: space.lg }}>
-      {/* Header */}
-      <Row style={{ justifyContent: 'space-between' }}>
-        <Stack gap={0}>
-          <Text variant="footnote" tone="secondary">
-            {s.daysLeft <= 1 ? t('home.salaryToday') : t('home.salaryIn', { n: s.daysLeft })}
-          </Text>
-          <Text variant="title2" accessibilityRole="header">
-            {hour < 12 ? t('home.greetingMorning') : t('home.greetingEvening')}
-          </Text>
-        </Stack>
-        <Pressable accessibilityRole="button" accessibilityLabel={tr({ ar: 'المدفوعات الجاية', en: 'Upcoming payments' })} onPress={() => router.push('/upcoming')} style={styles.iconBtn}>
-          <Icon name="calendar" size={20} />
-        </Pressable>
-      </Row>
-
-      {/* Hero */}
-      <Card raised>
-        {s.hasIncome ? (
-          <Stack gap={space.md}>
-            <Stack gap={0}>
-              <Text variant="footnote" tone="secondary">
-                {t('home.remaining')}
-              </Text>
-              <Money halalas={s.remaining} variant="display" unitVariant="headline" tone={s.remaining < 0 ? 'alert' : 'primary'} />
-            </Stack>
-            <ProgressBar value={s.used} color={s.used > 0.9 ? colors.alert : colors.accentBright} />
-            <Row style={{ justifyContent: 'space-between' }}>
-              <Text variant="footnote" tone="secondary">
-                {t('home.spentOf', { spent: formatAmount(s.spent + s.committed, { decimals: 0 }), income: formatAmount(s.income, { decimals: 0 }) })}
-              </Text>
-              <Text variant="footnote" tone="secondary">{`${Math.round(s.used * 100)}%`}</Text>
+    <View style={{ flex: 1, backgroundColor: colors.bg }}>
+      <ScrollView contentContainerStyle={{ paddingBottom: 120 }} showsVerticalScrollIndicator={false}>
+        {/* ── Hero: the month ── */}
+        <View style={[styles.hero, { paddingTop: insets.top + space.md }]}>
+          <Row style={{ justifyContent: 'space-between' }}>
+            <View style={styles.logo} accessibilityLabel="يادوب">
+              <Text style={styles.logoY}>Y</Text>
+            </View>
+            <Row gap={space.sm}>
+              <HeroIcon name="calendar" label={tr({ ar: 'المدفوعات الجاية', en: 'Upcoming' })} onPress={() => router.push('/upcoming')} />
+              <HeroIcon name="settings" label={t('tabs.settings')} onPress={() => router.push('/settings')} />
             </Row>
+          </Row>
+
+          <Animated.View entering={enter(0)} style={{ marginTop: space.lg }}>
+            <Text variant="footnote" style={{ color: hero.textMuted }}>
+              {hour < 12 ? t('home.greetingMorning') : t('home.greetingEvening')} · {s.daysLeft <= 1 ? t('home.salaryToday') : t('home.salaryIn', { n: s.daysLeft })}
+            </Text>
+            <Text variant="callout" style={{ color: hero.text, marginTop: space.xs }}>
+              {t('home.remaining')}
+            </Text>
+            <Row gap={space.sm} align="flex-end" style={{ marginTop: -2 }}>
+              <AnimatedNumber value={s.hasIncome ? s.remaining : 0} style={styles.bigNumber} decimals={0} />
+              <Text variant="headline" style={{ color: hero.textMuted, marginBottom: 10 }}>
+                {t('common.sar')}
+              </Text>
+            </Row>
+          </Animated.View>
+
+          <Animated.View entering={enter(1)} style={{ marginTop: space.lg }}>
+            <Runway days={rw.days} dailyBudgetH={rw.dailyBudgetH} />
+          </Animated.View>
+
+          <Animated.View entering={enter(2)}>
             <Row style={styles.allowance}>
-              <Text variant="callout" style={{ flex: 1 }}>
+              <View style={styles.allowanceDot} />
+              <Text variant="callout" style={{ color: hero.text, flex: 1 }}>
                 {t('home.todayAllowance')}
               </Text>
-              <Money halalas={s.todayAllowance} variant="title3" tone="accent" />
-            </Row>
-          </Stack>
-        ) : (
-          <Stack gap={space.md}>
-            <Text variant="callout">{t('home.noSalary')}</Text>
-            <Button label={t('home.setSalary')} onPress={() => router.push('/settings/salary')} />
-          </Stack>
-        )}
-      </Card>
-
-      {/* Needs an answer */}
-      {m.reviewCards.length > 0 && (
-        <Stack gap={space.sm}>
-          <Text variant="headline">{t('home.needsAnswer')}</Text>
-          {m.reviewCards.map((c) => (
-            <ReviewCardView key={c.id} card={c} />
-          ))}
-        </Stack>
-      )}
-
-      {/* Installments strip */}
-      {m.installmentsThisMonthCount > 0 && (
-        <Pressable accessibilityRole="button" onPress={() => router.push('/debts')} style={styles.bnpl}>
-          <View style={{ flexDirection: 'row' }}>
-            <BankBadge bank="tabby" size={32} />
-            <View style={{ marginStart: -8, borderRadius: 11, borderWidth: 2, borderColor: colors.alertSoft }}>
-              <BankBadge bank="tamara" size={30} />
-            </View>
-          </View>
-          <Stack gap={0} style={{ flex: 1 }}>
-            <Text variant="calloutStrong">{t('home.installmentsThisMonth', { amount: formatAmount(m.installmentsThisMonthH) })}</Text>
-            {next ? (
-              <Text variant="caption" tone="alertInk">
-                {t('home.installmentsDetail', {
-                  n: m.installmentsThisMonthCount,
-                  when: formatDay(next.dueDate + 'T12:00:00'),
-                  provider: tr({ ar: BANKS[next.plan.provider].nameAr, en: BANKS[next.plan.provider].nameEn }),
-                  amount: formatAmount(next.amountH),
-                })}
+              <AnimatedNumber value={s.todayAllowance} style={styles.allowanceNum} decimals={0} />
+              <Text variant="footnote" style={{ color: hero.textMuted }}>
+                {t('common.sar')}
               </Text>
-            ) : null}
-          </Stack>
-          <Icon name="chevron" size={18} color={colors.alertInk} />
-        </Pressable>
-      )}
+            </Row>
+          </Animated.View>
+        </View>
 
-      {/* Cards */}
-      <Stack gap={space.md}>
-        <SectionHeader title={t('home.cards')} action={t('home.addBank')} onAction={() => router.push('/settings/banks')} />
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
-          {m.accounts.map((a) => {
-            const b = BANKS[a.bank as BankCode];
-            const credit = a.kind === 'credit';
-            return (
-              <View key={a.id} style={[styles.bankCard, { backgroundColor: b.hue }]} accessible accessibilityLabel={`${b.nameAr} ${a.last4 ?? ''}`}>
-                <Row style={{ justifyContent: 'space-between' }}>
-                  <Text variant="micro" tone="onAccent">
-                    {tr({ ar: b.nameAr, en: b.nameEn })}
+        <View style={styles.body}>
+          {DEMO ? <DemoTrigger /> : null}
+
+          {/* ── Needs an answer (deck) ── */}
+          {allCards.length > 0 && (
+            <Animated.View entering={enter(3)}>
+              <ReviewDeck cards={allCards} total={allCards.length} />
+            </Animated.View>
+          )}
+
+          {/* ── Upcoming payments (timeline) ── */}
+          {m.upcoming.length > 0 && (
+            <Animated.View entering={enter(4)}>
+              <Row style={{ justifyContent: 'space-between', marginBottom: space.sm }}>
+                <Text variant="headline">{tr({ ar: 'الأقساط الجاية', en: 'Upcoming installments' })}</Text>
+                <PressableScale onPress={() => router.push('/debts')} hitSlop={10} accessibilityRole="link">
+                  <Text variant="footnote" tone="accent" style={{ fontFamily: font.semibold }}>
+                    {tr({ ar: `${formatAmount(m.installmentsThisMonthH)} ر.س الشهر ده`, en: `SAR ${formatAmount(m.installmentsThisMonthH)} this month` })}
                   </Text>
-                  {a.network ? (
-                    <View style={styles.network}>
-                      <Text variant="micro" style={{ color: b.hue, fontSize: 9 }}>
-                        {a.network}
+                </PressableScale>
+              </Row>
+              <View style={styles.group}>
+                {m.upcoming.slice(0, 3).map((u, i) => {
+                  const d = new Date(u.dueDate + 'T12:00:00');
+                  const soon = (d.getTime() - Date.now()) / 86400_000 < 2;
+                  return (
+                    <PressableScale key={u.id} onPress={() => router.push('/debts')} style={[styles.upRow, i > 0 && styles.hair]} accessibilityLabel={`${u.plan.merchantName} ${formatAmount(u.amountH)} ${formatDay(u.dueDate + 'T12:00:00')}`}>
+                      <View style={[styles.dateChip, soon && { backgroundColor: colors.alertSoft }]}>
+                        <Text variant="title3" tone={soon ? 'alert' : 'primary'} style={{ lineHeight: 24 }}>
+                          {d.getDate()}
+                        </Text>
+                        <Text variant="micro" tone={soon ? 'alert' : 'secondary'} style={{ fontSize: 10 }}>
+                          {d.toLocaleDateString(tr({ ar: 'ar-SA-u-ca-gregory-nu-latn', en: 'en-US' }), { month: 'short' })}
+                        </Text>
+                      </View>
+                      <Stack gap={0} style={{ flex: 1 }}>
+                        <Text variant="calloutStrong" numberOfLines={1}>
+                          {u.plan.merchantName ?? BANKS[u.plan.provider].nameAr}
+                        </Text>
+                        <Row gap={space.xs}>
+                          <BankBadge bank={u.plan.provider} size={16} />
+                          <Text variant="caption" tone="secondary">
+                            {tr({ ar: `قسط ${u.seq} من ${u.plan.count}`, en: `Payment ${u.seq} of ${u.plan.count}` })}
+                          </Text>
+                        </Row>
+                      </Stack>
+                      <Money halalas={u.amountH} variant="calloutStrong" unit="none" />
+                    </PressableScale>
+                  );
+                })}
+              </View>
+            </Animated.View>
+          )}
+
+          {/* ── Wallet ── */}
+          <Animated.View entering={enter(5)}>
+            <Row style={{ justifyContent: 'space-between', marginBottom: space.sm }}>
+              <Text variant="headline">{t('home.cards')}</Text>
+              <PressableScale onPress={() => router.push('/settings/banks')} hitSlop={10} accessibilityRole="link">
+                <Text variant="footnote" tone="accent" style={{ fontFamily: font.semibold }}>
+                  {t('home.addBank')}
+                </Text>
+              </PressableScale>
+            </Row>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm, paddingEnd: space.xl }} style={{ marginHorizontal: -space.xl, paddingHorizontal: space.xl }}>
+              {m.accounts.map((a) => {
+                const b = BANKS[a.bank as BankCode];
+                return (
+                  <PressableScale key={a.id} style={[styles.bankCard, { backgroundColor: b.hue }]} accessibilityLabel={`${b.nameAr} ${a.last4 ?? ''}`}>
+                    <View style={styles.bankGloss} />
+                    <Row style={{ justifyContent: 'space-between' }}>
+                      <Text variant="calloutStrong" tone="onAccent">
+                        {tr({ ar: b.nameAr, en: b.nameEn })}
                       </Text>
-                    </View>
-                  ) : null}
-                </Row>
-                <Stack gap={0}>
-                  <Text variant="caption" tone="onAccent" style={{ opacity: 0.75, writingDirection: 'ltr' }}>{a.last4 ? `•••• ${a.last4}` : ' '}</Text>
-                  {a.balanceH === null ? (
-                    <Text variant="caption" tone="onAccent" style={{ opacity: 0.85 }}>
-                      {tr({ ar: 'الرصيد؟', en: 'Balance?' })}
-                    </Text>
-                  ) : (
-                    <Stack gap={0}>
-                      {credit ? (
-                        <Text variant="caption" tone="onAccent" style={{ opacity: 0.75, fontSize: 10 }}>
-                          {tr({ ar: 'المتاح', en: 'Available' })}
+                      {a.network ? (
+                        <Text variant="micro" tone="onAccent" style={{ opacity: 0.9, fontStyle: a.network === 'VISA' ? 'italic' : 'normal' }}>
+                          {a.network}
                         </Text>
                       ) : null}
-                      <Money halalas={a.balanceH} variant="calloutStrong" tone="onAccent" unit="none" />
-                    </Stack>
-                  )}
-                </Stack>
-              </View>
-            );
-          })}
-        </ScrollView>
-      </Stack>
+                    </Row>
+                    <View>
+                      <Text variant="caption" tone="onAccent" style={{ opacity: 0.7 }}>
+                        {a.kind === 'credit' ? tr({ ar: 'المتاح', en: 'Available' }) : tr({ ar: 'الرصيد', en: 'Balance' })}
+                      </Text>
+                      {a.balanceH === null ? (
+                        <Text variant="calloutStrong" tone="onAccent">
+                          {tr({ ar: 'حدّد الرصيد', en: 'Set balance' })}
+                        </Text>
+                      ) : (
+                        <Money halalas={a.balanceH} variant="title3" tone="onAccent" unitVariant="caption" />
+                      )}
+                      <Text variant="caption" tone="onAccent" style={{ opacity: 0.7, writingDirection: 'ltr', textAlign: 'right' }}>
+                        {a.last4 ? `•••• ${a.last4}` : ' '}
+                      </Text>
+                    </View>
+                  </PressableScale>
+                );
+              })}
+            </ScrollView>
+          </Animated.View>
 
-      {/* Recent */}
-      <Stack gap={space.xs}>
-        <Row style={{ justifyContent: 'space-between', marginBottom: space.xs }}>
-          <Text variant="headline">{t('home.recent')}</Text>
-          <Pressable onPress={() => router.push('/transactions')} hitSlop={10} accessibilityRole="link">
-            <Text variant="footnote" tone="accent">
-              {t('common.seeAll')}
-            </Text>
-          </Pressable>
-        </Row>
+          {/* ── Recent ── */}
+          <Animated.View entering={enter(6)}>
+            <Row style={{ justifyContent: 'space-between' }}>
+              <Text variant="headline">{t('home.recent')}</Text>
+              <PressableScale onPress={() => router.push('/transactions')} hitSlop={10} accessibilityRole="link">
+                <Text variant="footnote" tone="accent" style={{ fontFamily: font.semibold }}>
+                  {t('common.seeAll')}
+                </Text>
+              </PressableScale>
+            </Row>
+            <Row gap={space.xs} style={{ marginTop: 2, marginBottom: space.xs }}>
+              <Icon name="sparkle" size={14} color={colors.accent} />
+              <Text variant="caption" tone="secondary">
+                {t('home.recentHint')}
+              </Text>
+            </Row>
+            {m.recent.map((x, i) => (
+              <TxRow key={x.id} tx={x} account={x.accountId ? accountsById.get(x.accountId) : null} showBorder={i < m.recent.length - 1} onPress={() => router.push({ pathname: '/transaction/[id]', params: { id: x.id } })} />
+            ))}
+          </Animated.View>
+        </View>
+      </ScrollView>
+    </View>
+  );
+}
+
+function HeroIcon({ name, label, onPress }: { name: string; label: string; onPress: () => void }) {
+  return (
+    <PressableScale accessibilityLabel={label} onPress={onPress} style={styles.heroIcon}>
+      <Icon name={name} size={20} color={hero.text} />
+    </PressableScale>
+  );
+}
+
+/** Preview only: pushes a fictional bank message through the real pipeline. */
+function DemoTrigger() {
+  const { db, mutate } = useData();
+  const i = useRef(0);
+  const send = async () => {
+    const msg = DEMO_INCOMING[i.current % DEMO_INCOMING.length];
+    i.current++;
+    const r = await ingestMessage(db, { source: 'manual_test', sender: msg.sender, body: msg.body, receivedAt: new Date() }, { isPro: true, now: new Date() });
+    mutate(() => null);
+    if (r.status === 'recorded') {
+      const tx = R.getTransaction(db, r.transactionId)!;
+      const acc = tx.accountId ? R.listAccounts(db).find((a) => a.id === tx.accountId) : null;
+      showToast({
+        title: tr({ ar: `اتسجلت لوحدها · ${merchantLabel(tx)}`, en: `Logged automatically · ${merchantLabel(tx)}` }),
+        subtitle: `${tx.direction === 'out' ? '-' : '+'}${formatAmount(tx.amountSarH)} ${t('common.sar')}${r.bnpl === 'matched' ? tr({ ar: ' · اتطابق مع قسط', en: ' · matched an installment' }) : r.bnpl === 'question' ? tr({ ar: ' · محتاج رد', en: ' · needs an answer' }) : ''}`,
+        bank: (acc?.bank as BankCode) ?? null,
+      });
+    } else if (r.status === 'needs_review') {
+      showToast({ title: tr({ ar: 'رسالة مش واضحة', en: 'Unclear message' }), subtitle: tr({ ar: 'ضفناها في "محتاج رد"', en: 'Added to "Needs an answer"' }) });
+    }
+  };
+  return (
+    <PressableScale onPress={send} style={styles.demo} accessibilityLabel={tr({ ar: 'جرّب: ابعت رسالة بنك تجريبية', en: 'Try: send a sample bank message' })}>
+      <View style={styles.demoIcon}>
+        <Icon name="send" size={16} color={colors.accent} />
+      </View>
+      <Stack gap={0} style={{ flex: 1 }}>
+        <Text variant="calloutStrong">{tr({ ar: 'جرّب: ابعت رسالة بنك تجريبية', en: 'Try it: send a sample bank SMS' })}</Text>
         <Text variant="caption" tone="secondary">
-          {t('home.recentHint')}
+          {tr({ ar: 'شوف العملية بتتسجل وتتصنف لوحدها', en: 'Watch it get logged and categorized' })}
         </Text>
-        {m.recent.map((x, i) => (
-          <TxRow key={x.id} tx={x} account={x.accountId ? accountsById.get(x.accountId) : null} showBorder={i < m.recent.length - 1} onPress={() => router.push({ pathname: '/transaction/[id]', params: { id: x.id } })} />
-        ))}
       </Stack>
-    </ScrollView>
+      <Icon name="chevron" size={18} color={colors.textSecondary} />
+    </PressableScale>
   );
 }
 
 const styles = StyleSheet.create({
-  iconBtn: { width: minTouch, height: minTouch, borderRadius: minTouch / 2, borderWidth: 1, borderColor: colors.borderStrong, alignItems: 'center', justifyContent: 'center' },
-  allowance: { backgroundColor: colors.accentSoft, borderRadius: radius.md, paddingVertical: space.sm + 2, paddingHorizontal: space.md },
-  bnpl: { flexDirection: 'row', alignItems: 'center', gap: space.md, backgroundColor: colors.alertSoft, borderWidth: 1, borderColor: colors.alertBorder, borderRadius: radius.lg, padding: space.md + 2 },
-  bankCard: { width: 112, height: 100, borderRadius: radius.md + 2, padding: space.md - 2, justifyContent: 'space-between' },
-  network: { backgroundColor: colors.surface, borderRadius: 4, paddingHorizontal: 4 },
+  hero: { backgroundColor: hero.bg, paddingHorizontal: space.xl, paddingBottom: space.xl, borderBottomLeftRadius: 32, borderBottomRightRadius: 32, borderCurve: 'continuous' },
+  logo: { width: 36, height: 36, borderRadius: 11, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
+  logoY: { fontFamily: font.bold, fontSize: 20, color: colors.accent, lineHeight: 24 },
+  heroIcon: { width: minTouch, height: minTouch, borderRadius: minTouch / 2, backgroundColor: hero.pill, alignItems: 'center', justifyContent: 'center' },
+  bigNumber: { fontFamily: font.bold, fontSize: 56, lineHeight: 68, color: hero.text, letterSpacing: -1 },
+  allowance: { marginTop: space.lg, backgroundColor: hero.pill, borderRadius: radius.lg, borderCurve: 'continuous', paddingVertical: space.md, paddingHorizontal: space.lg, gap: space.sm },
+  allowanceDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: hero.accent },
+  allowanceNum: { fontFamily: font.bold, fontSize: 22, lineHeight: 28, color: hero.text },
+  body: { paddingHorizontal: space.xl, paddingTop: space.xl, gap: space.xxl },
+  group: { backgroundColor: colors.surface, borderRadius: radius.xl, borderCurve: 'continuous', borderWidth: StyleSheet.hairlineWidth, borderColor: colors.borderStrong, paddingHorizontal: space.md },
+  upRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md, minHeight: 64 },
+  hair: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: colors.border },
+  dateChip: { width: 46, height: 48, borderRadius: radius.md, borderCurve: 'continuous', backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
+  bankCard: { width: 168, height: 112, borderRadius: radius.xl, borderCurve: 'continuous', padding: space.md, justifyContent: 'space-between', overflow: 'hidden' },
+  bankGloss: { position: 'absolute', width: 160, height: 160, borderRadius: 80, backgroundColor: 'rgba(255,255,255,0.08)', top: -70, left: -50 },
+  demo: { flexDirection: 'row', alignItems: 'center', gap: space.md, borderWidth: 1, borderStyle: 'dashed', borderColor: colors.accent, backgroundColor: colors.accentSoft, borderRadius: radius.lg, borderCurve: 'continuous', padding: space.md },
+  demoIcon: { width: 34, height: 34, borderRadius: 17, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
 });

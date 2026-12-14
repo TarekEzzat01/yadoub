@@ -10,6 +10,7 @@ import { BANKS } from '../core/parser/banks';
 import { markPaidElsewhere } from '../core/bnpl/engine';
 import { useData } from '../data/store';
 import * as R from '../data/repo';
+import { haptic } from '../design/haptics';
 import type { ReviewCard as Card_ } from '../data/schema';
 import type { BankCode } from '../core/types';
 
@@ -23,7 +24,11 @@ const CAT_LABEL: Record<string, { ar: string; en: string }> = {
 };
 
 export function ReviewCardView({ card }: { card: Card_ }) {
-  const { mutate } = useData();
+  const { mutate: rawMutate } = useData();
+  const mutate = (fn: Parameters<typeof rawMutate>[0]) => {
+    rawMutate(fn);
+    haptic.success();
+  };
   const p = (card.payload ?? {}) as Record<string, any>;
   const providerName = (pv: string) => tr({ ar: BANKS[pv as BankCode].nameAr, en: BANKS[pv as BankCode].nameEn });
   const close = (status: 'answered' | 'dismissed' = 'answered') => mutate((db) => R.closeReviewCard(db, card.id, status));
@@ -181,7 +186,7 @@ function OpeningBalance({ card, bank, last4 }: { card: Card_; bank: BankCode; la
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.surfaceMuted, borderColor: colors.surfaceMuted, borderRadius: radius.lg, padding: space.md + 2 },
+  card: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.xl, borderCurve: 'continuous', padding: space.lg, boxShadow: '0 6px 20px rgba(21,25,28,0.08)' },
   qIcon: { width: 36, height: 36, borderRadius: 11, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
   input: { flex: 1, minHeight: 40, borderRadius: radius.md, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface, paddingHorizontal: space.md, fontFamily: font.semibold, fontSize: 16, color: colors.text, textAlign: 'left', writingDirection: 'ltr' },
 });

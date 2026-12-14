@@ -114,3 +114,39 @@ export type HomeModel = ReturnType<typeof homeModel>;
 export type DebtsModel = ReturnType<typeof debtsModel>;
 export type PlanView = DebtsModel['plans'][number];
 export type { Plan };
+
+export interface RunwayDay {
+  date: Date;
+  key: string; // YYYY-MM-DD
+  spentH: number;
+  dueH: number;
+  isToday: boolean;
+  isPast: boolean;
+  isPayday: boolean;
+}
+
+/** One entry per day of the current pay cycle, for the hero strip. */
+export function runwayModel(db: Db, today = new Date()) {
+  const { salaryDay, salaryH } = salarySettings(db);
+  const cycle = currentCycle(today, salaryDay);
+  const txs = R.listTransactions(db, { from: cycle.start.toISOString(), to: cycle.end.toISOString(), limit: 10000 });
+  const plans = R.loadPlans(db, { openOnly: true });
+  const spent = new Map<string, number>();
+  for (const t of txs) {
+    if (t.direction !== 'out' || !SPEND_KINDS.has(t.kind as TxKind)) continue;
+    const k = ymdOf(new Date(t.occurredAt));
+    spent.set(k, (spent.get(k) ?? 0) + t.amountSarH);
+  }
+  const due = new Map<string, number>();
+  for (const i of dueBetween(plans, cycle.start, cycle.end)) due.set(i.dueDate, (due.get(i.dueDate) ?? 0) + i.amountH);
+
+  const todayKey = ymdOf(today);
+  const days: RunwayDay[] = [];
+  for (let d = new Date(cycle.start); d < cycle.end; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
+    const key = ymdOf(d);
+    days.push({ date: d, key, spentH: spent.get(key) ?? 0, dueH: due.get(key) ?? 0, isToday: key === todayKey, isPast: key < todayKey, isPayday: false });
+  }
+  days.push({ date: cycle.end, key: ymdOf(cycle.end), spentH: 0, dueH: 0, isToday: false, isPast: false, isPayday: true });
+  const dailyBudgetH = salaryH ? Math.round(salaryH / (days.length - 1)) : 0;
+  return { days, dailyBudgetH };
+}
