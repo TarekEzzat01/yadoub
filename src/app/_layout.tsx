@@ -18,6 +18,7 @@ import { DataProvider, useData, useQuery } from '../data/store';
 import { seedDemo } from '../data/seed';
 import { runFollowUps } from '../data/ingest';
 import { CaptureToastHost } from '../components/CaptureToast';
+import { useCaptureSync } from '../services/capture/useCaptureSync';
 
 const DEMO = process.env.EXPO_PUBLIC_DEMO === '1';
 
@@ -53,7 +54,10 @@ function Boot({ children }: { children: React.ReactNode }) {
 }
 
 /** First-time users only see onboarding; the tabs unlock once it's finished. */
+const isProNow = () => true; // M7: RevenueCat entitlement
+
 function AppStack() {
+  useCaptureSync(isProNow);
   const onboarded = useQuery((db) => DEMO || R.getSetting(db, R.SettingKeys.onboarded) === '1');
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>

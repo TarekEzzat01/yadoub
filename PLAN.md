@@ -44,10 +44,12 @@ Skills: ui-ux-pro-max, mobile-ios-design, react-native-design, expo-ui, expo-rou
 
 ## M5 — Native
 Skills: expo-module
-- [ ] `modules/yadoub-capture`: Swift AppIntent `LogBankMessage` + App Group queue (JSONL) + `drainQueue()`
-- [ ] Kotlin `NotificationListenerService` + allowlist + queue + `openSettings()`/`isEnabled()`
-- [ ] Config plugin: App Group entitlement، service في الـ Manifest
-- [ ] JS bridge + web/mock
+- [x] `modules/yadoub-capture`: Swift AppIntent `LogBankMessage` + `AddTransaction` + App Group queue (JSONL) + `drain()`
+- [x] Kotlin `NotificationListenerService` + allowlist + queue + `openSettings()`/`isEnabled()`
+- [x] Config plugin: App Group entitlement + Info.plist + ملف الـ intents في الـ app target + allowlist في الـ manifest (اتأكدت بـ `expo prebuild`)
+- [x] JS bridge + fallback للويب + `useCaptureSync` (drain عند الفتح والرجوع للتطبيق)
+- [ ] **compile لـ Swift وKotlin**: مفيش Xcode ولا Android SDK هنا. أول compile في EAS development build (بوابة إيقاف)
+- [ ] تجربة على جهاز حقيقي: Shortcut automation على iOS، وإشعارات كل بنك على Android 15+
 **تحقق:** `tsc` + prebuild بيعدّي (`npx expo prebuild --no-install` على Linux للـ Android). **التشغيل الحقيقي محتاج جهاز.**
 
 ## M6 — الباك إند

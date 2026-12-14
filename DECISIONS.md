@@ -50,3 +50,16 @@
 
 ## D-015 · نسخة الويب للـ screenshots من `expo export` + سيرفر صغير
 - `expo start --web` مابيبعتش COOP/COEP مع صفحة الـ HTML، وexpo-sqlite على الويب محتاجهم. `scripts/serve-web.mjs` بيقدّم `dist/` بالـ headers دي.
+
+## D-016 · ملف الـ App Intents جوه الـ app target، والطابور جوه الـ module
+- السبب: Xcode بيكتشف الـ App Intents من ملفات الـ app target. الـ intents اللي جوه pod (static framework) مش مضمونة تظهر في Shortcuts. الـ config plugin بينسخ `YadoubIntents.swift` للـ target وبيضيفه للـ Xcode project، والـ intent بيستخدم `CaptureQueue` من الـ module، فكود الطابور مكتوب مرة واحدة.
+- البدايل: `AppIntentsPackage` (iOS 17+ بس)، أو `expo-app-intents` (alpha، D-003).
+
+## D-017 · iOS 16.4 حد أدنى
+- السبب: App Intents مع Shortcuts automations. `OpenURLIntent` محتاج iOS 18، فالـ intent بتاع "ضيف عملية" بيسيب علامة في الـ App Group، والتطبيق بيقراها أول ما يفتح.
+
+## D-018 · Android: قايمة مسموحة مزدوجة
+- الـ config plugin بيحط القايمة الكاملة في الـ manifest كقيمة افتراضية، فالـ listener يشتغل حتى قبل ما التطبيق يتفتح بعد restart. بعدها الـ JS بيضيّقها على البنوك اللي المستخدم اختارها. فيه test بيتأكد إن القايمة في `app.json` = `ANDROID_ALLOWLIST` في الكود.
+
+## D-019 · الألوان: أبيض أساسي، برتقالي ثانوي (قرار المستخدم 2026-12-14)
+- الاتجاه الكريمي من شات الـ UI & UX اتلغى. التنفيذ عن طريق الـ tokens لما `DESIGN.md` يوصل.

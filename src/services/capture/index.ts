@@ -27,12 +27,15 @@ export interface CaptureModule {
   enqueueTest(body: string): Promise<void>;
   /** Android: packages we accept notifications from. */
   setAllowlist(packages: string[]): Promise<void>;
+  /** iOS: an App Intent asked the app to open a screen (e.g. "add" from Back Tap). */
+  consumePendingAction(): Promise<string | null>;
+  lastReceivedAt(): Promise<string | null>;
 }
 
 let native: CaptureModule | null = null;
 try {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  native = Platform.OS === 'web' ? null : (require('expo-modules-core').requireOptionalNativeModule('YadoubCapture') as CaptureModule | null);
+  native = Platform.OS === 'web' ? null : (require('expo').requireOptionalNativeModule('YadoubCapture') as CaptureModule | null);
 } catch {
   native = null;
 }
@@ -52,6 +55,12 @@ const fallback: CaptureModule = {
     memoryQueue.push({ source: Platform.OS === 'android' ? 'android_notification' : 'ios_shortcut', sender: 'AlRajhiBank', body, receivedAt: new Date().toISOString() });
   },
   async setAllowlist() {},
+  async consumePendingAction() {
+    return null;
+  },
+  async lastReceivedAt() {
+    return null;
+  },
 };
 
 export const Capture: CaptureModule = native ?? fallback;

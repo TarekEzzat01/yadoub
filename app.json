@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "يادوب",
+    "name": "Yadoub",
     "slug": "yadoub",
     "scheme": "yadoub",
     "version": "1.0.0",
@@ -62,10 +62,42 @@
       "expo-sqlite",
       "expo-font",
       "expo-secure-store",
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "./modules/yadoub-capture/app.plugin.js",
+        {
+          "appGroup": "group.app.yadoub",
+          "androidAllowlist": [
+            "com.alrajhiretailapp",
+            "com.alahli.mobile.android",
+            "com.snb.alahlimobile",
+            "com.riyadbank.mobile",
+            "com.stc.pay",
+            "sa.com.stcbank",
+            "com.alinma.retail.mobile",
+            "sa.com.bankalbilad.mobile",
+            "com.anb.mobile",
+            "com.sabb.mobile",
+            "ai.tabby.android",
+            "co.tamara.app"
+          ]
+        }
+      ],
+      [
+        "expo-build-properties",
+        {
+          "ios": {
+            "deploymentTarget": "16.4"
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true
+    },
+    "locales": {
+      "ar": "./locales/ar.json",
+      "en": "./locales/en.json"
     }
   }
 }

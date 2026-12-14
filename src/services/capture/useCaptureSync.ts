@@ -1,0 +1,61 @@
+import { useEffect, useRef } from 'react';
+import { AppState } from 'react-native';
+import { router } from 'expo-router';
+import { Capture } from './index';
+import { useData } from '../../data/store';
+import { ingestMessage, runFollowUps } from '../../data/ingest';
+import * as R from '../../data/repo';
+import { BANKS } from '../../core/parser/banks';
+import { formatAmount } from '../../core/money';
+import { showToast } from '../../components/CaptureToast';
+import { merchantLabel } from '../../components/TxRow';
+import { tr } from '../../i18n';
+import type { BankCode } from '../../core/types';
+
+/**
+ * Drains the native capture queue on launch and every time the app comes to the foreground,
+ * feeds each message through the pipeline, and shows a banner for the newest one.
+ */
+export function useCaptureSync(isPro: () => boolean) {
+  const { db, refresh } = useData();
+  const busy = useRef(false);
+
+  useEffect(() => {
+    const sync = async () => {
+      if (busy.current) return;
+      busy.current = true;
+      try {
+        // Android listener only accepts the banks the user picked (+ Tabby/Tamara apps).
+        const picked = JSON.parse(R.getSetting(db, R.SettingKeys.banks) ?? '[]') as BankCode[];
+        const pkgs = [...new Set([...picked, 'tabby', 'tamara'] as BankCode[])].flatMap((b) => BANKS[b]?.androidPackages ?? []);
+        await Capture.setAllowlist(pkgs);
+
+        const queued = await Capture.drain();
+        let last: string | null = null;
+        let count = 0;
+        for (const q of queued) {
+          const r = await ingestMessage(db, { source: q.source, sender: q.sender ?? q.title, pkg: q.pkg, body: q.body, receivedAt: new Date(q.receivedAt) }, { isPro: isPro() });
+          if (r.status === 'recorded') {
+            count++;
+            last = r.transactionId;
+          }
+        }
+        runFollowUps(db);
+        refresh();
+        if (last) {
+          const tx = R.getTransaction(db, last)!;
+          showToast({
+            title: count > 1 ? tr({ ar: `اتسجلت ${count} عمليات لوحدها`, en: `${count} transactions logged` }) : tr({ ar: `اتسجلت لوحدها · ${merchantLabel(tx)}`, en: `Logged · ${merchantLabel(tx)}` }),
+            subtitle: count > 1 ? undefined : `${tx.direction === 'out' ? '-' : '+'}${formatAmount(tx.amountSarH)}`,
+          });
+        }
+        if ((await Capture.consumePendingAction()) === 'add') router.push('/add');
+      } finally {
+        busy.current = false;
+      }
+    };
+    sync();
+    const sub = AppState.addEventListener('change', (s) => s === 'active' && sync());
+    return () => sub.remove();
+  }, [db, refresh, isPro]);
+}
