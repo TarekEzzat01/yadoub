@@ -1,11 +1,18 @@
-import { View } from 'react-native';
-import { Text } from '../../design/ui';
-import { colors } from '../../design/tokens';
+import { ScrollView } from 'react-native';
+import { router } from 'expo-router';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { colors, space } from '../../design/tokens';
+import { tr } from '../../i18n';
+import { ScreenHeader } from '../../components/ScreenHeader';
+import { SalaryForm } from '../../components/SalaryForm';
 
-export default function Screen() {
+export default function SalaryScreen() {
+  const insets = useSafeAreaInsets();
   return (
-    <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.bg }}>
-      <Text variant="title3">settings/salary</Text>
-    </View>
+    <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ paddingTop: insets.top + space.sm, paddingHorizontal: space.xl, paddingBottom: insets.bottom + space.xxxl, gap: space.xl }} keyboardShouldPersistTaps="handled">
+      <ScreenHeader title={tr({ ar: 'الراتب والشهر', en: 'Salary & month' })} />
+      <SalaryForm onDone={() => router.back()} cta={tr({ ar: 'احفظ', en: 'Save' })} />
+    </ScrollView>
   );
 }
+

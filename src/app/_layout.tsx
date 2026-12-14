@@ -11,9 +11,10 @@ import {
 } from '@expo-google-fonts/ibm-plex-sans-arabic';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { applyDirection, getLang, onLangChange } from '../i18n';
+import { applyDirection, getLang, onLangChange, setLang, setCalendar, type Lang } from '../i18n';
+import * as R from '../data/repo';
 import { colors } from '../design/tokens';
-import { DataProvider, useData } from '../data/store';
+import { DataProvider, useData, useQuery } from '../data/store';
 import { seedDemo } from '../data/seed';
 import { runFollowUps } from '../data/ingest';
 import { CaptureToastHost } from '../components/CaptureToast';
@@ -34,11 +35,38 @@ function DemoSeeder({ children }: { children: React.ReactNode }) {
       setReady(true);
     });
   }, [db, refresh]);
-  return ready ? <>{children}</> : null;
+  if (!ready) return null;
+  return <Boot>{children}</Boot>;
 }
 
-SplashScreen.preventAutoHideAsync().catch(() => {});
-applyDirection(getLang());
+/** Applies saved language/calendar once, before the first screen renders. */
+function Boot({ children }: { children: React.ReactNode }) {
+  const { db } = useData();
+  useState(() => {
+    const lang = R.getSetting(db, R.SettingKeys.lang) as Lang | null;
+    const cal = R.getSetting(db, R.SettingKeys.calendar);
+    if (lang && lang !== getLang()) setLang(lang);
+    if (cal === 'hijri') setCalendar('hijri');
+    return true;
+  });
+  return <>{children}</>;
+}
+
+/** First-time users only see onboarding; the tabs unlock once it's finished. */
+function AppStack() {
+  const onboarded = useQuery((db) => DEMO || R.getSetting(db, R.SettingKeys.onboarded) === '1');
+  return (
+    <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+      <Stack.Protected guard={onboarded}>
+        <Stack.Screen name="(tabs)" />
+      </Stack.Protected>
+      <Stack.Screen name="onboarding" />
+      <Stack.Screen name="bnpl-question" options={{ presentation: 'formSheet', sheetAllowedDetents: [0.8, 1], sheetGrabberVisible: false, sheetCornerRadius: 28 }} />
+      <Stack.Screen name="add" options={{ presentation: 'formSheet', sheetAllowedDetents: [0.7, 1], sheetCornerRadius: 28 }} />
+      <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
+    </Stack>
+  );
+}
 
 export default function RootLayout() {
   const [loaded] = useFonts({
@@ -65,12 +93,7 @@ export default function RootLayout() {
         <StatusBar style="dark" />
         <DataProvider>
           <DemoSeeder>
-            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
-              <Stack.Screen name="(tabs)" />
-              <Stack.Screen name="bnpl-question" options={{ presentation: 'formSheet', sheetAllowedDetents: [0.8, 1], sheetGrabberVisible: false, sheetCornerRadius: 28 }} />
-              <Stack.Screen name="add" options={{ presentation: 'formSheet', sheetAllowedDetents: [0.7, 1], sheetCornerRadius: 28 }} />
-              <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
-            </Stack>
+            <AppStack />
           </DemoSeeder>
         </DataProvider>
         <CaptureToastHost />

@@ -7,7 +7,7 @@ import { Text, Row, Stack, BankBadge, Money } from '../../design/ui';
 import { Icon } from '../../design/icons';
 import { colors, space, radius, hero, font, minTouch } from '../../design/tokens';
 import { duration, stagger } from '../../design/motion';
-import { t, tr } from '../../i18n';
+import { t, tr, dateLocale } from '../../i18n';
 import { formatAmount } from '../../core/money';
 import { BANKS } from '../../core/parser/banks';
 import { useData, useQuery } from '../../data/store';
@@ -115,7 +115,7 @@ export default function Home() {
                           {d.getDate()}
                         </Text>
                         <Text variant="micro" tone={soon ? 'alert' : 'secondary'} style={{ fontSize: 10 }}>
-                          {d.toLocaleDateString(tr({ ar: 'ar-SA-u-ca-gregory-nu-latn', en: 'en-US' }), { month: 'short' })}
+                          {d.toLocaleDateString(dateLocale(), { month: 'short' })}
                         </Text>
                       </View>
                       <Stack gap={0} style={{ flex: 1 }}>

@@ -77,5 +77,6 @@ export async function seedDemo(db: Db, now = new Date()) {
   // A tabby payment with no plan → a "needs an answer" card.
   await ingestMessage(db, { source: 'manual_test', sender: 'STCBANK', body: `Online purchase\nAmount: 249.75 SAR\nMerchant: TABBY\nCard: ****7730`, receivedAt: at(0, 12) }, { isPro: true, now: at(0, 12) });
 
+  R.setSetting(db, R.SettingKeys.onboarded, '1');
   R.setSetting(db, 'demo_seeded', ymd(now));
 }

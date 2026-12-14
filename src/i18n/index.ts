@@ -66,3 +66,18 @@ export function t(key: TKey, vars?: Record<string, string | number>): string {
 export function tr(o: { ar: string; en: string }): string {
   return o[current];
 }
+
+export type CalendarPref = 'gregorian' | 'hijri';
+let calendar: CalendarPref = 'gregorian';
+export function setCalendar(c: CalendarPref) {
+  calendar = c;
+  listeners.forEach((l) => l());
+}
+export function getCalendar(): CalendarPref {
+  return calendar;
+}
+/** Locale for date formatting: Latin digits always; Umm al-Qura when the user picks Hijri. */
+export function dateLocale(): string {
+  const ca = calendar === 'hijri' ? 'islamic-umalqura' : 'gregory';
+  return current === 'ar' ? `ar-SA-u-ca-${ca}-nu-latn` : `en-US-u-ca-${ca}`;
+}

@@ -8,7 +8,7 @@ import { Icon } from '../design/icons';
 import { colors, space, radius, font } from '../design/tokens';
 import { duration, spring } from '../design/motion';
 import { haptic } from '../design/haptics';
-import { tr, isRTL, getLang } from '../i18n';
+import { tr, isRTL, getLang, dateLocale } from '../i18n';
 import { formatAmount } from '../core/money';
 import { createPlan, nextDue, applyMatch, type Plan, type PlanType } from '../core/bnpl/engine';
 import { CATEGORY_BY_KEY } from '../core/categorize';
@@ -269,7 +269,7 @@ function Stepper({ value, min, max, onChange }: { value: number; min: number; ma
 }
 
 function SchedulePreview({ plan }: { plan: Plan }) {
-  const fmt = (s: string) => new Date(s + 'T12:00:00').toLocaleDateString(getLang() === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-US', { day: 'numeric', month: 'short' });
+  const fmt = (s: string) => new Date(s + 'T12:00:00').toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' });
   return (
     <Animated.View layout={LinearTransition.springify().damping(spring.card.damping)} style={styles.schedule}>
       <Row style={{ justifyContent: 'space-between' }}>

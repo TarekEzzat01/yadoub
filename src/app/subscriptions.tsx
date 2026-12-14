@@ -7,7 +7,7 @@ import { Icon } from '../design/icons';
 import { colors, space, radius, font, minTouch } from '../design/tokens';
 import { duration } from '../design/motion';
 import { haptic } from '../design/haptics';
-import { tr, getLang } from '../i18n';
+import { tr, getLang, dateLocale } from '../i18n';
 import { formatAmount } from '../core/money';
 import { MERCHANTS } from '../core/categorize';
 import { useData, useQuery } from '../data/store';
@@ -21,7 +21,7 @@ const name = (k: string) => {
   const m = M.get(k);
   return m ? tr({ ar: m.ar, en: m.en }) : k;
 };
-const fmt = (ymd: string) => new Date(ymd + 'T12:00:00').toLocaleDateString(getLang() === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-US', { day: 'numeric', month: 'long' });
+const fmt = (ymd: string) => new Date(ymd + 'T12:00:00').toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long' });
 
 export default function Subscriptions() {
   const insets = useSafeAreaInsets();

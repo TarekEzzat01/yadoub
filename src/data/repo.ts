@@ -337,3 +337,14 @@ export function getInstallmentWithPlan(db: Db, installmentId: string) {
   const plan = loadPlans(db).find((p) => p.id === inst.planId);
   return plan ? { inst, plan } : null;
 }
+
+/** Removes a transaction (and its raw message) — used for the onboarding test and manual deletes. */
+export function deleteTransaction(db: Db, id: string) {
+  const tx = getTransaction(db, id);
+  if (!tx) return;
+  db.transaction((t) => {
+    t.delete(s.remittances).where(eq(s.remittances.transactionId, id)).run();
+    t.delete(s.transactions).where(eq(s.transactions.id, id)).run();
+    if (tx.rawMessageId) t.delete(s.rawMessages).where(eq(s.rawMessages.id, tx.rawMessageId)).run();
+  });
+}

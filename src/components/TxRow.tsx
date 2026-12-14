@@ -5,7 +5,7 @@ import { Icon } from '../design/icons';
 import { colors, radius, space } from '../design/tokens';
 import { CATEGORY_BY_KEY, MERCHANTS } from '../core/categorize';
 import { BANKS } from '../core/parser/banks';
-import { tr, t, getLang } from '../i18n';
+import { tr, t, getLang, dateLocale } from '../i18n';
 import type { Transaction, Account } from '../data/schema';
 import type { BankCode } from '../core/types';
 
@@ -40,7 +40,7 @@ export function formatDay(iso: string, today = new Date()) {
   const diff = Math.round((new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime() - new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime()) / 86400_000);
   if (diff === 0) return t('common.today');
   if (diff === 1) return t('common.yesterday');
-  return d.toLocaleDateString(getLang() === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-US', { day: 'numeric', month: 'long' });
+  return d.toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long' });
 }
 
 export const TxRow = memo(function TxRow({

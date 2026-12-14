@@ -7,7 +7,7 @@ import { Text, Row, Stack, BankBadge, Money } from '../design/ui';
 import { Icon } from '../design/icons';
 import { colors, space, radius, font, minTouch } from '../design/tokens';
 import { duration } from '../design/motion';
-import { tr, getLang } from '../i18n';
+import { tr, getLang, dateLocale } from '../i18n';
 import { formatAmount } from '../core/money';
 import { BANKS } from '../core/parser/banks';
 import { MERCHANTS } from '../core/categorize';
@@ -19,7 +19,7 @@ import type { BankCode } from '../core/types';
 type F = 'all' | 'installment' | 'subscription' | 'card';
 const DOT: Record<UpcomingItem['type'], string> = { installment: colors.alert, subscription: colors.cat.subscriptions, card: colors.accentDeep };
 const MERCHANT = new Map(MERCHANTS.map((m) => [m.key, m]));
-const loc = () => (getLang() === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-US');
+const loc = () => (dateLocale());
 const ymd = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 export default function Upcoming() {

@@ -9,7 +9,7 @@ import { Icon } from '../../design/icons';
 import { colors, space, radius, font, minTouch } from '../../design/tokens';
 import { duration } from '../../design/motion';
 import { haptic } from '../../design/haptics';
-import { tr, isRTL, getLang } from '../../i18n';
+import { tr, isRTL, getLang, dateLocale } from '../../i18n';
 import { formatAmount, parseAmount } from '../../core/money';
 import { PICKABLE, CATEGORY_BY_KEY } from '../../core/categorize';
 import { BANKS } from '../../core/parser/banks';
@@ -39,7 +39,7 @@ export default function TransactionDetail() {
   const cat = CATEGORY_BY_KEY[tx.category] ?? CATEGORY_BY_KEY.other;
   const color = categoryColor(tx.category);
   const bank = account ? BANKS[account.bank as BankCode] : null;
-  const when = new Date(tx.occurredAt).toLocaleString(getLang() === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-US', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
+  const when = new Date(tx.occurredAt).toLocaleString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit' });
   const canRemember = !!tx.merchantKey && (tx.kind === 'purchase' || tx.kind === 'refund');
 
   const pickCategory = (key: string) => {

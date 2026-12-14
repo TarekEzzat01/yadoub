@@ -6,7 +6,7 @@ import { Text, Row, Stack } from '../../design/ui';
 import { Icon } from '../../design/icons';
 import { colors, space, radius, font } from '../../design/tokens';
 import { duration, stagger } from '../../design/motion';
-import { tr, getLang } from '../../i18n';
+import { tr, getLang, dateLocale } from '../../i18n';
 import { formatAmount } from '../../core/money';
 import { CATEGORY_BY_KEY } from '../../core/categorize';
 import { useQuery } from '../../data/store';
@@ -23,7 +23,7 @@ export default function Insights() {
   const m = useQuery((db) => insightsModel(db));
   const max = Math.max(1, ...m.cats.map((c) => Math.max(c.amount, c.before)));
   const top = m.cats.filter((c) => c.delta !== null && c.amount > 0).sort((a, b) => (b.amount - b.before) - (a.amount - a.before))[0];
-  const range = `${m.cycle.start.toLocaleDateString(getLang() === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-US', { day: 'numeric', month: 'short' })} – ${new Date(m.cycle.end.getTime() - 86400_000).toLocaleDateString(getLang() === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-US', { day: 'numeric', month: 'short' })}`;
+  const range = `${m.cycle.start.toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' })} – ${new Date(m.cycle.end.getTime() - 86400_000).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' })}`;
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ paddingTop: insets.top + space.md, paddingHorizontal: space.xl, paddingBottom: 120, gap: space.xxl }}>

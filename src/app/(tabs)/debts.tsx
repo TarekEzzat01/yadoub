@@ -7,7 +7,7 @@ import { Text, Row, Stack, BankBadge, Money } from '../../design/ui';
 import { Icon } from '../../design/icons';
 import { colors, space, radius, font } from '../../design/tokens';
 import { duration, stagger } from '../../design/motion';
-import { tr, getLang } from '../../i18n';
+import { tr, getLang, dateLocale } from '../../i18n';
 import { formatAmount } from '../../core/money';
 import { isLate } from '../../core/bnpl/engine';
 import { BANKS } from '../../core/parser/banks';
@@ -21,7 +21,7 @@ const enter = (i: number) => FadeInDown.delay(Math.min(i, stagger.max) * stagger
 const SEG = { tabby: '#12B886', tamara: '#E8768C', cards: colors.accentDeep };
 
 const fmtDate = (ymd: string) =>
-  new Date(ymd + 'T12:00:00').toLocaleDateString(getLang() === 'ar' ? 'ar-SA-u-ca-gregory-nu-latn' : 'en-US', { day: 'numeric', month: 'long' });
+  new Date(ymd + 'T12:00:00').toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long' });
 
 function relDays(ymd: string) {
   const d = new Date(ymd + 'T12:00:00');
