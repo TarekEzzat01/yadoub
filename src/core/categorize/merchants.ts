@@ -29,6 +29,7 @@ export const MERCHANTS: MerchantEntry[] = [
   { key: 'starbucks', ar: 'ستاربكس', en: 'Starbucks', category: 'dining', aliases: ['STARBUCKS', 'ستاربكس'] },
   { key: 'dunkin', ar: 'دانكن', en: 'Dunkin', category: 'dining', aliases: ['DUNKIN', 'DUNKIN DONUTS', 'دانكن'] },
   { key: 'barns', ar: 'بارنز', en: "Barn's", category: 'dining', aliases: ['BARNS', 'بارنز'] },
+  { key: 'halfmillion', ar: 'هاف مليون', en: 'Half Million', category: 'dining', aliases: ['HALF MILLION', 'HALFMILLION', 'هاف مليون'] },
   { key: 'herfy', ar: 'هرفي', en: 'Herfy', category: 'dining', aliases: ['HERFY', 'هرفي'] },
   { key: 'kfc', ar: 'كنتاكي', en: 'KFC', category: 'dining', aliases: ['KFC', 'كنتاكي'] },
   // Delivery

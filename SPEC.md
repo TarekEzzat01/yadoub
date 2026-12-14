@@ -46,16 +46,18 @@
 ## 3. نموذج البيانات (SQLite)
 
 ```
-accounts(id, bank_code, kind[debit|credit|wallet|bnpl], last4, nickname,
+accounts(id, bank_code, kind[debit|credit|wallet|bnpl], network[mada|visa|mastercard], last4, nickname,
          opening_balance_h, opening_balance_at, last_balance_h, last_balance_at,
          credit_limit_h, statement_day, due_day, min_due_h, archived, created_at)
 categories(id, key UNIQUE, name_ar, name_en, icon, color_token, kind[spend|income|transfer|debt], sort)
-merchants(id, key UNIQUE, name_ar, name_en, category_key, is_bank, is_bnpl)
-merchant_aliases(alias PK, merchant_key)           -- القاموس (normalized)
+merchants(canonical_id PK, name_ar, name_en, category, source[seed|learned], created_at)
+                                                   -- ID ثابت لكل تاجر؛ الـ seed = قاموس التجار السعوديين
+merchant_aliases(alias PK, canonical_id→merchants)  -- كل طريقة كتابة (normalized) → نفس التاجر
 category_rules(merchant_key PK, category_key, source[user|system], updated_at)  -- "يفتكر"
 transactions(id, account_id→accounts, amount_h, currency, amount_sar_h, direction[out|in],
          kind[purchase|transfer_out|transfer_in|refund|fee|atm|salary|remittance|bnpl|card_payment],
-         merchant_key, merchant_raw, category_key, occurred_at, note,
+         merchant_key(=canonical_id), merchant_raw, merchant_branch(فرع/مدينة، اختياري),
+         category_key, occurred_at, note,
          source[sms|notification|manual|llm], raw_message_id→raw_messages,
          installment_id→installments, balance_after_h, split_parent_id→transactions,
          needs_review, created_at)
@@ -70,8 +72,9 @@ raw_messages(id, source[ios_shortcut|android_notification|manual_test], sender, 
          body, body_hash UNIQUE, received_at, status[pending|parsed|ambiguous|ignored|failed],
          parser, error)                              -- body ما بيطلعش من الموبايل
 remittances(transaction_id PK, egp_h, rate)
-settings(key PK, value)
+settings(key PK, value)   -- فيها consent_privacy وconsent_offers: {granted, version, at}
 ```
+**تجهيز للعروض (D-023), من غير ما نبني الميزة:** `account_id` في العملية هو الـ card_id (البنك + النوع + الشبكة + آخر 4). آخر 4 أرقام على الموبايل بس. موافقة "عروض على أماكن بتصرف فيها" منفصلة في الإعدادات، مقفولة افتراضيًا، ومابتفتحش ولا بتقفل أي ميزة تانية. مفيش أي حاجة من دي بتروح السيرفر في الـ MVP.
 القواعد: الرصيد = آخر `balance_after` من رسالة البنك لو موجود، وإلا `opening_balance + Σ الحركات بعده`. مفيش رصيد سالب لحساب debit إلا لو الرسالة نفسها قالت كده. لو الحساب الجديد مالوش رصيد افتتاحي ولا رصيد من رسالة → كارت "محتاج رد" يسأل عن الرصيد مرة واحدة.
 
 ## 4. قراءة الرسايل

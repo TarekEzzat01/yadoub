@@ -99,7 +99,7 @@ async function processRaw(db: Db, rawId: string, msg: IncomingMessage, opts: Ing
   let accountCreated = false;
   if (bank && bank !== 'tabby' && bank !== 'tamara') {
     const kindHint = tx.availableLimit !== undefined || /credit|ائتمان/i.test(msg.body) ? 'credit' : 'debit';
-    const r = R.findOrCreateAccount(db, bank, tx.last4, kindHint, now);
+    const r = R.findOrCreateAccount(db, bank, tx.last4, kindHint, now, tx.network);
     accountId = r.account.id;
     accountCreated = r.created;
   }
@@ -111,6 +111,7 @@ async function processRaw(db: Db, rawId: string, msg: IncomingMessage, opts: Ing
   }
 
   const decision = categorize({ kind: tx.kind, merchantRaw: tx.merchantRaw, remittanceCountry: tx.remittanceCountry, llmCategory }, R.getUserRules(db));
+  const merchant = tx.direction === 'out' && !tx.bnpl ? R.resolveMerchant(db, tx.merchantRaw, tx.merchantBranch, now) : null;
   const txId = R.newId('t_');
   R.insertTransaction(db, {
     id: txId,
@@ -120,9 +121,10 @@ async function processRaw(db: Db, rawId: string, msg: IncomingMessage, opts: Ing
     amountSarH,
     direction: tx.direction,
     kind: tx.kind,
-    merchantKey: decision.merchantKey,
+    merchantKey: merchant?.key ?? decision.merchantKey,
     merchantRaw: tx.merchantRaw ?? null,
     merchantName: null,
+    merchantBranch: merchant?.branch ?? null,
     category: decision.category,
     occurredAt,
     note: null,

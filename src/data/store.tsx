@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import migrations from '../../drizzle/migrations';
 import { getDb, initDb } from './db';
-import type { Db } from './repo';
+import { seedMerchants, type Db } from './repo';
 
 interface DataCtx {
   db: Db;
@@ -34,8 +34,14 @@ function DataProviderInner({ children, fallback }: { children: ReactNode; fallba
     return r;
   }, [db]);
   const value = useMemo(() => ({ db, version, mutate, refresh }), [db, version, mutate, refresh]);
+  const [seeded, setSeeded] = useState(false);
+  useEffect(() => {
+    if (!success) return;
+    seedMerchants(db, new Date()); // idempotent; picks up new dictionary entries after an update
+    setSeeded(true);
+  }, [success, db]);
   if (error) throw error;
-  if (!success) return <>{fallback ?? null}</>;
+  if (!success || !seeded) return <>{fallback ?? null}</>;
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

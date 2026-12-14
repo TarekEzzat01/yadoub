@@ -90,10 +90,19 @@ function extractLast4(s: string): string | undefined {
   return r2?.[1];
 }
 
+const CITY_TAIL = /\s+((?:KSA|SA|SAU|RIYADH|JEDDAH|DAMMAM|KHOBAR|AL KHOBAR|MAKKAH|MECCA|MADINAH|MEDINA|TABUK|ABHA|TAIF|BURAIDAH|الرياض|جدة|الدمام|الخبر|مكة|المدينة|تبوك|أبها|الطائف|بريدة)\b.*)$/i;
+
+/** City/branch tail of a merchant string ("HALFMILLION RIYADH" → "RIYADH"), kept separately. */
+function merchantTail(raw: string): string | undefined {
+  const t = CITY_TAIL.exec(raw.replace(/^[\s:：\-–]+/, ''))?.[1];
+  const v = t?.replace(/\b(?:KSA|SA|SAU)\b/gi, '').replace(/[\s.;,،]+$/, '').trim();
+  return v || undefined;
+}
+
 function cleanMerchant(raw: string): string | undefined {
   let v = raw
     .replace(/^[\s:：\-–]+/, '')
-    .replace(/\s+(?:KSA|SA|SAU|RIYADH|JEDDAH|DAMMAM|الرياض|جدة|الدمام)\b.*$/i, '')
+    .replace(CITY_TAIL, '')
     .replace(/[\s.;,،]+$/, '')
     .trim();
   if (!v || v.length < 2) return undefined;
@@ -102,7 +111,7 @@ function cleanMerchant(raw: string): string | undefined {
   return v;
 }
 
-function extractMerchant(s: string, kind: TxKind): string | undefined {
+function extractMerchant(s: string, kind: TxKind): { name: string; tail?: string } | undefined {
   // Labeled lines first: "لدى: PANDA" / "At: STARBUCKS" / "من: TABBY"
   const lines = s.split('\n');
   const label = new RegExp(`^\\s*${L_MERCHANT}\\s*[:：]\\s*(.+)$`, 'i');
@@ -110,14 +119,25 @@ function extractMerchant(s: string, kind: TxKind): string | undefined {
     const r = label.exec(line);
     if (r) {
       const v = cleanMerchant(r[1]);
-      if (v && !/^(?:حساب|بطاقة)/.test(v)) return v;
+      if (v && !/^(?:حساب|بطاقة)/.test(v)) return { name: v, tail: merchantTail(r[1]) };
     }
   }
   // Inline: "at STARBUCKS on", "لدى بنده بطاقة"
   const inlineLabels = kind === 'transfer_out' || kind === 'remittance' ? '(?:to|إلى|الى|للمستفيد|المستفيد)' : kind === 'transfer_in' ? '(?:from|من)' : '(?:لدى|عند|at|from|من|to|إلى|الى)';
   const re = new RegExp(`(?:^|\\s)${inlineLabels}\\s+(?!حساب|بطاقة|card|account|your|رقم)([^\\n;]+?)${STOP}`, 'i');
   const r = re.exec(s);
-  if (r) return cleanMerchant(r[1]);
+  if (r) {
+    const v = cleanMerchant(r[1]);
+    return v ? { name: v, tail: merchantTail(r[1]) } : undefined;
+  }
+  return undefined;
+}
+
+/** Card network when the message names it. */
+function extractNetwork(s: string): ParsedTx['network'] {
+  if (/\b(?:mada)\b|مدى/i.test(s)) return 'mada';
+  if (/\bvisa\b|فيزا/i.test(s) && !/visa fee|تأشيرة/i.test(s)) return 'visa';
+  if (/master\s?card|ماستر\s?كارد/i.test(s)) return 'mastercard';
   return undefined;
 }
 
@@ -227,7 +247,7 @@ export function parseMessage({ body, sender, bankHint, receivedAt = new Date() }
     } else if (direction === 'out') {
       kind = tx.kind = 'bnpl';
     }
-    merchant = bnpl.toUpperCase();
+    merchant = { name: bnpl.toUpperCase() };
   }
 
   if (kind === 'remittance') {
@@ -236,14 +256,19 @@ export function parseMessage({ body, sender, bankHint, receivedAt = new Date() }
   }
 
   // Rule: a bank / wallet is never a merchant.
-  if (merchant && isFinancialInstitution(merchant)) {
+  if (merchant && isFinancialInstitution(merchant.name)) {
     merchant = undefined;
     if (kind === 'purchase') {
       tx.kind = 'transfer_out';
       tx.confidence = Math.min(tx.confidence, 0.7);
     }
   }
-  if (merchant) tx.merchantRaw = merchant;
+  if (merchant) {
+    tx.merchantRaw = merchant.name;
+    if (merchant.tail) tx.merchantBranch = merchant.tail;
+  }
+  const network = extractNetwork(s);
+  if (network) tx.network = network;
 
   // A purchase with no merchant is still useful, but less certain.
   if (tx.kind === 'purchase' && !merchant) tx.confidence = Math.min(tx.confidence, 0.5);

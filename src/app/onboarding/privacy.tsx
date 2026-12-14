@@ -5,9 +5,12 @@ import { Icon } from '../../design/icons';
 import { colors, space, radius } from '../../design/tokens';
 import { tr } from '../../i18n';
 import { OnboardingShell } from '../../components/OnboardingShell';
+import { useData } from '../../data/store';
+import * as R from '../../data/repo';
 
 /** Step 2: privacy, stated plainly and specifically. */
 export default function Privacy() {
+  const { mutate } = useData();
   const facts = [
     { icon: 'lock', t: { ar: 'رسايلك ما بتطلعش من موبايلك', en: 'Your messages never leave your phone' }, d: { ar: 'بنقرا نص الرسالة على الموبايل نفسه وبنحفظ العملية بس.', en: 'We read the text on the phone itself and keep only the transaction.' } },
     { icon: 'shield', t: { ar: 'مش محتاجين باسورد البنك', en: 'No bank password needed' }, d: { ar: 'مفيش ربط بحسابك البنكي خالص.', en: 'We never connect to your bank account.' } },
@@ -19,7 +22,10 @@ export default function Privacy() {
       step={2}
       title={tr({ ar: 'فلوسك تخصك لوحدك', en: 'Your money is your business' })}
       cta={tr({ ar: 'تمام، كمّل', en: 'Got it' })}
-      onCta={() => router.push('/onboarding/banks')}
+      onCta={() => {
+        mutate((db) => R.setConsent(db, 'privacy', true, new Date())); // version + date (D-023)
+        router.push('/onboarding/banks');
+      }}
     >
       <View style={styles.list}>
         {facts.map((f, i) => (

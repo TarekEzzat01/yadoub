@@ -20,6 +20,25 @@ export const accounts = sqliteTable('accounts', {
   createdAt: text('created_at').notNull(),
 }, (t) => [uniqueIndex('accounts_bank_last4').on(t.bank, t.last4)]);
 
+/**
+ * Canonical merchants (one row per real business). Seeded from the built-in Saudi dictionary,
+ * extended on-device as new merchants appear. Never synced to a server in the MVP (D-023).
+ */
+export const merchants = sqliteTable('merchants', {
+  canonicalId: text('canonical_id').primaryKey(),
+  nameAr: text('name_ar'),
+  nameEn: text('name_en'),
+  category: text('category'),
+  source: text('source', { enum: ['seed', 'learned'] }).notNull(),
+  createdAt: text('created_at').notNull(),
+});
+
+/** Every spelling seen in messages ("HALFMILLION RIYADH", "هاف مليون") → one canonical merchant. */
+export const merchantAliases = sqliteTable('merchant_aliases', {
+  alias: text('alias').primaryKey(), // normalized (normalizeMerchant)
+  canonicalId: text('canonical_id').notNull().references(() => merchants.canonicalId, { onDelete: 'cascade' }),
+}, (t) => [index('alias_canonical').on(t.canonicalId)]);
+
 export const categoryRules = sqliteTable('category_rules', {
   merchantKey: text('merchant_key').primaryKey(),
   category: text('category').notNull(),
@@ -43,6 +62,7 @@ export const rawMessages = sqliteTable('raw_messages', {
 
 export const transactions = sqliteTable('transactions', {
   id: text('id').primaryKey(),
+  /** The card/account used = card_id. `accounts` rows are cards: bank + kind + network + last4 (device only). */
   accountId: text('account_id').references(() => accounts.id),
   amountH: integer('amount_h').notNull(), // positive, in `currency`
   currency: text('currency').notNull().default('SAR'),
@@ -52,6 +72,8 @@ export const transactions = sqliteTable('transactions', {
   merchantKey: text('merchant_key'),
   merchantRaw: text('merchant_raw'),
   merchantName: text('merchant_name'), // user-facing override (e.g. store from tabby notif)
+  /** Branch / city when the message shows it. Optional. */
+  merchantBranch: text('merchant_branch'),
   category: text('category').notNull(),
   occurredAt: text('occurred_at').notNull(),
   note: text('note'),
@@ -127,4 +149,5 @@ export type BnplPlan = typeof bnplPlans.$inferSelect;
 export type Installment = typeof installments.$inferSelect;
 export type ReviewCard = typeof reviewCards.$inferSelect;
 export type RawMessage = typeof rawMessages.$inferSelect;
+export type Merchant = typeof merchants.$inferSelect;
 export type Subscription = typeof subscriptions.$inferSelect;

@@ -36,7 +36,11 @@ export interface ParsedTx {
   /** Amount in SAR when the message states it (foreign currency purchases). */
   amountSar?: Halalas;
   merchantRaw?: string;
+  /** Branch / city tail of the merchant string, when present ("RIYADH", "23"). */
+  merchantBranch?: string;
   last4?: string;
+  /** Card network when the message names it. */
+  network?: 'mada' | 'visa' | 'mastercard';
   balanceAfter?: Halalas;
   /** Credit cards: available limit stated in the message. */
   availableLimit?: Halalas;

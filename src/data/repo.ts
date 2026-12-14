@@ -3,6 +3,7 @@ import type { BaseSQLiteDatabase } from 'drizzle-orm/sqlite-core';
 import * as s from './schema';
 import type { Plan, PlanInst } from '../core/bnpl/engine';
 import type { BankCode } from '../core/types';
+import { MERCHANTS, merchantIdentity, normalizeMerchant } from '../core/categorize';
 
 export type Db = BaseSQLiteDatabase<'sync', any, typeof s>;
 
@@ -35,7 +36,73 @@ export const SettingKeys = {
   banks: 'banks', // JSON BankCode[]
   autoCapturedTotal: 'auto_captured_total',
   paywallShownAfterValue: 'paywall_shown_after_value',
+  /** JSON Consent. Privacy notice acceptance. */
+  consentPrivacy: 'consent_privacy',
+  /** JSON Consent. "Offers where you already spend" — OFF unless the user turns it on. Gates nothing else. */
+  consentOffers: 'consent_offers',
 } as const;
+
+// ─────────────── consents ───────────────
+export const CONSENT_VERSIONS = { privacy: '2026-12-14', offers: '2026-12-14' } as const;
+export interface Consent { granted: boolean; version: string; at: string }
+
+export function getConsent(db: Db, kind: keyof typeof CONSENT_VERSIONS): Consent | null {
+  const v = getSetting(db, kind === 'privacy' ? SettingKeys.consentPrivacy : SettingKeys.consentOffers);
+  if (!v) return null;
+  try { return JSON.parse(v) as Consent; } catch { return null; }
+}
+export function setConsent(db: Db, kind: keyof typeof CONSENT_VERSIONS, granted: boolean, now: Date): Consent {
+  const c: Consent = { granted, version: CONSENT_VERSIONS[kind], at: now.toISOString() };
+  setSetting(db, kind === 'privacy' ? SettingKeys.consentPrivacy : SettingKeys.consentOffers, JSON.stringify(c));
+  return c;
+}
+/** Offers are allowed only with an explicit grant of the current version. Default: off. */
+export function offersAllowed(db: Db): boolean {
+  const c = getConsent(db, 'offers');
+  return !!c && c.granted && c.version === CONSENT_VERSIONS.offers;
+}
+
+// ─────────────── merchants ───────────────
+/** Insert the built-in dictionary (idempotent). New dictionary entries are added on the next run. */
+export function seedMerchants(db: Db, now: Date) {
+  const at = now.toISOString();
+  db.transaction((t) => {
+    for (const m of MERCHANTS) {
+      t.insert(s.merchants).values({ canonicalId: m.key, nameAr: m.ar, nameEn: m.en, category: m.category, source: 'seed', createdAt: at }).onConflictDoNothing().run();
+      for (const a of new Set([...m.aliases, m.en, m.ar].map(normalizeMerchant).filter(Boolean))) {
+        t.insert(s.merchantAliases).values({ alias: a, canonicalId: m.key }).onConflictDoNothing().run();
+      }
+    }
+  });
+}
+
+/**
+ * Map a merchant string from a message to its canonical id, learning the spelling as an alias.
+ * Known alias → its merchant; else dictionary / normalized id (merchantIdentity).
+ */
+export function resolveMerchant(db: Db, raw: string | undefined | null, cityTail: string | undefined, now: Date): { key: string; branch?: string } | null {
+  const id = merchantIdentity(raw, cityTail);
+  if (!id) return null;
+  const known = db.select().from(s.merchantAliases).where(eq(s.merchantAliases.alias, id.alias)).get();
+  if (known) return { key: known.canonicalId, branch: id.branch };
+  const e = id.entry;
+  db.insert(s.merchants)
+    .values({ canonicalId: id.key, nameAr: e?.ar ?? null, nameEn: e?.en ?? raw!.trim(), category: e?.category ?? null, source: e ? 'seed' : 'learned', createdAt: now.toISOString() })
+    .onConflictDoNothing()
+    .run();
+  db.insert(s.merchantAliases).values({ alias: id.alias, canonicalId: id.key }).onConflictDoNothing().run();
+  return { key: id.key, branch: id.branch };
+}
+
+/** How much and how often the user spends at one merchant (net of refunds is out of scope here). */
+export function merchantSpend(db: Db, canonicalId: string, fromIso?: string): { count: number; totalSarH: number } {
+  const r = db
+    .select({ n: sql<number>`count(*)`, t: sql<number>`coalesce(sum(${s.transactions.amountSarH}), 0)` })
+    .from(s.transactions)
+    .where(and(eq(s.transactions.merchantKey, canonicalId), eq(s.transactions.direction, 'out'), fromIso ? gte(s.transactions.occurredAt, fromIso) : undefined))
+    .get()!;
+  return { count: Number(r.n), totalSarH: Number(r.t) };
+}
 
 export function getSetting(db: Db, key: string): string | null {
   return db.select().from(s.settings).where(eq(s.settings.key, key)).get()?.value ?? null;
@@ -49,7 +116,16 @@ export function getNumber(db: Db, key: string): number | null {
 }
 
 // ─────────────── accounts ───────────────
-export function findOrCreateAccount(db: Db, bank: BankCode, last4: string | undefined, kindHint: 'debit' | 'credit', now: Date): { account: s.Account; created: boolean } {
+export function findOrCreateAccount(db: Db, bank: BankCode, last4: string | undefined, kindHint: 'debit' | 'credit', now: Date, network?: string): { account: s.Account; created: boolean } {
+  const r = findOrCreateAccountInner(db, bank, last4, kindHint, now, network);
+  if (network && !r.account.network) {
+    db.update(s.accounts).set({ network }).where(eq(s.accounts.id, r.account.id)).run();
+    r.account = { ...r.account, network };
+  }
+  return r;
+}
+
+function findOrCreateAccountInner(db: Db, bank: BankCode, last4: string | undefined, kindHint: 'debit' | 'credit', now: Date, network?: string): { account: s.Account; created: boolean } {
   const l4 = last4 ?? null;
   const existing = db
     .select()
@@ -67,7 +143,7 @@ export function findOrCreateAccount(db: Db, bank: BankCode, last4: string | unde
     bank,
     kind: kindHint,
     last4: l4,
-    network: null,
+    network: network ?? null,
     nickname: null,
     openingBalanceH: null,
     openingBalanceAt: null,
@@ -323,7 +399,7 @@ export function countAutoCapturedSince(db: Db, sinceIso: string): number {
 /** Account deletion: wipe every local table. */
 export function wipeAll(db: Db) {
   db.transaction((t) => {
-    for (const tbl of [s.remittances, s.reviewCards, s.subscriptions, s.installments, s.bnplPlans, s.transactions, s.rawMessages, s.categoryRules, s.accounts, s.settings]) t.delete(tbl).run();
+    for (const tbl of [s.remittances, s.reviewCards, s.subscriptions, s.installments, s.bnplPlans, s.transactions, s.rawMessages, s.categoryRules, s.merchantAliases, s.merchants, s.accounts, s.settings]) t.delete(tbl).run();
   });
 }
 

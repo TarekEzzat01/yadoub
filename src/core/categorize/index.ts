@@ -17,8 +17,12 @@ export function normalizeMerchant(raw: string): string {
     .trim();
 }
 
+/** Same string with all spaces removed: "HALF MILLION" ≡ "HALFMILLION". */
+const compact = (n: string) => n.replace(/\s+/g, '');
+
 interface AliasIndex {
   exact: Map<string, MerchantEntry>;
+  compact: Map<string, MerchantEntry>;
   /** Sorted longest-first so "HYPER PANDA" wins over "PANDA". */
   contains: [string, MerchantEntry][];
 }
@@ -27,17 +31,19 @@ let INDEX: AliasIndex | null = null;
 function index(): AliasIndex {
   if (INDEX) return INDEX;
   const exact = new Map<string, MerchantEntry>();
+  const compactMap = new Map<string, MerchantEntry>();
   const contains: [string, MerchantEntry][] = [];
   for (const m of MERCHANTS) {
     for (const a of [...m.aliases, m.en, m.ar]) {
       const n = normalizeMerchant(a);
       if (!n) continue;
       exact.set(n, m);
+      if (compact(n).length >= 4) compactMap.set(compact(n), m);
       if (n.length >= 3) contains.push([n, m]);
     }
   }
   contains.sort((a, b) => b[0].length - a[0].length);
-  INDEX = { exact, contains };
+  INDEX = { exact, compact: compactMap, contains };
   return INDEX;
 }
 
@@ -46,7 +52,8 @@ export function lookupMerchant(raw: string | undefined | null): MerchantEntry | 
   const n = normalizeMerchant(raw);
   if (!n) return null;
   const idx = index();
-  const hit = idx.exact.get(n);
+  const { base } = splitBranch(n);
+  const hit = idx.exact.get(n) ?? idx.exact.get(base) ?? idx.compact.get(compact(base));
   if (hit) return hit;
   const padded = ` ${n} `;
   for (const [alias, m] of idx.contains) {
@@ -55,10 +62,34 @@ export function lookupMerchant(raw: string | undefined | null): MerchantEntry | 
   return null;
 }
 
-/** Stable key used by user rules: dictionary key if known, else the normalized string. */
+/** Trailing branch number on a normalized name: "HALF MILLION 23" → base "HALF MILLION", branch "23". */
+export function splitBranch(normalized: string): { base: string; branch?: string } {
+  const r = /^(.{3,}?)\s+(\d{1,2})$/.exec(normalized);
+  return r ? { base: r[1], branch: r[2] } : { base: normalized };
+}
+
+/**
+ * Stable canonical merchant id: dictionary key if known, else the normalized name without its
+ * branch number, spaces removed ("HALF MILLION 23" and "HALFMILLION" → same id).
+ */
 export function merchantKey(raw: string | undefined | null): string | null {
   if (!raw) return null;
-  return lookupMerchant(raw)?.key ?? normalizeMerchant(raw) ?? null;
+  const hit = lookupMerchant(raw);
+  if (hit) return hit.key;
+  const n = normalizeMerchant(raw);
+  if (!n) return null;
+  return compact(splitBranch(n).base).toLowerCase();
+}
+
+/** Canonical id + branch for storing a merchant. Branch = city tail from the parser, else a trailing number. */
+export function merchantIdentity(raw: string | undefined | null, cityTail?: string): { key: string; alias: string; branch?: string; entry: MerchantEntry | null } | null {
+  if (!raw) return null;
+  const key = merchantKey(raw);
+  if (!key) return null;
+  const n = normalizeMerchant(raw);
+  const { branch } = splitBranch(n);
+  const parts = [cityTail, branch].filter(Boolean);
+  return { key, alias: n, branch: parts.length ? parts.join(' ') : undefined, entry: lookupMerchant(raw) };
 }
 
 export interface CategorizeInput {

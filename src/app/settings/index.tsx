@@ -28,6 +28,7 @@ export default function Settings() {
     salaryH: R.getNumber(db, R.SettingKeys.salaryH),
     egp: R.getSetting(db, R.SettingKeys.egpRate),
     banks: JSON.parse(R.getSetting(db, R.SettingKeys.banks) ?? '[]') as BankCode[],
+    offers: R.offersAllowed(db),
   }));
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [hijri, setHijri] = useState(getCalendar() === 'hijri');
@@ -38,6 +39,12 @@ export default function Settings() {
     setLang(l);
     const { needsReload } = applyDirection(l);
     if (needsReload && Platform.OS !== 'web') Updates.reloadAsync().catch(() => {});
+  };
+
+  // Separate, opt-in consent (D-023). Stores version + date. Gates nothing else in the app.
+  const toggleOffers = (v: boolean) => {
+    haptic.select();
+    mutate((db) => R.setConsent(db, 'offers', v, new Date()));
   };
 
   const toggleHijri = (v: boolean) => {
@@ -127,6 +134,19 @@ export default function Settings() {
       <Section title={tr({ ar: 'البيانات والخصوصية', en: 'Data & privacy' })}>
         <SettingRow icon="shield" label={tr({ ar: 'النسخة الاحتياطية المشفرة', en: 'Encrypted backup' })} sub={tr({ ar: 'بتتشفر على موبايلك قبل ما تترفع', en: 'Encrypted on your phone before upload' })} onPress={() => router.push('/settings/backup')} />
         <SettingRow icon="lock" label={tr({ ar: 'سياسة الخصوصية', en: 'Privacy policy' })} onPress={() => router.push('/settings/privacy')} />
+        <SettingRow
+          icon="sparkle"
+          label={tr({ ar: 'عروض على أماكن بتصرف فيها', en: 'Offers where you already spend' })}
+          sub={tr({
+            ar: 'يادوب يقدر يقترح عليك خصومات في الأماكن اللي بتشتري منها أصلًا. بياناتك مش بتتباع، ولا بتتبعت لأي محل.',
+            en: "Yadoub can suggest discounts at places you already buy from. Your data isn't sold or sent to any store.",
+          })}
+          trailing={
+            <Host matchContents>
+              <Switch value={s.offers} onValueChange={toggleOffers} />
+            </Host>
+          }
+        />
         <SettingRow icon="close" label={tr({ ar: 'امسح حسابي وبياناتي', en: 'Delete my account & data' })} danger onPress={() => setConfirmDelete(true)} last />
       </Section>
 
