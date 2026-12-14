@@ -1,0 +1,43 @@
+# يادوب — DECISIONS
+
+صيغة كل قرار: **القرار** · السبب · البدايل اللي اتسابت.
+
+## D-001 · Expo SDK 58.1.3 (مش 59)
+- السبب: 58 هو `latest` على npm يوم 2026-12-14. 59 لسه `next` (beta). الصفحة بتقول 58+.
+- البدايل: 59 next (مخاطرة breaking changes قبل الإطلاق).
+
+## D-002 · فولدر الشغل في الكلاود
+- `/home/user/yadoub`. الماك (Tareks-MacBook-Air) متصل بس مفيش فولدر معروض للكلاود، فمش ممكن `~/Downloads/yadoub`. zip في آخر كل مرحلة.
+
+## D-003 · التسجيل على iOS: Expo Module بتاعنا بـ Swift، مش `expo-app-intents`
+- السبب: `expo-app-intents` لسه 0.x (0.5.22 و0.6.1 نزلوا في نفس الأسبوع = API بيتغير). طابوره بيشيل آخر 100 استدعاء بس، وإحنا محتاجين App Group queue في كل الأحوال. الـ Module بتاعنا ~120 سطر Swift (AppIntent + كتابة JSONL في App Group) وبيشيل الاعتماد على alpha.
+- البدايل: `expo-app-intents` + كتابة إضافية في App Group (نفس الشغل تقريبًا + اعتماد على alpha). نرجعله لما يوصل 1.0.
+
+## D-004 · Android: NotificationListener بتاعنا (Kotlin)، مش `expo-android-notification-listener-service`
+- السبب: كود بيلمس بيانات مالية، فلازم allowlist صريحة وتحكم كامل. ~150 سطر.
+
+## D-005 · ORM: Drizzle فوق expo-sqlite
+- السبب: typed queries، migrations متولدة، خفيف (مفيش runtime تقيل)، بيدعم expo-sqlite رسميًا، وبيدعم better-sqlite3 فنقدر نختبر نفس الـ schema في Jest على Node.
+- البدايل: SQL مباشر (مفيش types، أخطاء في الأعمدة)، WatermelonDB (تقيل ومحتاج native)، Prisma (مش للموبايل).
+
+## D-006 · الفلوس بالهللة (INTEGER)
+- السبب: مفيش أخطاء float في ±1 ريال والأقساط المقسومة (100.25 × 4).
+
+## D-007 · الباك إند: Supabase بس في الـ MVP، ورا interfaces
+- `BackendClient` (auth, backup, classify, deleteAccount) و`LLMProvider` (classify). الـ implementation الحالي Supabase/Anthropic. لو قررنا NestJS + Prisma على Railway: implementation جديد لنفس الـ interfaces، والتطبيق مايتغيرش.
+- البدايل: Nest من دلوقتي (سيرفر نشغّله ونأمّنه إحنا، تكلفة أكبر من غير فايدة في الـ MVP).
+
+## D-008 · التشفير على الموبايل: SQLCipher مؤجل، والنسخة الاحتياطية AES-256-GCM
+- الصفحة بتذكر SQLCipher. expo-sqlite بيدعمه بـ config plugin (`useSQLCipher`). هفعّله في M9 بعد ما أتأكد إنه مايكسرش الويب (الويب بيستخدم wasm من غيره). النسخة الاحتياطية بتتشفر بمفتاح 256-bit في SecureStore قبل الرفع.
+
+## D-009 · i18n: ملفات JSON + دالة `t()` صغيرة، مش i18next
+- السبب: لغتين بس، مفيش plurals معقدة غير الأرقام. أقل dependencies.
+
+## D-010 · الـ Paywall: حد المجاني 40 عملية أوتوماتيك في الشهر
+- في `src/config.ts`. الـ Paywall أول مرة بعد 3 عمليات أوتوماتيك.
+
+## D-011 · السعر السنوي على أبل
+- البرومبت 199، والصفحة بتقول أبل ممكن تفرض price point (غالبًا 199.99). الكود بيعرض `priceString` من المتجر، فمفيش رقم hardcoded. **تعارض بسيط: محتاج قرارك وقت إعداد App Store Connect.**
+
+## D-012 · LLM للغامض بس + الـ Pro بس
+- المجاني: الغامض بيبقى كارت "محتاج رد" من غير LLM (توفير + أقل بيانات بتطلع). الـ Pro: LLM. (الصفحة: "الاشتراك بيفتح ... والـ LLM").
