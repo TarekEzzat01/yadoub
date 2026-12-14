@@ -28,7 +28,9 @@
       "expo-localization",
       "expo-font",
       "expo-splash-screen",
-      "expo-secure-store"
+      "expo-secure-store",
+      "@sentry/react-native",
+      "expo-web-browser"
     ]
   }
 }
