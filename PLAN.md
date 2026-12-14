@@ -23,18 +23,18 @@ Skills: expo-router, expo-design-system, ui-ux-pro-max, vercel-react-native-skil
 
 ## M2 — البيانات
 Skills: react-native-best-practices
-- [ ] schema + migrations (Drizzle + expo-sqlite)
-- [ ] seed: تصنيفات، قاموس تجار، بيانات تجريبية (3 كروت، 60 عملية، خطتين تابي، خطة تمارا، بطاقة ائتمان)
-- [ ] repositories (واجهة نضيفة فوق الـ DB)
+- [x] schema + migrations (Drizzle + expo-sqlite)
+- [x] seed (عبر الـ pipeline الحقيقي): تصنيفات، قاموس تجار، بيانات تجريبية (3 كروت، 60 عملية، خطتين تابي، خطة تمارا، بطاقة ائتمان)
+- [x] repositories (واجهة نضيفة فوق الـ DB)
 **تحقق:** tests للـ repositories على better-sqlite3 (نفس الـ SQL).
 
 ## M3 — العقل (TypeScript بس)
 - [x] `parser/`: قوالب 8 بنوك + تابي/تمارا، ≥ 40 رسالة وهمية
 - [x] `sanitize.ts` + tests
 - [x] `categorize.ts` + القاموس + `otherShare` < 15%
-- [ ] `bnpl/`: إنشاء، مطابقة، مبكر، refund، غرامة، paid elsewhere، pay later + tests "اتدفع ≠ متأخر"
-- [ ] `budget.ts`: باقي لك كام + tests
-- [ ] `ingest.ts`: الطابور → parser → DB → review cards
+- [x] `bnpl/`: إنشاء، مطابقة، مبكر، refund، غرامة، paid elsewhere، pay later + tests "اتدفع ≠ متأخر"
+- [x] `budget.ts`: باقي لك كام + tests
+- [x] `ingest.ts`: الطابور → parser → DB → review cards
 **تحقق:** `npm test` (coverage على `src/core`).
 
 ## M4 — الشاشات
