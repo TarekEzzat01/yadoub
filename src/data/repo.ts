@@ -323,3 +323,14 @@ export function wipeAll(db: Db) {
     for (const tbl of [s.remittances, s.reviewCards, s.subscriptions, s.installments, s.bnplPlans, s.transactions, s.rawMessages, s.categoryRules, s.accounts, s.settings]) t.delete(tbl).run();
   });
 }
+
+export function getRawMessage(db: Db, id: string): s.RawMessage | undefined {
+  return db.select().from(s.rawMessages).where(eq(s.rawMessages.id, id)).get();
+}
+
+export function getInstallmentWithPlan(db: Db, installmentId: string) {
+  const inst = db.select().from(s.installments).where(eq(s.installments.id, installmentId)).get();
+  if (!inst) return null;
+  const plan = loadPlans(db).find((p) => p.id === inst.planId);
+  return plan ? { inst, plan } : null;
+}

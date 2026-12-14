@@ -67,6 +67,9 @@ export default function RootLayout() {
           <DemoSeeder>
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
               <Stack.Screen name="(tabs)" />
+              <Stack.Screen name="bnpl-question" options={{ presentation: 'formSheet', sheetAllowedDetents: [0.8, 1], sheetGrabberVisible: false, sheetCornerRadius: 28 }} />
+              <Stack.Screen name="add" options={{ presentation: 'formSheet', sheetAllowedDetents: [0.7, 1], sheetCornerRadius: 28 }} />
+              <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
             </Stack>
           </DemoSeeder>
         </DataProvider>

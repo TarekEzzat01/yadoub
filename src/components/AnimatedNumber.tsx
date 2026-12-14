@@ -4,7 +4,7 @@ import { formatAmount } from '../core/money';
 import { duration } from '../design/motion';
 
 /** Counts from the previous value to the new one (ease-out). Respects reduced motion. */
-export function AnimatedNumber({ value, style, decimals = 'auto' }: { value: number; style?: StyleProp<TextStyle>; decimals?: 'auto' | 0 | 2 }) {
+export function AnimatedNumber({ value, style, decimals = 'auto', prefix = '' }: { value: number; style?: StyleProp<TextStyle>; decimals?: 'auto' | 0 | 2; prefix?: string }) {
   const [shown, setShown] = useState(value);
   const from = useRef(value);
   const first = useRef(true);
@@ -36,8 +36,8 @@ export function AnimatedNumber({ value, style, decimals = 'auto' }: { value: num
     };
   }, [value]);
   return (
-    <RNText style={[{ writingDirection: 'ltr', fontVariant: ['tabular-nums'] }, style]} accessibilityLabel={formatAmount(value)}>
-      {formatAmount(shown, { decimals: decimals === 'auto' ? (value % 100 === 0 ? 0 : 2) : decimals })}
+    <RNText style={[{ writingDirection: 'ltr', fontVariant: ['tabular-nums'] }, style]} accessibilityLabel={prefix + formatAmount(value)}>
+      {prefix}{formatAmount(shown, { decimals: decimals === 'auto' ? (value % 100 === 0 ? 0 : 2) : decimals })}
     </RNText>
   );
 }
