@@ -205,7 +205,7 @@ export function parseMessage({ body, sender, bankHint, receivedAt = new Date() }
 
   // Balance: remove the amount occurrence first so "balance" never steals the tx amount.
   const bal = extractBalance(s);
-  if (bal !== undefined && !(labeled === null && bal === tx.amount && /رصيد|balance/i.test(s.slice(0, any.index ?? 0)))) {
+  if (bal !== undefined && !(labeled === null && bal === tx.amount && /رصيد|balance/i.test(s.slice(0, (any as { index?: number }).index ?? 0)))) {
     tx.balanceAfter = bal;
   }
   const lim = findAmountAfter(L_LIMIT, s);

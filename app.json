@@ -1,36 +1,37 @@
 {
   "expo": {
-    "name": "yadoub",
+    "name": "يادوب",
     "slug": "yadoub",
+    "scheme": "yadoub",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
+    "icon": "./assets/brand/icon.png",
     "userInterfaceStyle": "light",
+    "backgroundColor": "#FFFFFF",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "app.yadoub",
+      "infoPlist": { "CFBundleAllowMixedLocalizations": true }
     },
     "android": {
+      "package": "app.yadoub",
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/brand/adaptive-foreground.png",
+        "monochromeImage": "./assets/brand/adaptive-monochrome.png"
       },
       "predictiveBackGestureEnabled": false
     },
-    "web": {
-      "favicon": "./assets/favicon.png"
-    },
+    "web": { "favicon": "./assets/brand/favicon.png", "bundler": "metro", "output": "single" },
     "plugins": [
       "expo-router",
-      "expo-status-bar",
+      ["expo-localization", { "supportedLocales": { "ios": ["ar", "en"], "android": ["ar", "en"] } }],
+      ["expo-splash-screen", { "image": "./assets/brand/splash.png", "imageWidth": 120, "backgroundColor": "#FFFFFF" }],
       "expo-sqlite",
-      "expo-localization",
       "expo-font",
-      "expo-splash-screen",
       "expo-secure-store",
-      "@sentry/react-native",
-      "expo-web-browser"
-    ]
+      "expo-status-bar"
+    ],
+    "experiments": { "typedRoutes": true }
   }
 }
