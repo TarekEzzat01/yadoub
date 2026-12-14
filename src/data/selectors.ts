@@ -150,3 +150,41 @@ export function runwayModel(db: Db, today = new Date()) {
   const dailyBudgetH = salaryH ? Math.round(salaryH / (days.length - 1)) : 0;
   return { days, dailyBudgetH };
 }
+
+export interface UpcomingItem {
+  key: string;
+  date: string; // YYYY-MM-DD
+  type: 'installment' | 'subscription' | 'card';
+  title: string;
+  subtitle?: string;
+  amountH: number;
+  provider?: 'tabby' | 'tamara';
+  bank?: string;
+  paid: boolean;
+}
+
+/** Everything due in a calendar month: installments (paid ones shown as paid, never late), tracked subscriptions, card due dates. */
+export function upcomingModel(db: Db, month: Date) {
+  const from = new Date(month.getFullYear(), month.getMonth(), 1);
+  const to = new Date(month.getFullYear(), month.getMonth() + 1, 1);
+  const a = ymdOf(from);
+  const b = ymdOf(to);
+  const items: UpcomingItem[] = [];
+  for (const p of R.loadPlans(db)) {
+    for (const i of p.installments) {
+      if (i.dueDate < a || i.dueDate >= b || i.status === 'waived') continue;
+      items.push({ key: i.id, date: i.dueDate, type: 'installment', title: p.merchantName ?? p.provider, subtitle: `${i.seq}/${p.count}`, amountH: i.amountH, provider: p.provider, paid: i.status !== 'scheduled' });
+    }
+  }
+  for (const s of R.listSubscriptions(db).filter((x) => x.status === 'tracked')) {
+    let d = new Date(s.nextDate + 'T12:00:00');
+    while (ymdOf(d) < a) d = new Date(d.getFullYear(), d.getMonth() + 1, d.getDate());
+    if (ymdOf(d) < b) items.push({ key: s.id + ymdOf(d), date: ymdOf(d), type: 'subscription', title: s.merchantKey, amountH: s.amountH, paid: false });
+  }
+  for (const acc of R.listAccounts(db).filter((x) => x.kind === 'credit' && x.dueDay)) {
+    const day = Math.min(acc.dueDay!, new Date(from.getFullYear(), from.getMonth() + 1, 0).getDate());
+    items.push({ key: acc.id + a, date: ymdOf(new Date(from.getFullYear(), from.getMonth(), day)), type: 'card', title: acc.bank, subtitle: acc.last4 ?? undefined, amountH: acc.minDueH ?? 0, bank: acc.bank, paid: false });
+  }
+  items.sort((x, y) => x.date.localeCompare(y.date));
+  return { from, items };
+}
