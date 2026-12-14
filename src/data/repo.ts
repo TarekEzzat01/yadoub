@@ -1,0 +1,325 @@
+import { and, desc, eq, gte, inArray, like, lt, or, sql } from 'drizzle-orm';
+import type { BaseSQLiteDatabase } from 'drizzle-orm/sqlite-core';
+import * as s from './schema';
+import type { Plan, PlanInst } from '../core/bnpl/engine';
+import type { BankCode } from '../core/types';
+
+export type Db = BaseSQLiteDatabase<'sync', any, typeof s>;
+
+let counter = 0;
+export function newId(prefix = ''): string {
+  counter = (counter + 1) % 1_000_000;
+  return `${prefix}${Date.now().toString(36)}${counter.toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+}
+
+/** FNV-1a 32-bit ×2 — dedupe key for raw messages (local only, not a security hash). */
+export function hashBody(body: string): string {
+  let h1 = 0x811c9dc5;
+  let h2 = 0x01000193;
+  for (let i = 0; i < body.length; i++) {
+    const c = body.charCodeAt(i);
+    h1 = Math.imul(h1 ^ c, 0x01000193) >>> 0;
+    h2 = Math.imul(h2 ^ c, 0x811c9dc5) >>> 0;
+  }
+  return h1.toString(16).padStart(8, '0') + h2.toString(16).padStart(8, '0');
+}
+
+// ─────────────── settings ───────────────
+export const SettingKeys = {
+  lang: 'lang',
+  salaryDay: 'salary_day',
+  salaryH: 'salary_h',
+  calendar: 'calendar', // 'gregorian' | 'hijri'
+  egpRate: 'egp_rate', // EGP per 1 SAR
+  onboarded: 'onboarded',
+  banks: 'banks', // JSON BankCode[]
+  autoCapturedTotal: 'auto_captured_total',
+  paywallShownAfterValue: 'paywall_shown_after_value',
+} as const;
+
+export function getSetting(db: Db, key: string): string | null {
+  return db.select().from(s.settings).where(eq(s.settings.key, key)).get()?.value ?? null;
+}
+export function setSetting(db: Db, key: string, value: string) {
+  db.insert(s.settings).values({ key, value }).onConflictDoUpdate({ target: s.settings.key, set: { value } }).run();
+}
+export function getNumber(db: Db, key: string): number | null {
+  const v = getSetting(db, key);
+  return v === null ? null : Number(v);
+}
+
+// ─────────────── accounts ───────────────
+export function findOrCreateAccount(db: Db, bank: BankCode, last4: string | undefined, kindHint: 'debit' | 'credit', now: Date): { account: s.Account; created: boolean } {
+  const l4 = last4 ?? null;
+  const existing = db
+    .select()
+    .from(s.accounts)
+    .where(and(eq(s.accounts.bank, bank), l4 === null ? sql`${s.accounts.last4} is null` : eq(s.accounts.last4, l4)))
+    .get();
+  if (existing) return { account: existing, created: false };
+  // No card/account number in the message → attach to that bank's existing account (most used).
+  if (l4 === null) {
+    const any = db.select().from(s.accounts).where(and(eq(s.accounts.bank, bank), eq(s.accounts.archived, false))).orderBy(s.accounts.createdAt).get();
+    if (any) return { account: any, created: false };
+  }
+  const row: s.Account = {
+    id: newId('a_'),
+    bank,
+    kind: kindHint,
+    last4: l4,
+    network: null,
+    nickname: null,
+    openingBalanceH: null,
+    openingBalanceAt: null,
+    lastBalanceH: null,
+    lastBalanceAt: null,
+    creditLimitH: null,
+    dueDay: null,
+    minDueH: null,
+    archived: false,
+    createdAt: now.toISOString(),
+  };
+  db.insert(s.accounts).values(row).run();
+  return { account: row, created: true };
+}
+
+export function listAccounts(db: Db): s.Account[] {
+  return db.select().from(s.accounts).where(eq(s.accounts.archived, false)).all();
+}
+
+/** Balance from the bank message when known; else opening balance + movements after it. Never invented. */
+export function accountBalance(db: Db, acc: s.Account): number | null {
+  if (acc.lastBalanceH !== null && (!acc.openingBalanceAt || (acc.lastBalanceAt ?? '') >= acc.openingBalanceAt)) {
+    const since = acc.lastBalanceAt!;
+    return acc.lastBalanceH + movementsSince(db, acc.id, since, true);
+  }
+  if (acc.openingBalanceH !== null && acc.openingBalanceAt) return acc.openingBalanceH + movementsSince(db, acc.id, acc.openingBalanceAt, false);
+  return null;
+}
+
+function movementsSince(db: Db, accountId: string, sinceIso: string, exclusive: boolean): number {
+  const rows = db
+    .select({ amount: s.transactions.amountSarH, direction: s.transactions.direction })
+    .from(s.transactions)
+    .where(and(eq(s.transactions.accountId, accountId), exclusive ? sql`${s.transactions.occurredAt} > ${sinceIso}` : gte(s.transactions.occurredAt, sinceIso), sql`${s.transactions.splitParentId} is null`, sql`${s.transactions.balanceAfterH} is null`))
+    .all();
+  return rows.reduce((sum, r) => sum + (r.direction === 'in' ? r.amount : -r.amount), 0);
+}
+
+export function setOpeningBalance(db: Db, accountId: string, balanceH: number, at: Date) {
+  db.update(s.accounts).set({ openingBalanceH: balanceH, openingBalanceAt: at.toISOString() }).where(eq(s.accounts.id, accountId)).run();
+}
+
+export function recordBalanceFromMessage(db: Db, accountId: string, balanceH: number, atIso: string) {
+  const acc = db.select().from(s.accounts).where(eq(s.accounts.id, accountId)).get();
+  if (!acc) return;
+  if (!acc.lastBalanceAt || atIso >= acc.lastBalanceAt) {
+    db.update(s.accounts).set({ lastBalanceH: balanceH, lastBalanceAt: atIso }).where(eq(s.accounts.id, accountId)).run();
+  }
+}
+
+// ─────────────── category rules ───────────────
+export function getUserRules(db: Db): Map<string, string> {
+  return new Map(db.select().from(s.categoryRules).all().map((r) => [r.merchantKey, r.category]));
+}
+
+/** "Remember" a category for a merchant; optionally re-categorize past transactions. */
+export function rememberCategory(db: Db, merchantKey: string, category: string, applyToPast: boolean, now: Date) {
+  db.insert(s.categoryRules)
+    .values({ merchantKey, category, source: 'user', updatedAt: now.toISOString() })
+    .onConflictDoUpdate({ target: s.categoryRules.merchantKey, set: { category, source: 'user', updatedAt: now.toISOString() } })
+    .run();
+  if (applyToPast) {
+    db.update(s.transactions).set({ category }).where(and(eq(s.transactions.merchantKey, merchantKey), inArray(s.transactions.kind, ['purchase', 'refund']))).run();
+  }
+}
+
+// ─────────────── transactions ───────────────
+export function insertTransaction(db: Db, tx: s.NewTransaction) {
+  db.insert(s.transactions).values(tx).run();
+}
+
+export function updateTransaction(db: Db, id: string, patch: Partial<s.NewTransaction>) {
+  db.update(s.transactions).set(patch).where(eq(s.transactions.id, id)).run();
+}
+
+export function getTransaction(db: Db, id: string): s.Transaction | undefined {
+  return db.select().from(s.transactions).where(eq(s.transactions.id, id)).get();
+}
+
+export interface TxQuery {
+  search?: string;
+  category?: string;
+  accountId?: string;
+  direction?: 'in' | 'out';
+  from?: string;
+  to?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export function listTransactions(db: Db, q: TxQuery = {}): s.Transaction[] {
+  const conds = [sql`${s.transactions.splitParentId} is null`];
+  if (q.search) {
+    const term = `%${q.search}%`;
+    conds.push(or(like(s.transactions.merchantRaw, term), like(s.transactions.merchantName, term), like(s.transactions.note, term), like(s.transactions.merchantKey, term))!);
+  }
+  if (q.category) conds.push(eq(s.transactions.category, q.category));
+  if (q.accountId) conds.push(eq(s.transactions.accountId, q.accountId));
+  if (q.direction) conds.push(eq(s.transactions.direction, q.direction));
+  if (q.from) conds.push(gte(s.transactions.occurredAt, q.from));
+  if (q.to) conds.push(lt(s.transactions.occurredAt, q.to));
+  return db
+    .select()
+    .from(s.transactions)
+    .where(and(...conds))
+    .orderBy(desc(s.transactions.occurredAt))
+    .limit(q.limit ?? 200)
+    .offset(q.offset ?? 0)
+    .all();
+}
+
+/** Recent duplicate from another channel (same account, amount, kind within 2 minutes). */
+export function findNearDuplicate(db: Db, accountId: string | null, amountH: number, kind: string, atIso: string): s.Transaction | undefined {
+  const t = new Date(atIso).getTime();
+  const lo = new Date(t - 120_000).toISOString();
+  const hi = new Date(t + 120_000).toISOString();
+  return db
+    .select()
+    .from(s.transactions)
+    .where(and(accountId ? eq(s.transactions.accountId, accountId) : sql`1=1`, eq(s.transactions.amountH, amountH), eq(s.transactions.kind, kind), gte(s.transactions.occurredAt, lo), lt(s.transactions.occurredAt, hi)))
+    .get();
+}
+
+/** Split: children carry the parts; the parent stays for history but is hidden from lists/totals. */
+export function splitTransaction(db: Db, parentId: string, parts: { amountH: number; category: string; note?: string }[]) {
+  const parent = getTransaction(db, parentId);
+  if (!parent) throw new Error('not found');
+  const sum = parts.reduce((a, p) => a + p.amountH, 0);
+  if (sum !== parent.amountSarH) throw new Error('split parts must add up to the total');
+  db.transaction((txdb) => {
+    for (const p of parts) {
+      txdb.insert(s.transactions).values({ ...parent, id: newId('t_'), amountH: p.amountH, amountSarH: p.amountH, currency: 'SAR', category: p.category, note: p.note ?? parent.note, splitParentId: null, balanceAfterH: null }).run();
+    }
+    // Hide the parent by marking it as its own split parent.
+    txdb.update(s.transactions).set({ splitParentId: parent.id }).where(eq(s.transactions.id, parent.id)).run();
+  });
+}
+
+// ─────────────── BNPL plans ───────────────
+export function loadPlans(db: Db, opts: { openOnly?: boolean } = {}): Plan[] {
+  const plans = opts.openOnly ? db.select().from(s.bnplPlans).where(eq(s.bnplPlans.status, 'open')).all() : db.select().from(s.bnplPlans).all();
+  if (!plans.length) return [];
+  const insts = db.select().from(s.installments).where(inArray(s.installments.planId, plans.map((p) => p.id))).all();
+  return plans.map((p) => ({
+    id: p.id,
+    provider: p.provider,
+    planType: p.planType,
+    merchantName: p.merchantName,
+    category: p.category,
+    totalH: p.totalH,
+    count: p.count,
+    installmentH: p.installmentH,
+    status: p.status,
+    closedReason: p.closedReason,
+    createdAt: p.createdAt,
+    installments: insts.filter((i) => i.planId === p.id).sort((a, b) => a.seq - b.seq).map((i): PlanInst => ({ id: i.id, seq: i.seq, dueDate: i.dueDate, amountH: i.amountH, status: i.status, paidAt: i.paidAt, transactionId: i.transactionId })),
+  }));
+}
+
+export function savePlan(db: Db, plan: Plan) {
+  db.transaction((t) => {
+    t.insert(s.bnplPlans)
+      .values({
+        id: plan.id,
+        provider: plan.provider,
+        planType: plan.planType,
+        merchantName: plan.merchantName ?? null,
+        category: plan.category ?? null,
+        totalH: plan.totalH,
+        count: plan.count,
+        installmentH: plan.installmentH,
+        firstDue: plan.installments[0]?.dueDate ?? '',
+        status: plan.status,
+        closedReason: plan.closedReason ?? null,
+        createdAt: plan.createdAt,
+      })
+      .onConflictDoUpdate({ target: s.bnplPlans.id, set: { status: plan.status, closedReason: plan.closedReason ?? null, totalH: plan.totalH, merchantName: plan.merchantName ?? null, category: plan.category ?? null } })
+      .run();
+    for (const i of plan.installments) {
+      t.insert(s.installments)
+        .values({ id: i.id, planId: plan.id, seq: i.seq, dueDate: i.dueDate, amountH: i.amountH, status: i.status, paidAt: i.paidAt ?? null, transactionId: i.transactionId ?? null })
+        .onConflictDoUpdate({ target: s.installments.id, set: { amountH: i.amountH, status: i.status, paidAt: i.paidAt ?? null, transactionId: i.transactionId ?? null } })
+        .run();
+      if (i.transactionId) t.update(s.transactions).set({ installmentId: i.id }).where(eq(s.transactions.id, i.transactionId)).run();
+    }
+  });
+}
+
+// ─────────────── review cards ───────────────
+export function addReviewCard(db: Db, type: s.ReviewCard['type'], refId: string | null, payload: Record<string, unknown>, now: Date): string {
+  // One open card per (type, ref).
+  if (refId) {
+    const dup = db.select().from(s.reviewCards).where(and(eq(s.reviewCards.type, type), eq(s.reviewCards.refId, refId), eq(s.reviewCards.status, 'open'))).get();
+    if (dup) return dup.id;
+  }
+  const id = newId('r_');
+  db.insert(s.reviewCards).values({ id, type, refId, payload, status: 'open', createdAt: now.toISOString() }).run();
+  return id;
+}
+
+export function openReviewCards(db: Db, limit = 3): s.ReviewCard[] {
+  return db.select().from(s.reviewCards).where(eq(s.reviewCards.status, 'open')).orderBy(desc(s.reviewCards.createdAt)).limit(limit).all();
+}
+
+export function closeReviewCard(db: Db, id: string, status: 'answered' | 'dismissed' = 'answered') {
+  db.update(s.reviewCards).set({ status }).where(eq(s.reviewCards.id, id)).run();
+}
+
+// ─────────────── subscriptions ───────────────
+export function suggestSubscription(db: Db, merchantKey: string, amountH: number, occurredAt: Date) {
+  const next = new Date(occurredAt.getFullYear(), occurredAt.getMonth() + 1, occurredAt.getDate());
+  const ymdNext = `${next.getFullYear()}-${String(next.getMonth() + 1).padStart(2, '0')}-${String(next.getDate()).padStart(2, '0')}`;
+  const existing = db.select().from(s.subscriptions).where(eq(s.subscriptions.merchantKey, merchantKey)).get();
+  if (existing) {
+    if (existing.status === 'tracked') db.update(s.subscriptions).set({ nextDate: ymdNext, amountH }).where(eq(s.subscriptions.id, existing.id)).run();
+    return;
+  }
+  db.insert(s.subscriptions).values({ id: newId('s_'), merchantKey, amountH, cadence: 'monthly', nextDate: ymdNext, status: 'suggested' }).run();
+}
+
+export function listSubscriptions(db: Db): s.Subscription[] {
+  return db.select().from(s.subscriptions).all();
+}
+
+export function setSubscriptionStatus(db: Db, id: string, status: 'tracked' | 'dismissed') {
+  db.update(s.subscriptions).set({ status }).where(eq(s.subscriptions.id, id)).run();
+}
+
+// ─────────────── raw queue ───────────────
+export function insertRawMessage(db: Db, row: Omit<s.RawMessage, 'bodyHash' | 'status' | 'parser' | 'error'>): { inserted: boolean; id: string } {
+  const bodyHash = hashBody(`${row.sender ?? ''}|${row.body}`);
+  const dup = db.select({ id: s.rawMessages.id }).from(s.rawMessages).where(eq(s.rawMessages.bodyHash, bodyHash)).get();
+  if (dup) return { inserted: false, id: dup.id };
+  db.insert(s.rawMessages).values({ ...row, bodyHash, status: 'pending', parser: null, error: null }).run();
+  return { inserted: true, id: row.id };
+}
+
+export function setRawStatus(db: Db, id: string, status: s.RawMessage['status'], parser?: string | null, error?: string | null) {
+  db.update(s.rawMessages).set({ status, parser: parser ?? null, error: error ?? null }).where(eq(s.rawMessages.id, id)).run();
+}
+
+export function countAutoCapturedSince(db: Db, sinceIso: string): number {
+  return db
+    .select({ n: sql<number>`count(*)` })
+    .from(s.transactions)
+    .where(and(inArray(s.transactions.source, ['sms', 'notification', 'llm']), gte(s.transactions.createdAt, sinceIso)))
+    .get()!.n;
+}
+
+/** Account deletion: wipe every local table. */
+export function wipeAll(db: Db) {
+  db.transaction((t) => {
+    for (const tbl of [s.remittances, s.reviewCards, s.subscriptions, s.installments, s.bnplPlans, s.transactions, s.rawMessages, s.categoryRules, s.accounts, s.settings]) t.delete(tbl).run();
+  });
+}
