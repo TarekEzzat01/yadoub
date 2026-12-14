@@ -61,7 +61,7 @@ Skills: claude-api
 - [x] backup: AES-256-GCM على الموبايل + كود استرجاع + upload/restore + import (tests)
 - [x] `LlmProvider` interface + `BackendClient` interface (للنقل لـ Nest بعدين)
 - [x] `deno check` للـ functions عدّى
-- [ ] نشر على Supabase (بوابة إيقاف: محتاج المشروع والـ secrets)
+- [x] نشر على Supabase (migration + 3 دوال، advisors نضيفة). الـ secrets لسه عند صاحب المشروع
 - [ ] تسجيل الدخول بـ Google (محتاج OAuth client IDs)
 **تحقق:** tests للـ crypto round-trip والـ client بـ mocks. النشر = بوابة إيقاف.
 
