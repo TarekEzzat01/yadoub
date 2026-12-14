@@ -1,0 +1,12 @@
+# Supabase project config (region: Frankfurt / eu-central-1 — set when creating the project).
+project_id = "yadoub"
+
+[functions.classify]
+verify_jwt = true
+
+[functions.delete-account]
+verify_jwt = true
+
+# RevenueCat calls this with its own Authorization header, not a Supabase JWT.
+[functions.revenuecat-webhook]
+verify_jwt = false

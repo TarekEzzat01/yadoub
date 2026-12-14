@@ -8,6 +8,7 @@ import * as R from '../../data/repo';
 import { BANKS } from '../../core/parser/banks';
 import { formatAmount } from '../../core/money';
 import { showToast } from '../../components/CaptureToast';
+import { backendClassifier } from '../backend';
 import { merchantLabel } from '../../components/TxRow';
 import { tr } from '../../i18n';
 import type { BankCode } from '../../core/types';
@@ -34,7 +35,7 @@ export function useCaptureSync(isPro: () => boolean) {
         let last: string | null = null;
         let count = 0;
         for (const q of queued) {
-          const r = await ingestMessage(db, { source: q.source, sender: q.sender ?? q.title, pkg: q.pkg, body: q.body, receivedAt: new Date(q.receivedAt) }, { isPro: isPro() });
+          const r = await ingestMessage(db, { source: q.source, sender: q.sender ?? q.title, pkg: q.pkg, body: q.body, receivedAt: new Date(q.receivedAt) }, { isPro: isPro(), llm: backendClassifier });
           if (r.status === 'recorded') {
             count++;
             last = r.transactionId;

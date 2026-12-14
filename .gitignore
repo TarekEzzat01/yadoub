@@ -42,3 +42,4 @@ yarn-error.*
 *.zip
 /dist
 /preview
+.env

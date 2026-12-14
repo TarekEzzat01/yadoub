@@ -17,6 +17,7 @@ import { PressableScale } from '../../components/PressableScale';
 import { Section, SettingRow } from '../../components/Settings';
 import { showToast } from '../../components/CaptureToast';
 import Constants from 'expo-constants';
+import { backend } from '../../services/backend';
 import type { BankCode } from '../../core/types';
 
 export default function Settings() {
@@ -45,9 +46,17 @@ export default function Settings() {
     mutate((db) => R.setSetting(db, R.SettingKeys.calendar, v ? 'hijri' : 'gregorian'));
   };
 
-  const deleteAll = () => {
+  const deleteAll = async () => {
+    // Server first (auth user + encrypted backup), then the phone. Not signed in → nothing on the server.
+    if (backend.configured && (await backend.currentUserId())) {
+      try {
+        await backend.deleteAccount();
+      } catch {
+        showToast({ title: tr({ ar: 'ماقدرناش نوصل للسيرفر. جرّب تاني.', en: "Couldn't reach the server. Try again." }), tone: 'alert' });
+        return;
+      }
+    }
     mutate((db) => R.wipeAll(db));
-    // M6: also calls the backend delete-account function (auth user + encrypted backup).
     haptic.success();
     showToast({ title: tr({ ar: 'اتمسح كل حاجة', en: 'Everything was deleted' }), subtitle: tr({ ar: 'من الموبايل ومن السيرفر', en: 'From this phone and our server' }) });
     router.replace('/');

@@ -54,12 +54,15 @@ Skills: expo-module
 
 ## M6 — الباك إند
 Skills: claude-api
-- [ ] `supabase/migrations`: profiles, entitlements, backups metadata (RLS)
-- [ ] Edge Function `classify` (Haiku 5.5، structured output، rate limit، entitlement check)
-- [ ] Edge Function `revenuecat-webhook` (Authorization header secret)
-- [ ] Edge Function `delete-account`
-- [ ] backup: AES-GCM على الموبايل + upload
-- [ ] `LLMProvider` interface + `BackendClient` interface (للنقل لـ Nest بعدين)
+- [x] `supabase/migrations`: entitlements, llm_usage (عدّاد atomic)، bucket للنسخ الاحتياطية بـ RLS لكل مستخدم
+- [x] Edge Function `classify` (Haiku 5.5، structured output، rate limit، entitlement check، رفض النص غير المنضف)
+- [x] Edge Function `revenuecat-webhook` (Authorization header secret)
+- [x] Edge Function `delete-account`
+- [x] backup: AES-256-GCM على الموبايل + كود استرجاع + upload/restore + import (tests)
+- [x] `LlmProvider` interface + `BackendClient` interface (للنقل لـ Nest بعدين)
+- [x] `deno check` للـ functions عدّى
+- [ ] نشر على Supabase (بوابة إيقاف: محتاج المشروع والـ secrets)
+- [ ] تسجيل الدخول بـ Google (محتاج OAuth client IDs)
 **تحقق:** tests للـ crypto round-trip والـ client بـ mocks. النشر = بوابة إيقاف.
 
 ## M7 — الاشتراكات
