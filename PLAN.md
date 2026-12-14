@@ -1,14 +1,14 @@
 # يادوب — PLAN
 
 > التحقق الافتراضي لكل مرحلة: `npm test` أخضر + `npx tsc --noEmit` نضيف. الـ Native مش بيتجرب غير على جهاز حقيقي.
-> Skills: التثبيت بـ `npx skills add ... -g` اترفض في الكونتينر (مستني موافقتك). لحد ما يتثبتوا بشتغل بـ Expo docs الرسمية (`docs.expo.dev/llms.txt` + v58) والـ AGENTS.md اللي جه مع القالب. Skill `claude-api` متاحة ومحمّلة لـ M6.
+> Skills: العشرة اتثبتوا. من M2 وطالع بشتغل بيهم.
 
 ## M0 — الأساس
 - [x] قراءة المصادر الـ 3 (الموك أب، الستاك، تحليل Say)
 - [x] فولدر المشروع + `git init` (`/home/user/yadoub`، مش Downloads)
 - [x] التأكد من النسخ: Expo SDK 58.1.3 (59 لسه next)، expo-app-intents 0.5.22/0.6.1 (alpha)
 - [x] SPEC.md / PLAN.md / DECISIONS.md
-- [ ] تثبيت الـ Skills (مستني موافقة) 
+- [x] تثبيت الـ Skills العشرة (`~/.agents/skills`، symlink لـ Claude Code)
 **تحقق:** الملفات موجودة + commit.
 
 ## M1 — الهيكل والهوية
