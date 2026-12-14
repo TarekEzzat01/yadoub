@@ -27,7 +27,7 @@ export async function seedDemo(db: Db, now = new Date()) {
   db.update(accounts).set({ network: 'VISA', creditLimitH: 1_000_000, dueDay: 15, minDueH: 10_600 }).where(eq(accounts.id, snbCc.id)).run();
   db.update(accounts).set({ network: 'mada' }).where(eq(accounts.id, stc.id)).run();
   const start = at(20, 0);
-  R.setOpeningBalance(db, rajhi.id, 1_150_000, start);
+  R.setOpeningBalance(db, rajhi.id, 420_000, start);
   R.setOpeningBalance(db, stc.id, 120_000, start);
 
   const msgs: [string, string, Date][] = [

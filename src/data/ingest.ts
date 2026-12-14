@@ -2,7 +2,7 @@ import { parseMessage } from '../core/parser';
 import { bankFromPackage } from '../core/parser/banks';
 import { sanitizeForLLM, looksSensitive } from '../core/sanitize';
 import { categorize, lookupMerchant } from '../core/categorize';
-import { matchPayment, applyMatch, applyRefund } from '../core/bnpl/engine';
+import { matchPayment, applyMatch, applyRefund, paidElsewhereCandidates } from '../core/bnpl/engine';
 import { fromSar } from '../core/money';
 import type { ParsedTx, BankCode } from '../core/types';
 import type { LlmClassifier } from '../services/llm/types';
@@ -77,8 +77,9 @@ async function processRaw(db: Db, rawId: string, msg: IncomingMessage, opts: Ing
       }
     }
     if (!tx) {
-      R.setRawStatus(db, rawId, 'ambiguous', null, parsed.reason);
-      const cardId = R.addReviewCard(db, 'unknown_tx', rawId, { amountH: parsed.amount ?? null, bank: parsed.bank }, now);
+      const amb = parsed as Extract<typeof parsed, { status: 'ambiguous' }>;
+      R.setRawStatus(db, rawId, 'ambiguous', null, amb.reason);
+      const cardId = R.addReviewCard(db, 'unknown_tx', rawId, { amountH: amb.amount ?? null, bank: amb.bank }, now);
       return { status: 'needs_review', cardId };
     }
   }
@@ -196,6 +197,19 @@ export async function releaseHeld(db: Db, opts: IngestOptions): Promise<number> 
     const r = await processRaw(db, h.id, { source: h.source, sender: h.sender, pkg: h.pkg, body: h.body, receivedAt: new Date(h.receivedAt) }, opts, opts.now ?? new Date());
     if (r.status === 'recorded') n++;
     if (r.status === 'held') break;
+  }
+  return n;
+}
+
+/** Daily checks: installments past due with no matching message → "paid it another way?" card. */
+export function runFollowUps(db: Db, today = new Date()): number {
+  const plans = R.loadPlans(db, { openOnly: true });
+  let n = 0;
+  for (const c of paidElsewhereCandidates(plans, today)) {
+    const plan = plans.find((p) => p.id === c.planId)!;
+    const inst = plan.installments.find((i) => i.id === c.installmentId)!;
+    R.addReviewCard(db, 'bnpl_paid_elsewhere', inst.id, { provider: plan.provider, planId: plan.id, merchant: plan.merchantName ?? '', dueDate: inst.dueDate, amountH: inst.amountH }, today);
+    n++;
   }
   return n;
 }

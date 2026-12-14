@@ -13,6 +13,23 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { applyDirection, getLang, onLangChange } from '../i18n';
 import { colors } from '../design/tokens';
+import { DataProvider, useData } from '../data/store';
+import { seedDemo } from '../data/seed';
+
+const DEMO = process.env.EXPO_PUBLIC_DEMO === '1';
+
+function DemoSeeder({ children }: { children: React.ReactNode }) {
+  const { db, refresh } = useData();
+  const [ready, setReady] = useState(!DEMO);
+  useEffect(() => {
+    if (!DEMO) return;
+    seedDemo(db).then(() => {
+      refresh();
+      setReady(true);
+    });
+  }, [db, refresh]);
+  return ready ? <>{children}</> : null;
+}
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 applyDirection(getLang());
@@ -40,9 +57,13 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <StatusBar style="dark" />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
-          <Stack.Screen name="(tabs)" />
-        </Stack>
+        <DataProvider>
+          <DemoSeeder>
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
+              <Stack.Screen name="(tabs)" />
+            </Stack>
+          </DemoSeeder>
+        </DataProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

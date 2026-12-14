@@ -1,0 +1,187 @@
+import { useState } from 'react';
+import { StyleSheet, TextInput, View } from 'react-native';
+import { router } from 'expo-router';
+import { Text, Card, Row, Stack, Chip, BankBadge } from '../design/ui';
+import { Icon } from '../design/icons';
+import { colors, radius, space, font } from '../design/tokens';
+import { t, tr } from '../i18n';
+import { formatAmount, parseAmount } from '../core/money';
+import { BANKS } from '../core/parser/banks';
+import { markPaidElsewhere } from '../core/bnpl/engine';
+import { useData } from '../data/store';
+import * as R from '../data/repo';
+import type { ReviewCard as Card_ } from '../data/schema';
+import type { BankCode } from '../core/types';
+
+const QUICK_CATS = ['dining', 'groceries', 'shopping', 'delivery', 'other'];
+const CAT_LABEL: Record<string, { ar: string; en: string }> = {
+  dining: { ar: 'مطاعم', en: 'Dining' },
+  groceries: { ar: 'بقالة', en: 'Groceries' },
+  shopping: { ar: 'تسوق', en: 'Shopping' },
+  delivery: { ar: 'توصيل', en: 'Delivery' },
+  other: { ar: 'تاني', en: 'Other' },
+};
+
+export function ReviewCardView({ card }: { card: Card_ }) {
+  const { mutate } = useData();
+  const p = (card.payload ?? {}) as Record<string, any>;
+  const providerName = (pv: string) => tr({ ar: BANKS[pv as BankCode].nameAr, en: BANKS[pv as BankCode].nameEn });
+  const close = (status: 'answered' | 'dismissed' = 'answered') => mutate((db) => R.closeReviewCard(db, card.id, status));
+
+  let badge: React.ReactNode = (
+    <View style={styles.qIcon}>
+      <Icon name="question" size={20} color={colors.accent} />
+    </View>
+  );
+  let body: React.ReactNode = null;
+
+  switch (card.type) {
+    case 'bnpl_unknown':
+      badge = <BankBadge bank={p.provider} size={36} />;
+      body = (
+        <>
+          <Text variant="calloutStrong">{t('review.bnplTitle', { amount: formatAmount(p.amountH), provider: providerName(p.provider) })}</Text>
+          <Text variant="footnote" tone="secondary">
+            {t('review.bnplBody')}
+          </Text>
+          <Row gap={space.sm}>
+            <Chip label={t('review.answer')} selected onPress={() => router.push({ pathname: '/bnpl-question', params: { tx: card.refId!, card: card.id } })} />
+          </Row>
+        </>
+      );
+      break;
+    case 'bnpl_late_fee':
+      badge = <BankBadge bank={p.provider} size={36} />;
+      body = (
+        <>
+          <Text variant="calloutStrong">{t('review.lateFee', { provider: providerName(p.provider), amount: formatAmount(p.amountH) })}</Text>
+          <Row gap={space.sm}>
+            <Chip
+              label={t('review.yes')}
+              selected
+              onPress={() =>
+                mutate((db) => {
+                  R.updateTransaction(db, card.refId!, { category: 'bank_fees', kind: 'fee', needsReview: false, note: tr({ ar: 'غرامة تأخير', en: 'Late fee' }) });
+                  R.closeReviewCard(db, card.id);
+                })
+              }
+            />
+            <Chip label={t('review.no')} onPress={() => router.push({ pathname: '/bnpl-question', params: { tx: card.refId!, card: card.id } })} />
+          </Row>
+        </>
+      );
+      break;
+    case 'bnpl_paid_elsewhere':
+      badge = <BankBadge bank={p.provider} size={36} />;
+      body = (
+        <>
+          <Text variant="calloutStrong">{t('review.paidElsewhere', { provider: providerName(p.provider), merchant: p.merchant ?? '', date: p.dueDate })}</Text>
+          <Row gap={space.sm}>
+            <Chip
+              label={t('review.yes')}
+              selected
+              onPress={() =>
+                mutate((db) => {
+                  const plan = R.loadPlans(db).find((x) => x.id === p.planId);
+                  if (plan) R.savePlan(db, markPaidElsewhere(plan, card.refId!, new Date()));
+                  R.closeReviewCard(db, card.id);
+                })
+              }
+            />
+            <Chip label={t('review.no')} onPress={() => close('dismissed')} />
+          </Row>
+        </>
+      );
+      break;
+    case 'category':
+      body = (
+        <>
+          <Text variant="calloutStrong">{t('review.category', { merchant: p.merchant })}</Text>
+          <Row gap={space.sm} style={{ flexWrap: 'wrap' }}>
+            {QUICK_CATS.map((c) => (
+              <Chip
+                key={c}
+                label={tr(CAT_LABEL[c])}
+                onPress={() =>
+                  mutate((db) => {
+                    R.rememberCategory(db, card.refId!, c, true, new Date());
+                    R.closeReviewCard(db, card.id);
+                  })
+                }
+              />
+            ))}
+          </Row>
+          <Text variant="caption" tone="secondary">
+            {tr({ ar: 'هنفتكر اختيارك لكل العمليات الجاية من نفس التاجر.', en: "We'll remember this for every future purchase there." })}
+          </Text>
+        </>
+      );
+      break;
+    case 'opening_balance':
+      body = <OpeningBalance card={card} bank={p.bank} last4={p.last4} />;
+      break;
+    case 'unknown_tx':
+      body = (
+        <>
+          <Text variant="calloutStrong">{t('review.unknown', { amount: p.amountH ? formatAmount(p.amountH) : '?' })}</Text>
+          <Row gap={space.sm} style={{ flexWrap: 'wrap' }}>
+            <Chip label={tr({ ar: 'ضيفها', en: 'Add it' })} selected onPress={() => router.push({ pathname: '/add', params: { amount: p.amountH ?? '', card: card.id } })} />
+            <Chip label={tr({ ar: 'مش عملية', en: 'Not a transaction' })} onPress={() => close('dismissed')} />
+          </Row>
+        </>
+      );
+      break;
+  }
+
+  return (
+    <Card style={styles.card}>
+      <Row align="flex-start">
+        {badge}
+        <Stack gap={space.sm} style={{ flex: 1 }}>
+          {body}
+        </Stack>
+      </Row>
+    </Card>
+  );
+}
+
+function OpeningBalance({ card, bank, last4 }: { card: Card_; bank: BankCode; last4: string | null }) {
+  const { mutate } = useData();
+  const [value, setValue] = useState('');
+  const b = BANKS[bank];
+  const save = () => {
+    const h = parseAmount(value);
+    if (h === null) return;
+    mutate((db) => {
+      R.setOpeningBalance(db, card.refId!, h, new Date());
+      R.closeReviewCard(db, card.id);
+    });
+  };
+  return (
+    <>
+      <Text variant="calloutStrong">{t('review.openingBalance', { bank: tr({ ar: b.nameAr, en: b.nameEn }), last4: last4 ?? '' })}</Text>
+      <Row gap={space.sm}>
+        <TextInput
+          value={value}
+          onChangeText={setValue}
+          keyboardType="decimal-pad"
+          placeholder="0.00"
+          placeholderTextColor={colors.textSecondary}
+          style={styles.input}
+          accessibilityLabel={tr({ ar: 'الرصيد', en: 'Balance' })}
+          onSubmitEditing={save}
+        />
+        <Chip label={t('common.save')} selected onPress={save} />
+      </Row>
+      <Text variant="caption" tone="secondary">
+        {tr({ ar: 'مرة واحدة بس. بعد كده الرصيد بيتحدّث من رسايل البنك.', en: 'Just once. After this, bank messages keep it updated.' })}
+      </Text>
+    </>
+  );
+}
+
+const styles = StyleSheet.create({
+  card: { backgroundColor: colors.surfaceMuted, borderColor: colors.surfaceMuted, borderRadius: radius.lg, padding: space.md + 2 },
+  qIcon: { width: 36, height: 36, borderRadius: 11, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
+  input: { flex: 1, minHeight: 40, borderRadius: radius.md, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface, paddingHorizontal: space.md, fontFamily: font.semibold, fontSize: 16, color: colors.text, textAlign: 'left', writingDirection: 'ltr' },
+});

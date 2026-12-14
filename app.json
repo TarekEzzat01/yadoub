@@ -11,7 +11,9 @@
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "app.yadoub",
-      "infoPlist": { "CFBundleAllowMixedLocalizations": true }
+      "infoPlist": {
+        "CFBundleAllowMixedLocalizations": true
+      }
     },
     "android": {
       "package": "app.yadoub",
@@ -22,16 +24,51 @@
       },
       "predictiveBackGestureEnabled": false
     },
-    "web": { "favicon": "./assets/brand/favicon.png", "bundler": "metro", "output": "single" },
+    "web": {
+      "favicon": "./assets/brand/favicon.png",
+      "bundler": "metro",
+      "output": "single"
+    },
     "plugins": [
-      "expo-router",
-      ["expo-localization", { "supportedLocales": { "ios": ["ar", "en"], "android": ["ar", "en"] } }],
-      ["expo-splash-screen", { "image": "./assets/brand/splash.png", "imageWidth": 120, "backgroundColor": "#FFFFFF" }],
+      [
+        "expo-router",
+        {
+          "headers": {
+            "Cross-Origin-Embedder-Policy": "credentialless",
+            "Cross-Origin-Opener-Policy": "same-origin"
+          }
+        }
+      ],
+      [
+        "expo-localization",
+        {
+          "supportedLocales": {
+            "ios": [
+              "ar",
+              "en"
+            ],
+            "android": [
+              "ar",
+              "en"
+            ]
+          }
+        }
+      ],
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/brand/splash.png",
+          "imageWidth": 120,
+          "backgroundColor": "#FFFFFF"
+        }
+      ],
       "expo-sqlite",
       "expo-font",
       "expo-secure-store",
       "expo-status-bar"
     ],
-    "experiments": { "typedRoutes": true }
+    "experiments": {
+      "typedRoutes": true
+    }
   }
 }
