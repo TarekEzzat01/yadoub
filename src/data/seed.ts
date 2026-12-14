@@ -46,6 +46,15 @@ export async function seedDemo(db: Db, now = new Date()) {
     ['STCBANK', `Apple Pay purchase\nAmount: 38.00 SAR\nMerchant: KUDU\nCard: ****7730`, at(0, 14, 10)],
     ['SNB-AlAhli', `Credit Card Purchase\nAmount: SAR 62.50\nAt: PANDA\nCard: **1234 VISA\nAvailable Limit: SAR 9,183.67`, at(0, 18, 30)],
     ['AlRajhiBank', `شراء عبر نقاط البيع\nبطاقة: 4821;مدى\nمبلغ: SAR 146.00\nلدى: ABU SAAD TRADING EST`, at(2, 16)],
+    // Previous pay cycle (for month-over-month comparison)
+    ['AlRajhiBank', `حوالة دولية صادرة\nمبلغ: SAR 2,000.00\nإلى: أحمد م - مصر`, at(40, 20)],
+    ['AlRajhiBank', `شراء عبر نقاط البيع\nبطاقة: 4821;مدى\nمبلغ: SAR 612.40\nلدى: PANDA`, at(36, 19)],
+    ['STCBANK', `Apple Pay purchase\nAmount: 412.00 SAR\nMerchant: HUNGERSTATION\nCard: ****7730`, at(30, 21)],
+    ['STCBANK', `Apple Pay purchase\nAmount: 286.00 SAR\nMerchant: KUDU\nCard: ****7730`, at(27, 14)],
+    ['AlRajhiBank', `شراء عبر نقاط البيع\nبطاقة: 4821;مدى\nمبلغ: SAR 340.00\nلدى: CAREEM`, at(33, 9)],
+    ['AlRajhiBank', `سداد فاتورة\nمبلغ: SAR 230.00\nلدى: STC\nبطاقة: 4821;مدى`, at(34, 11)],
+    ['SNB-AlAhli', `Credit Card Purchase\nAmount: SAR 155.20\nAt: NAHDI\nCard: **1234 VISA`, at(29, 13)],
+    ['SNB-AlAhli', `Credit Card Purchase\nAmount: SAR 390.00\nAt: SHEIN\nCard: **1234 VISA`, at(25, 22)],
   ];
   for (const [sender, body, d] of msgs) {
     await ingestMessage(db, { source: 'manual_test', sender, body, receivedAt: d }, { isPro: true, now: d });

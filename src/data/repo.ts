@@ -298,7 +298,10 @@ export function setSubscriptionStatus(db: Db, id: string, status: 'tracked' | 'd
 
 // ─────────────── raw queue ───────────────
 export function insertRawMessage(db: Db, row: Omit<s.RawMessage, 'bodyHash' | 'status' | 'parser' | 'error'>): { inserted: boolean; id: string } {
-  const bodyHash = hashBody(`${row.sender ?? ''}|${row.body}`);
+  // Same queue item read twice → same sender, body and minute. Two real purchases with identical text
+  // (same amount, same shop, no timestamp in the SMS) arrive at different minutes and are both kept.
+  const minute = row.receivedAt.slice(0, 16);
+  const bodyHash = hashBody(`${row.sender ?? ''}|${minute}|${row.body}`);
   const dup = db.select({ id: s.rawMessages.id }).from(s.rawMessages).where(eq(s.rawMessages.bodyHash, bodyHash)).get();
   if (dup) return { inserted: false, id: dup.id };
   db.insert(s.rawMessages).values({ ...row, bodyHash, status: 'pending', parser: null, error: null }).run();

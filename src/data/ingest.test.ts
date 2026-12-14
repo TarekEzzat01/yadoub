@@ -126,3 +126,19 @@ describe('ingest pipeline (SQLite)', () => {
     expect(R.listAccounts(db)).toHaveLength(0);
   });
 });
+
+describe('dedupe keeps real repeat purchases', () => {
+  it('same text at different times = two transactions', async () => {
+    const db = makeTestDb();
+    const body = 'Purchase\nAmount: SAR 18.00\nAt: DUNKIN\nCard: **1234';
+    await ingestMessage(db, msg(body, 'SNB', new Date('2026-12-14T06:00:00Z')), { isPro: false, now: NOW });
+    await ingestMessage(db, msg(body, 'SNB', new Date('2026-12-14T09:30:00Z')), { isPro: false, now: NOW });
+    expect(R.listTransactions(db)).toHaveLength(2);
+  });
+  it('the same queue item read twice = one transaction', async () => {
+    const db = makeTestDb();
+    const m = msg('Purchase\nAmount: SAR 18.00\nAt: DUNKIN\nCard: **1234', 'SNB', new Date('2026-12-14T06:00:12Z'));
+    await ingestMessage(db, m, { isPro: false, now: NOW });
+    expect((await ingestMessage(db, { ...m, receivedAt: new Date('2026-12-14T06:00:40Z') }, { isPro: false, now: NOW })).status).toBe('duplicate');
+  });
+});
