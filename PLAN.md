@@ -13,12 +13,12 @@
 
 ## M1 — الهيكل والهوية
 Skills: expo-router, expo-design-system, ui-ux-pro-max, vercel-react-native-skills
-- [ ] Expo Router (`src/app`)، typed routes، tabs + stacks + formSheet
-- [ ] i18n (ar/en) + RTL (`I18nManager.forceRTL` + `expo-localization`)، أرقام إنجليزي
+- [x] Expo Router (`src/app`)، typed routes، tabs (formSheet لسه)
+- [x] i18n (ar/en) + RTL (`I18nManager.forceRTL` + `expo-localization`)، أرقام إنجليزي
 - [ ] Design tokens (`src/design/tokens.ts`): ألوان، مسافات، radius، typography + مكوّنات أساسية (Text, Button, Card, Chip, Money, BankBadge)
-- [ ] خط IBM Plex Sans Arabic
-- [ ] `assets/brand/logo-y.svg` + سكريبت يطلّع كل مقاسات الأيقونة/adaptive/splash
-- [ ] Jest + jest-expo
+- [x] خط IBM Plex Sans Arabic
+- [x] `assets/brand/logo-y.svg` + سكريبت يطلّع كل مقاسات الأيقونة/adaptive/splash
+- [x] Jest + jest-expo
 **تحقق:** web يفتح، screenshot 390×844، `npm test`.
 
 ## M2 — البيانات
@@ -29,9 +29,9 @@ Skills: react-native-best-practices
 **تحقق:** tests للـ repositories على better-sqlite3 (نفس الـ SQL).
 
 ## M3 — العقل (TypeScript بس)
-- [ ] `parser/`: قوالب 8 بنوك + تابي/تمارا، ≥ 40 رسالة وهمية
-- [ ] `sanitize.ts` + tests
-- [ ] `categorize.ts` + القاموس + `otherShare` < 15%
+- [x] `parser/`: قوالب 8 بنوك + تابي/تمارا، ≥ 40 رسالة وهمية
+- [x] `sanitize.ts` + tests
+- [x] `categorize.ts` + القاموس + `otherShare` < 15%
 - [ ] `bnpl/`: إنشاء، مطابقة، مبكر، refund، غرامة، paid elsewhere، pay later + tests "اتدفع ≠ متأخر"
 - [ ] `budget.ts`: باقي لك كام + tests
 - [ ] `ingest.ts`: الطابور → parser → DB → review cards
