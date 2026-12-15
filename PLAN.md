@@ -89,3 +89,6 @@ Skills: react-native-best-practices, mobile-ios-design, eas-app-stores
 - [x] `eas.json` (development/preview/production) + `.easignore`، و`PRIVACY.md`، و`STORE.md`، و`REPORT.md`، و`allowBackup=false`
 **تحقق:** screenshots + expo-doctor 20/20 + prebuild + 187 test.
 **تحقق:** screenshots + checklist.
+
+## بعد أول تجربة على الموبايل
+- [ ] SQLCipher (D-029): الخيار في plugin بتاع expo-sqlite، ومفتاح في SecureStore، و`PRAGMA key` قبل الـ migrations، والمسح يشيل المفتاح. اختبار: البيانات القديمة بتتنقل للقاعدة المشفرة.
