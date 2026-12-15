@@ -1,0 +1,22 @@
+# EAS upload exclusions. .easignore replaces .gitignore for uploads, so repeat everything sensitive here.
+node_modules/
+.expo/
+/dist/
+/preview/
+/web-build/
+/ios/
+/android/
+*.zip
+/coverage/
+.env
+.env.*
+!.env.example
+*.p8
+*.p12
+*.mobileprovision
+*.keystore
+*.jks
+google-service-account*.json
+service-account*.json
+.claude/
+supabase/.temp/

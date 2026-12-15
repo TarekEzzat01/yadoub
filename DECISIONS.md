@@ -120,3 +120,11 @@
 - **PostHog:** دالة واحدة `track()` وأنواع الأحداث محددة في الكود. الخصائص بتعدي على allow-list: booleans، وقيم enum قصيرة بحروف إنجليزي صغيرة، و`count` من 0 لـ 24 بس. مفيش identify ولا person profiles ولا geo-IP ولا session replay. مسح البيانات بيعمل reset للـ id. "Other" بيتبعت كـ bucket بس (AC5.5).
 - **Sentry:** `beforeSend` بيشيل extra وrequest وuser والـ contexts غير os/device/app/runtime. نص الـ exception والرسالة بيتنضف: الأرقام، والنص اللي بين علامات تنصيص، والعربي، والإيميلات، والـ IBAN، والكلمات اللي كلها حروف كبيرة. الـ breadcrumbs بيفضل منها navigation وapp.lifecycle بس. مفيش screenshots ولا tracing. `Sentry.wrap` مش مستخدم عشان مايسجلش أسماء الأزرار اللي بتتلمس.
 - **رفع الـ source maps لـ Sentry:** محتاج config plugin ومعاه org وproject، وده بيتظبط مع EAS في M9 (بوابة).
+
+## D-027 — قرارات M9
+- **RTL عند التشغيل:** `applyDirection` ماكانتش بتتنادى غير لما اللغة تتغير، فالويب كان بيترسم LTR، والموبايل اللي لغته إنجليزي كان هيفتح التطبيق LTR. دلوقتي `Boot` بتطبّق الاتجاه قبل أول شاشة، وعلى الموبايل لو محتاج يقلب بيعمل `Updates.reloadAsync()` مرة واحدة. أيقونات الاتجاه على الويب بقت تمشي على لغة التطبيق.
+- **`android.allowBackup=false`:** Auto Backup بتاع أندرويد كان هيرفع قاعدة البيانات (وفيها نص الرسايل الخام) على Google Drive من غير ما المستخدم يعرف، وده عكس "الرسالة ماتطلعش من موبايلك".
+- **النسخة الاحتياطية مستخبية** (`BACKUP_ENABLED=false`) لحد 1.1 (Q4). الكود والاختبارات موجودين.
+- **`.easignore`:** مساراته مربوطة بجذر المشروع (`/ios/` و`/android/`). النسخة الأولى كانت هتشيل كود الموديول native من الرفع، وexpo-doctor هو اللي لقط ده. وبيستبعد `.env` والمفاتيح والـ keystores.
+- **eas.json:** `appVersionSource: remote` و`autoIncrement` للإنتاج، وكل profile ليه `environment` بتاعه للمتغيرات من EAS، ومعاه `channel` لـ EAS Update. أندرويد preview بيطلع APK والإنتاج AAB. الـ submit لـ Play بيروح internal كـ draft.
+- **expo-dev-client** اتسطب عشان profile الـ development.

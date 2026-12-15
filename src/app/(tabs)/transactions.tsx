@@ -34,6 +34,7 @@ export default function Transactions() {
   const txs = useQuery((db) => R.listTransactions(db, { search: q.trim() || undefined, category: cat ?? undefined, direction: filter === 'out' || filter === 'in' ? filter : undefined, limit: 1000 }), [q, filter, cat]);
   const accounts = useQuery((db) => new Map(R.listAccounts(db).map((a) => [a.id, a])));
   const shown = filter === 'review' ? txs.filter((t) => t.needsReview) : txs;
+  const unfiltered = !q.trim() && filter === 'all' && !cat;
 
   // Categories present in the current results, biggest first (chips row).
   const cats = useMemo(() => {
@@ -121,10 +122,10 @@ export default function Transactions() {
         contentContainerStyle={{ paddingHorizontal: space.xl, paddingBottom: 120, paddingTop: space.sm }}
         ListEmptyComponent={
           <View style={styles.empty}>
-            <Icon name="search" size={28} color={colors.textSecondary} />
-            <Text variant="bodyStrong">{tr({ ar: 'مفيش عمليات بالشكل ده', en: 'No transactions match' })}</Text>
+            <Icon name={unfiltered ? 'sparkle' : 'search'} size={28} color={colors.textSecondary} />
+            <Text variant="bodyStrong">{unfiltered ? tr({ ar: 'لسه مفيش عمليات', en: 'No transactions yet' }) : tr({ ar: 'مفيش عمليات بالشكل ده', en: 'No transactions match' })}</Text>
             <Text variant="footnote" tone="secondary" style={{ textAlign: 'center' }}>
-              {tr({ ar: 'جرّب كلمة تانية أو شيل الفلتر.', en: 'Try another word or clear the filter.' })}
+              {unfiltered ? tr({ ar: 'أول ما تدفع بكارتك العملية هتظهر هنا لوحدها.', en: 'Pay with your card and it shows up here by itself.' }) : tr({ ar: 'جرّب كلمة تانية أو شيل الفلتر.', en: 'Try another word or clear the filter.' })}
             </Text>
           </View>
         }

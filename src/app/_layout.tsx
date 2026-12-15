@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { Platform } from 'react-native';
+import * as Updates from 'expo-updates';
 import * as SplashScreen from 'expo-splash-screen';
 import {
   useFonts,
@@ -16,6 +18,7 @@ import * as R from '../data/repo';
 import { colors } from '../design/tokens';
 import { DataProvider, useData, useQuery } from '../data/store';
 import { seedDemo } from '../data/seed';
+import { seedStress } from '../data/seedStress';
 import { runFollowUps } from '../data/ingest';
 import { CaptureToastHost } from '../components/CaptureToast';
 import { useCaptureSync } from '../services/capture/useCaptureSync';
@@ -36,7 +39,14 @@ function DemoSeeder({ children }: { children: React.ReactNode }) {
       runFollowUps(db);
       return;
     }
-    seedDemo(db).then(() => {
+    // Layout checks on the web preview: ?stress=1 (worst-case data) or ?empty=1 (no data at all).
+    const q = typeof window !== 'undefined' && window.location ? window.location.search : '';
+    const seed = q.includes('stress=1')
+      ? seedStress(db)
+      : q.includes('empty=1')
+        ? Promise.resolve(R.setSetting(db, R.SettingKeys.onboarded, '1'))
+        : seedDemo(db);
+    seed.then(() => {
       runFollowUps(db);
       refresh();
       setReady(true);
@@ -54,6 +64,10 @@ function Boot({ children }: { children: React.ReactNode }) {
     const cal = R.getSetting(db, R.SettingKeys.calendar);
     if (lang && lang !== getLang()) setLang(lang);
     if (cal === 'hijri') setCalendar('hijri');
+    // Arabic-first: make the layout direction match the language before the first screen.
+    // Native: if the device was LTR, flip once and reload (only on the very first launch).
+    const { needsReload } = applyDirection(getLang());
+    if (needsReload && Platform.OS !== 'web') Updates.reloadAsync().catch(() => {});
     return true;
   });
   return <>{children}</>;

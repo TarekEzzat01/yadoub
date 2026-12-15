@@ -94,11 +94,11 @@ export default function Debts() {
                     : tr({ ar: 'عالية. فكّر تقفل خطة بدري', en: 'High. Consider paying a plan off early' })}
               </Text>
             </Stack>
-            <Text style={[styles.pct, { color: share > 0.3 ? colors.alert : colors.accent }]}>{`${(share * 100).toFixed(1)}%`}</Text>
+            <Text style={[styles.pct, { color: share > 0.3 ? colors.alert : colors.accent }]}>{share > 1 ? tr({ ar: '+100%', en: '100%+' }) : `${(share * 100).toFixed(1)}%`}</Text>
           </Row>
           <View style={styles.gauge}>
             <View style={[styles.gaugeFill, { width: `${Math.min(100, (share / 0.4) * 100)}%`, backgroundColor: share > 0.3 ? colors.alert : colors.accentBright }]} />
-            <View style={[styles.gaugeMark, { left: `${(0.15 / 0.4) * 100}%` }]} />
+            <View style={[styles.gaugeMark, { start: `${(0.15 / 0.4) * 100}%` }]} />
           </View>
         </Animated.View>
       ) : null}

@@ -17,6 +17,7 @@ import { PressableScale } from '../../components/PressableScale';
 import { Section, SettingRow } from '../../components/Settings';
 import { showToast } from '../../components/CaptureToast';
 import Constants from 'expo-constants';
+import { BACKUP_ENABLED } from '../../config';
 import { useEntitlement } from '../../services/purchases/EntitlementProvider';
 import { deleteEverything } from '../../services/wipe';
 import type { BankCode } from '../../core/types';
@@ -131,7 +132,9 @@ export default function Settings() {
       </Section>
 
       <Section title={tr({ ar: 'البيانات والخصوصية', en: 'Data & privacy' })}>
-        <SettingRow icon="shield" label={tr({ ar: 'النسخة الاحتياطية المشفرة', en: 'Encrypted backup' })} sub={tr({ ar: 'بتتشفر على موبايلك قبل ما تترفع', en: 'Encrypted on your phone before upload' })} onPress={() => router.push('/settings/backup')} />
+        {BACKUP_ENABLED ? (
+          <SettingRow icon="shield" label={tr({ ar: 'النسخة الاحتياطية المشفرة', en: 'Encrypted backup' })} sub={tr({ ar: 'بتتشفر على موبايلك قبل ما تترفع', en: 'Encrypted on your phone before upload' })} onPress={() => router.push('/settings/backup')} />
+        ) : null}
         <SettingRow icon="lock" label={tr({ ar: 'سياسة الخصوصية', en: 'Privacy policy' })} onPress={() => router.push('/settings/privacy')} />
         <SettingRow
           icon="sparkle"

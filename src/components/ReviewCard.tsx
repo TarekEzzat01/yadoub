@@ -24,6 +24,10 @@ const CAT_LABEL: Record<string, { ar: string; en: string }> = {
   other: { ar: 'تاني', en: 'Other' },
 };
 
+/** Long store names (up to 40 chars from bank SMS) would push the answers off the card. */
+/** FSI…PDI isolates keep a Latin store name from scrambling the Arabic sentence around it. */
+const clip = (s: string, n = 26) => `\u2068${s.length > n ? `${s.slice(0, n).trim()}…` : s}\u2069`;
+
 export function ReviewCardView({ card }: { card: Card_ }) {
   const { mutate: rawMutate } = useData();
   const mutate = (fn: Parameters<typeof rawMutate>[0]) => {
@@ -86,8 +90,8 @@ export function ReviewCardView({ card }: { card: Card_ }) {
         <>
           <Text variant="calloutStrong">
             {tr({
-              ar: `قسط ${providerName(p.provider)} ${formatAmount(p.amountH)}${p.merchant ? ` (${p.merchant})` : ''} اتدفع؟`,
-              en: `${providerName(p.provider)} installment ${formatAmount(p.amountH)}${p.merchant ? ` (${p.merchant})` : ''} — paid?`,
+              ar: `قسط ${providerName(p.provider)} ${formatAmount(p.amountH)}${p.merchant ? ` (${clip(p.merchant)})` : ''} اتدفع؟`,
+              en: `${providerName(p.provider)} installment ${formatAmount(p.amountH)}${p.merchant ? ` (${clip(p.merchant)})` : ''} — paid?`,
             })}
           </Text>
           <Text variant="footnote" tone="secondary">
@@ -160,7 +164,7 @@ export function ReviewCardView({ card }: { card: Card_ }) {
     case 'category':
       body = (
         <>
-          <Text variant="calloutStrong">{t('review.category', { merchant: p.merchant })}</Text>
+          <Text variant="calloutStrong">{t('review.category', { merchant: clip(p.merchant ?? '') })}</Text>
           <Row gap={space.sm} style={{ flexWrap: 'wrap' }}>
             {QUICK_CATS.map((c) => (
               <Chip

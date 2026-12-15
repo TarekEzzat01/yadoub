@@ -83,8 +83,9 @@ Skills: claude-api
 
 ## M9 — الجودة والمتجر
 Skills: react-native-best-practices, mobile-ios-design, eas-app-stores
-- [ ] بيانات أسوأ حالة (أسماء طويلة، مبالغ 7 أرقام، 0 عمليات)
-- [ ] Accessibility labels، أحجام لمس ≥ 44، Dynamic Type
-- [ ] مراجعة RTL
-- [ ] `eas.json` (development/preview/production)، `PRIVACY.md`، `STORE.md`
+- [x] بيانات أسوأ حالة (`?stress=1` و`?empty=1`): أسماء طويلة، ومبالغ 7 أرقام، وصفر عمليات. اتصلحت: الأسماء بتتقص وبتتعزل bidi، والنسبة فوق 100% بتتعرض كده، وكل الحالات الفاضية بقى ليها نص
+- [x] الإتاحة: كل الأزرار اللي فيها أيقونة بس ليها label، والأحجام ≥ 44 (مع hitSlop)، وDynamic Type مش مقفول
+- [x] مراجعة RTL: **bug** اتصلح (الاتجاه ماكانش بيتطبق عند التشغيل)، وعلامة المقياس بقت `start`
+- [x] `eas.json` (development/preview/production) + `.easignore`، و`PRIVACY.md`، و`STORE.md`، و`REPORT.md`، و`allowBackup=false`
+**تحقق:** screenshots + expo-doctor 20/20 + prebuild + 187 test.
 **تحقق:** screenshots + checklist.

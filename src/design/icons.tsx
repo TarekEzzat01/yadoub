@@ -1,5 +1,6 @@
 import Svg, { Path, Circle, Rect } from 'react-native-svg';
 import { I18nManager, Platform, View } from 'react-native';
+import { isRTL } from '../i18n';
 
 const hidden = Platform.OS === 'web' ? ({ 'aria-hidden': true } as object) : { accessibilityElementsHidden: true, importantForAccessibility: 'no-hide-descendants' as const };
 
@@ -129,7 +130,7 @@ export type IconName = keyof typeof P;
 
 export function Icon({ name, size = 22, color = '#15191C', strokeWidth = 1.8 }: { name: string; size?: number; color?: string; strokeWidth?: number }) {
   const draw = P[name] ?? P.dots;
-  const flip = DIRECTIONAL.has(name) && I18nManager.isRTL;
+  const flip = DIRECTIONAL.has(name) && (Platform.OS === 'web' ? isRTL() : I18nManager.isRTL);
   return (
     <View {...hidden} pointerEvents="none">
     <Svg

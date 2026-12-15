@@ -74,10 +74,20 @@ export default function Home() {
               </Text>
             ) : null}
             <Row gap={space.sm} align="flex-end" style={{ marginTop: -2 }}>
-              <AnimatedNumber value={s.hasIncome ? (s.over > 0 ? s.over : s.remaining) : 0} style={styles.bigNumber} decimals={0} />
-              <Text variant="headline" style={{ color: hero.textMuted, marginBottom: 10 }}>
-                {t('common.sar')}
-              </Text>
+              {s.hasIncome ? (
+                <AnimatedNumber value={s.over > 0 ? s.over : s.remaining} style={styles.bigNumber} decimals={0} />
+              ) : (
+                <PressableScale onPress={() => router.push('/settings/salary')} accessibilityRole="link" style={{ paddingVertical: space.sm }}>
+                  <Text variant="title3" style={{ color: hero.text, textDecorationLine: 'underline' }}>
+                    {tr({ ar: 'حدّد راتبك عشان نحسب', en: 'Set your salary to calculate' })}
+                  </Text>
+                </PressableScale>
+              )}
+              {s.hasIncome ? (
+                <Text variant="headline" style={{ color: hero.textMuted, marginBottom: 10 }}>
+                  {t('common.sar')}
+                </Text>
+              ) : null}
             </Row>
           </Animated.View>
 
@@ -218,6 +228,14 @@ export default function Home() {
                 {t('home.recentHint')}
               </Text>
             </Row>
+            {m.recent.length === 0 ? (
+              <View style={styles.empty}>
+                <Text variant="calloutStrong">{tr({ ar: 'مستنيين أول رسالة من بنكك', en: 'Waiting for the first message from your bank' })}</Text>
+                <Text variant="footnote" tone="secondary">
+                  {tr({ ar: 'أول ما تدفع بكارتك، العملية هتظهر هنا لوحدها. دفعت كاش؟ دوس +.', en: 'Pay with your card and it shows up here by itself. Paid cash? Tap +.' })}
+                </Text>
+              </View>
+            ) : null}
             {m.recent.map((x, i) => (
               <TxRow key={x.id} tx={x} account={x.accountId ? accountsById.get(x.accountId) : null} showBorder={i < m.recent.length - 1} onPress={() => router.push({ pathname: '/transaction/[id]', params: { id: x.id } })} />
             ))}
@@ -274,6 +292,7 @@ function DemoTrigger() {
 }
 
 const styles = StyleSheet.create({
+  empty: { gap: space.xs, padding: space.lg, marginTop: space.sm, borderRadius: radius.xl, backgroundColor: colors.surfaceMuted },
   estimate: { paddingHorizontal: space.sm, paddingVertical: 2, borderRadius: radius.pill, borderWidth: 1, borderColor: hero.textMuted },
   hero: { backgroundColor: hero.bg, paddingHorizontal: space.xl, paddingBottom: space.xl, borderBottomLeftRadius: 32, borderBottomRightRadius: 32, borderCurve: 'continuous' },
   logo: { width: 36, height: 36, borderRadius: 11, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },

@@ -21,3 +21,6 @@ export const INSTALLMENT_REMINDER_DAYS_BEFORE = 1;
 /** Legal pages linked from the subscription page (required by both stores). PLACEHOLDER until the site exists. */
 export const TERMS_URL = 'https://yadoub.app/terms';
 export const PRIVACY_URL = 'https://yadoub.app/privacy';
+
+/** Q4: no accounts in the MVP. Encrypted backup + sign-in come in 1.1 (code kept, entry hidden). */
+export const BACKUP_ENABLED = false;
