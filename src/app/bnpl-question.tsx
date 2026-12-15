@@ -18,6 +18,7 @@ import * as R from '../data/repo';
 import { PressableScale } from '../components/PressableScale';
 import { showToast } from '../components/CaptureToast';
 import type { BnplProvider } from '../core/types';
+import { track } from '../services/analytics';
 
 type Kind = 'new' | 'old' | 'pay_later' | 'pay_in_full';
 const CATS = ['electronics', 'shopping', 'housing', 'groceries', 'travel', 'other'];
@@ -71,6 +72,7 @@ export default function BnplQuestion() {
         const planType: PlanType = kind === 'new' ? 'installments' : kind;
         const plan = createPlan({ id, instIds: (s) => `${id}-${s}`, provider, planType, paymentH: amount, count: kind === 'new' ? count : 1, paidOn, transactionId: kind === 'pay_later' ? null : tx.id, merchantName, category: cat, now });
         R.savePlan(db, plan);
+        track('bnpl_plan_created', { provider, count: plan.count });
       } else if (planId) {
         const plan = openPlans.find((p) => p.id === planId)!;
         const n = nextDue(plan);

@@ -9,6 +9,8 @@ import { useEntitlement } from '../services/purchases/EntitlementProvider';
 import { showTrialEndingCard } from '../core/entitlement';
 import { useData, useQuery } from '../data/store';
 import * as R from '../data/repo';
+import { useEffect } from 'react';
+import { track } from '../services/analytics';
 
 /**
  * Home notices about the subscription. Billing problem → banner while access continues (AC10.6).
@@ -35,7 +37,12 @@ export function SubscriptionNotices() {
   }
 
   if (!showTrialEndingCard(state, new Date()) || dismissedFor === state.expiresAt) return null;
-  const day = new Date(state.expiresAt!).toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' });
+  return <TrialCard expiresAt={state.expiresAt!} onClose={() => mutate((db) => R.setSetting(db, R.SettingKeys.trialCardDismissedFor, state.expiresAt ?? ''))} />;
+}
+
+function TrialCard({ expiresAt, onClose }: { expiresAt: string; onClose: () => void }) {
+  useEffect(() => track('trial_reminder_shown'), []);
+  const day = new Date(expiresAt).toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' });
   return (
     <View style={styles.box} accessibilityRole="summary">
       <Row gap={space.md} align="flex-start">
@@ -54,7 +61,7 @@ export function SubscriptionNotices() {
           </PressableScale>
         </Stack>
         <PressableScale
-          onPress={() => mutate((db) => R.setSetting(db, R.SettingKeys.trialCardDismissedFor, state.expiresAt ?? ''))}
+          onPress={onClose}
           accessibilityLabel={tr({ ar: 'قفل', en: 'Close' })}
           hitSlop={12}
           style={styles.close}

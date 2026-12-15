@@ -12,6 +12,7 @@ import { PressableScale } from './PressableScale';
 import { useEntitlement } from '../services/purchases/EntitlementProvider';
 import type { Plan } from '../services/purchases';
 import { TERMS_URL, PRIVACY_URL } from '../config';
+import { track } from '../services/analytics';
 
 
 /**
@@ -40,6 +41,7 @@ export function Paywall({ mode, onActive, onDelete }: { mode: 'onboarding' | 'lo
       .catch(() => setLoadError(true));
   }, [loadPlans]);
   useEffect(load, [load]);
+  useEffect(() => track('paywall_shown', { trigger: mode }), [mode]);
 
   const plan = plans?.find((p) => p.id === sel) ?? null;
   const trial = !!plan?.trialEligible && mode === 'onboarding';
@@ -51,6 +53,7 @@ export function Paywall({ mode, onActive, onDelete }: { mode: 'onboarding' | 'lo
     const r = await purchase(plan.id);
     setBusy(null);
     if (r.ok) {
+      track(trial ? 'trial_started' : 'subscribed', { plan: plan.period });
       haptic.success();
       onActive();
     } else {

@@ -30,6 +30,7 @@ export default function Settings() {
     egp: R.getSetting(db, R.SettingKeys.egpRate),
     banks: JSON.parse(R.getSetting(db, R.SettingKeys.banks) ?? '[]') as BankCode[],
     offers: R.offersAllowed(db),
+    reminders: R.getSetting(db, R.SettingKeys.installmentReminders) !== '0',
   }));
   const [confirmDelete, setConfirmDelete] = useState(false);
   const { state: ent } = useEntitlement();
@@ -97,6 +98,19 @@ export default function Settings() {
         <SettingRow icon="send" label={tr({ ar: 'سعر الجنيه', en: 'EGP rate' })} sub={tr({ ar: 'للتحويلات لمصر', en: 'For transfers to Egypt' })} value={s.egp ? `1 ر.س = ${s.egp} ج.م` : tr({ ar: 'حدده', en: 'Set it' })} onPress={() => router.push('/settings/salary')} last />
       </Section>
 
+      <Section title={tr({ ar: 'التنبيهات', en: 'Reminders' })} footer={tr({ ar: 'الساعة 7 بالليل قبل ميعاد القسط بيوم. التنبيهات على موبايلك بس.', en: 'At 7 pm the day before an installment is due. Reminders live on your phone only.' })}>
+        <SettingRow
+          icon="calendar"
+          label={tr({ ar: 'نبّهني قبل الأقساط', en: 'Remind me before installments' })}
+          trailing={
+            <Host matchContents>
+              <Switch value={s.reminders} onValueChange={(v) => mutate((db) => R.setSetting(db, R.SettingKeys.installmentReminders, v ? '1' : '0'))} />
+            </Host>
+          }
+          last
+        />
+      </Section>
+
       <Section title={tr({ ar: 'اللغة', en: 'Language' })}>
         <Row style={styles.seg}>
           {(['ar', 'en'] as const).map((l) => (
@@ -111,6 +125,7 @@ export default function Settings() {
 
       <Section title={tr({ ar: 'التسجيل الأوتوماتيك', en: 'Auto-logging' })} footer={tr({ ar: 'رسايلك بتتقري على موبايلك. ما بتطلعش منه.', en: 'Messages are read on your phone and never leave it.' })}>
         <SettingRow icon="card" label={tr({ ar: 'البنوك اللي بتابعها', en: 'Banks you follow' })} value={s.banks.map((b) => BANKS[b]?.nameAr).filter(Boolean).slice(0, 2).join('، ') + (s.banks.length > 2 ? ` +${s.banks.length - 2}` : '')} onPress={() => router.push('/settings/banks')} />
+        <SettingRow icon="check" label={tr({ ar: 'حالة التسجيل', en: 'Logging status' })} sub={tr({ ar: 'آخر رسالة وصلت إمتى ومن أنهي بنك', en: 'When the last message arrived, and from which bank' })} onPress={() => router.push('/settings/capture')} />
         <SettingRow icon="bolt" label={Platform.OS === 'android' ? tr({ ar: 'صلاحية قراءة الإشعارات', en: 'Notification access' }) : tr({ ar: 'إعداد الشورت كات', en: 'Set up the Shortcut' })} onPress={() => router.push('/onboarding/capture')} />
         <SettingRow icon="sparkle" label={tr({ ar: 'الإضافة السريعة بالـ Back Tap', en: 'Quick add with Back Tap' })} sub={tr({ ar: 'لمستين على ضهر الآيفون', en: 'Double-tap the back of your iPhone' })} onPress={() => router.push('/onboarding/backtap')} last />
       </Section>

@@ -15,6 +15,7 @@ import { homeModel, runwayModel } from '../../data/selectors';
 import { TxRow, formatDay, merchantLabel } from '../../components/TxRow';
 import { ReviewDeck } from '../../components/ReviewDeck';
 import { SubscriptionNotices } from '../../components/SubscriptionNotices';
+import { CaptureBanner } from '../../components/CaptureBanner';
 import { Runway } from '../../components/Runway';
 import { AnimatedNumber } from '../../components/AnimatedNumber';
 import { PressableScale } from '../../components/PressableScale';
@@ -99,6 +100,7 @@ export default function Home() {
         </View>
 
         <View style={styles.body}>
+          <CaptureBanner />
           <SubscriptionNotices />
           {DEMO ? <DemoTrigger /> : null}
 

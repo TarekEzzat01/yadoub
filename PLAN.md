@@ -74,9 +74,12 @@ Skills: claude-api
 **تحقق:** tests (entitlement، mock، wipe)، Playwright على الويب، screenshots.
 
 ## M8 — الإشعارات والتحليلات
-- [ ] جدولة تنبيه قبل القسط بيوم (إعادة الجدولة بعد كل تغيير)
-- [ ] PostHog wrapper + Sentry `beforeSend` + `scrub` tests
-**تحقق:** tests.
+- [x] جدولة تنبيه قبل القسط بيوم الساعة 7 بالليل (planner pure + إعادة الجدولة بعد كل تغيير، إشعار واحد لكل يوم، جملة الرصيد لو معروف بس، deep link)
+- [x] تذكير التجربة قبلها بـ 48 ساعة، وتذكير "لسه" تاني يوم، وتنبيه "التسجيل وقف" بعد 3 أيام (مرة واحدة) + "أنا مسافر"
+- [x] شاشة حالة التسجيل (X3) + بانر في الرئيسية (صلاحية أندرويد / 3 أيام)
+- [x] PostHog wrapper (allow-list للأحداث والخصائص، من غير مبالغ ولا تجار) + Sentry `beforeSend`/`beforeBreadcrumb` + tests
+- [ ] N1 (إشعار "اتسجلت" والتطبيق مقفول): محتاج كود native، مؤجل
+**تحقق:** tests (planner 13، telemetry 9)، Playwright.
 
 ## M9 — الجودة والمتجر
 Skills: react-native-best-practices, mobile-ios-design, eas-app-stores

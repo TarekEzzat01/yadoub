@@ -4,12 +4,14 @@ import { useData } from '../../data/store';
 import * as R from '../../data/repo';
 import { OnboardingShell } from '../../components/OnboardingShell';
 import { SalaryForm } from '../../components/SalaryForm';
+import { track } from '../../services/analytics';
 
 /** Optional: payday + amount. Finishing marks onboarding done. */
 export default function SalaryStep() {
   const { mutate } = useData();
   const finish = () => {
     mutate((db) => R.setSetting(db, R.SettingKeys.onboarded, '1'));
+    track('onboarding_step', { step: 'done' });
     router.replace('/');
   };
   return (

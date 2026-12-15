@@ -12,6 +12,7 @@ import { backendClassifier } from '../backend';
 import { merchantLabel } from '../../components/TxRow';
 import { tr } from '../../i18n';
 import type { BankCode } from '../../core/types';
+import { track } from '../analytics';
 
 /**
  * Drains the native capture queue on launch and every time the app comes to the foreground,
@@ -40,6 +41,11 @@ export function useCaptureSync(isEntitled: () => boolean) {
         for (const q of queued) {
           const r = await ingestMessage(db, { source: q.source, sender: q.sender ?? q.title, pkg: q.pkg, body: q.body, receivedAt: new Date(q.receivedAt) }, { llmAllowed: isEntitled(), llm: backendClassifier });
           if (r.status === 'recorded') {
+            if (r.bnpl === 'matched' || r.bnpl === 'early_payoff') track('installment_auto_matched', { provider: (R.getTransaction(db, r.transactionId)?.merchantKey === 'tamara' ? 'tamara' : 'tabby') });
+            if (R.getSetting(db, R.SettingKeys.firstAutoTracked) !== '1') {
+              R.setSetting(db, R.SettingKeys.firstAutoTracked, '1');
+              track('first_auto_txn');
+            }
             count++;
             last = r.transactionId;
           }

@@ -3,6 +3,7 @@ import { backend } from './backend';
 import { Capture } from './capture';
 import * as R from '../data/repo';
 import type { Db } from '../data/repo';
+import { track, resetAnalytics } from './analytics';
 
 export type WipeResult = { local: true; server: 'deleted' | 'none' | 'pending' };
 
@@ -27,6 +28,8 @@ export async function deleteEverything(db: Db, now = new Date()): Promise<WipeRe
   // After a wipe, anything queued before this moment is ignored (AC12.5).
   R.setSetting(db, R.SettingKeys.captureResetAt, now.toISOString());
   if (server === 'pending') R.setSetting(db, R.SettingKeys.pendingServerDelete, '1');
+  track('data_deleted', { server });
+  resetAnalytics();
   return { local: true, server };
 }
 

@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { ScrollView, View, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -15,12 +16,15 @@ import { categoryColor } from '../../components/TxRow';
 import { AnimatedNumber } from '../../components/AnimatedNumber';
 import { PressableScale } from '../../components/PressableScale';
 import { ReviewCardView } from '../../components/ReviewCard';
+import { track } from '../../services/analytics';
+import { otherShareBucket } from '../../core/telemetry';
 
 const enter = (i: number) => FadeInDown.delay(Math.min(i, stagger.max) * stagger.step).duration(duration.slow);
 
 export default function Insights() {
   const insets = useSafeAreaInsets();
   const m = useQuery((db) => insightsModel(db));
+  useEffect(() => track('other_share', { bucket: otherShareBucket(m.otherShare) }), [m.otherShare]);
   const max = Math.max(1, ...m.cats.map((c) => Math.max(c.amount, c.before)));
   const top = m.cats.filter((c) => c.delta !== null && c.amount > 0).sort((a, b) => (b.amount - b.before) - (a.amount - a.before))[0];
   const range = `${m.cycle.start.toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' })} – ${new Date(m.cycle.end.getTime() - 86400_000).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' })}`;

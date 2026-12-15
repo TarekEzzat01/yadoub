@@ -13,6 +13,7 @@ import { Capture } from '../../services/capture';
 import { OnboardingShell } from '../../components/OnboardingShell';
 import { PressableScale } from '../../components/PressableScale';
 import { formatAmount } from '../../core/money';
+import { track } from '../../services/analytics';
 
 /** ⚠️ FICTIONAL sample used by the "try it" button. */
 const SAMPLE = 'شراء عبر نقاط البيع\nبطاقة: 0000;مدى\nمبلغ: SAR 1.00\nلدى: YADOUB TEST';
@@ -47,6 +48,7 @@ export default function CaptureSetup() {
         }
       }
       setTest(recorded ? 'ok' : 'fail');
+      track('test_capture_result', recorded ? { ok: true } : { ok: false, reason: 'not_parsed' });
       if (recorded) haptic.success();
     } catch {
       setTest('fail');

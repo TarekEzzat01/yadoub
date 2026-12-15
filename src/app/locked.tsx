@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
 import { Paywall } from '../components/Paywall';
@@ -8,11 +8,13 @@ import { tr } from '../i18n';
 import { useData } from '../data/store';
 import { deleteEverything } from '../services/wipe';
 import { showToast } from '../components/CaptureToast';
+import { track } from '../services/analytics';
 
 /** Entitlement ended: data kept, capture keeps running. Only subscribe / restore / delete / legal (AC10.5). */
 export default function Locked() {
   const { db, refresh } = useData();
   const [confirm, setConfirm] = useState(false);
+  useEffect(() => track('locked_open'), []);
   const wipe = async () => {
     const r = await deleteEverything(db);
     refresh();

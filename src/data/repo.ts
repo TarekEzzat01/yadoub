@@ -42,7 +42,10 @@ export const SettingKeys = {
   /** ISO time of the last "delete everything": queued captures from before it are dropped. */
   captureResetAt: 'capture_reset_at',
   pendingServerDelete: 'pending_server_delete',
-  salarySource: 'salary_source', // canonical payer of the last salary deposit (B4)
+  salarySource: 'salary_source',
+  firstAutoTracked: 'first_auto_tracked',
+  installmentReminders: 'installment_reminders', // '1' (default) | '0'
+  travelUntil: 'travel_until', // ISO: stalled-capture checks paused (AC11.5) // canonical payer of the last salary deposit (B4)
   entitlementCache: 'entitlement_cache', // last known 'active' | 'locked'
   trialCardDismissedFor: 'trial_card_dismissed_for', // expiresAt of the trial the card was closed for
 } as const;
@@ -486,6 +489,18 @@ export function countAutoCapturedSince(db: Db, sinceIso: string): number {
     .from(s.transactions)
     .where(and(inArray(s.transactions.source, ['sms', 'notification', 'llm']), gte(s.transactions.createdAt, sinceIso)))
     .get()!.n;
+}
+
+/** Journey 11: when did the Shortcut / listener last deliver anything (any message, even ignored)? */
+export function lastCaptureAt(db: Db): Date | null {
+  const r = db.select({ t: sql<string | null>`max(${s.rawMessages.receivedAt})` }).from(s.rawMessages).where(sql`${s.rawMessages.source} != 'manual_test'`).get();
+  return r?.t ? new Date(r.t) : null;
+}
+export function lastCapture(db: Db): s.RawMessage | undefined {
+  return db.select().from(s.rawMessages).where(sql`${s.rawMessages.source} != 'manual_test'`).orderBy(desc(s.rawMessages.receivedAt)).limit(1).get();
+}
+export function countCapturesSince(db: Db, sinceIso: string): number {
+  return Number(db.select({ n: sql<number>`count(*)` }).from(s.rawMessages).where(and(sql`${s.rawMessages.source} != 'manual_test'`, gte(s.rawMessages.receivedAt, sinceIso))).get()!.n);
 }
 
 /** Account deletion: wipe every local table. */

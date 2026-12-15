@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { StyleSheet, TextInput, View } from 'react-native';
 import { router } from 'expo-router';
 import { Text, Card, Row, Stack, Chip, BankBadge } from '../design/ui';
@@ -13,6 +13,7 @@ import * as R from '../data/repo';
 import { haptic } from '../design/haptics';
 import type { ReviewCard as Card_ } from '../data/schema';
 import type { BankCode } from '../core/types';
+import { track } from '../services/analytics';
 
 const QUICK_CATS = ['dining', 'groceries', 'shopping', 'delivery', 'other'];
 const CAT_LABEL: Record<string, { ar: string; en: string }> = {
@@ -27,10 +28,12 @@ export function ReviewCardView({ card }: { card: Card_ }) {
   const { mutate: rawMutate } = useData();
   const mutate = (fn: Parameters<typeof rawMutate>[0]) => {
     rawMutate(fn);
+    track('needs_answer_answered', { type: card.type });
     haptic.success();
   };
   const p = (card.payload ?? {}) as Record<string, any>;
   const providerName = (pv: string) => tr({ ar: BANKS[pv as BankCode].nameAr, en: BANKS[pv as BankCode].nameEn });
+  useEffect(() => track('needs_answer_shown', { type: card.type }), [card.id, card.type]);
   const close = (status: 'answered' | 'dismissed' = 'answered') => mutate((db) => R.closeReviewCard(db, card.id, status));
 
   let badge: React.ReactNode = (

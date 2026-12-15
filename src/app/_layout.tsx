@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SplashScreen from 'expo-splash-screen';
@@ -21,8 +21,12 @@ import { CaptureToastHost } from '../components/CaptureToast';
 import { useCaptureSync } from '../services/capture/useCaptureSync';
 import { EntitlementProvider, useEntitlement } from '../services/purchases/EntitlementProvider';
 import { retryPendingServerDelete } from '../services/wipe';
+import { useNotificationSync } from '../services/notifications/useNotificationSync';
+import { track } from '../services/analytics';
+import { initMonitoring } from '../services/monitoring';
 
 const DEMO = process.env.EXPO_PUBLIC_DEMO === '1';
+initMonitoring();
 
 function DemoSeeder({ children }: { children: React.ReactNode }) {
   const { db, refresh } = useData();
@@ -63,6 +67,7 @@ function AppStack() {
   const { db } = useData();
   const { state, isActiveNow } = useEntitlement();
   useCaptureSync(isActiveNow); // keeps recording even while locked (AC10.5)
+  useNotificationSync();
   const onboarded = useQuery((d) => DEMO || R.getSetting(d, R.SettingKeys.onboarded) === '1');
 
   // Remember the last known status so a slow/offline store check never flashes the wrong screen.
@@ -72,6 +77,11 @@ function AppStack() {
   useEffect(() => {
     retryPendingServerDelete(db);
   }, [db]);
+  const prev = useRef(state.status);
+  useEffect(() => {
+    if (prev.current === 'active' && state.status === 'locked') track('subscription_lapsed');
+    prev.current = state.status;
+  }, [state.status]);
   const active = state.status === 'unknown' ? R.getSetting(db, R.SettingKeys.entitlementCache) !== 'locked' : state.status === 'active';
 
   return (
