@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>يادوب · الـ CFO اللي واقف على جيبك</title>
+<meta name="description" content="يادوب بيسجّل كل مصروف من رسايل البنك لوحده، ويفكّرك بكل قسط قبل ميعاده.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Readex+Pro:wght@500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Brand: white primary, orange secondary (concept v2). --or is text-safe on white, --orL is the light accent. */
+:root{--bg:#fff;--ink:#15191C;--mute:#5B6268;--line:#ECEEF0;--soft:#F6F7F8;--or:#B4461A;--orL:#FF6A2B;--orSoft:#FFF1EA}
+@property --spin{syntax:"<angle>";inherits:false;initial-value:0deg}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:var(--bg)}
+body{color:var(--ink);font:16px/1.5 "IBM Plex Sans Arabic",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body[dir=ltr]{font-family:"Manrope","IBM Plex Sans Arabic",system-ui,sans-serif}
+.app{height:100dvh;display:flex;flex-direction:column;position:relative}
+.app::before{content:"";position:absolute;top:-180px;left:50%;width:900px;height:520px;margin-left:-450px;background:radial-gradient(closest-side,rgba(255,106,43,.10),rgba(255,106,43,0));pointer-events:none}
+
+/* nav */
+nav.top{flex:none;position:relative;max-width:1100px;width:100%;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
+.brand{display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none}
+.brand b{font:700 22px/1 "Readex Pro",sans-serif}
+.mark{width:34px;height:34px;border-radius:30%;background:radial-gradient(circle at 35% 30%,#FF8A50,var(--or) 70%);color:#fff;display:grid;place-items:center;font:700 19px/1 "Readex Pro",sans-serif;box-shadow:0 6px 14px -6px rgba(180,70,26,.6)}
+.side{display:flex;align-items:center;gap:12px}
+.ico{display:grid;place-items:center;width:36px;height:36px;color:var(--ink);border-radius:10px}
+.ico:hover{background:var(--soft)}
+
+/* language switcher: soft pill, thin border with a slow light running around it */
+.lang{position:relative;display:flex;gap:2px;padding:3px;border-radius:99px;background:rgba(255,255,255,.6);isolation:isolate}
+.lang::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:conic-gradient(from var(--spin),rgba(21,25,28,.10) 0deg,rgba(255,106,43,.55) 40deg,rgba(21,25,28,.10) 90deg,rgba(21,25,28,.10) 360deg);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 5s linear infinite;opacity:.55;z-index:-1}
+@keyframes spin{to{--spin:360deg}}
+.lang button{border:0;background:none;height:30px;min-width:40px;padding:0 10px;border-radius:99px;font:700 13px "Manrope","IBM Plex Sans Arabic",sans-serif;color:var(--ink);opacity:.4;cursor:pointer;transition:opacity .2s,background .2s}
+.lang button:hover{opacity:.7}
+.lang button[aria-pressed=true]{opacity:1;background:rgba(21,25,28,.05)}
+
+/* hero */
+.hero{flex:1 1 auto;min-height:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,3.2vh,40px);text-align:center;padding:clamp(6px,1.6vh,20px) 0 max(16px,env(safe-area-inset-bottom))}
+.head{padding-inline:max(20px,env(safe-area-inset-left))}
+h1{margin:0;font-family:"Readex Pro",sans-serif;font-weight:700;font-size:clamp(34px,min(5.6vw,7vh),80px);line-height:1.16;letter-spacing:-.01em}
+body[dir=ltr] h1{font-family:"Manrope",sans-serif;font-weight:800;letter-spacing:-.045em;line-height:1.07}
+h1 .l{display:block;width:max-content;margin-inline:auto;white-space:nowrap}
+.cfo{direction:ltr;unicode-bidi:isolate;color:var(--or)}
+.tile{display:inline-grid;vertical-align:middle;width:.86em;height:.86em;margin:0 .06em;position:relative;translate:0 -.06em}
+.tile>span{position:absolute;inset:0;border-radius:30%;background:#fff;border:1px solid var(--line);box-shadow:0 1px 2px rgba(0,0,0,.05),0 6px 16px -8px rgba(0,0,0,.18);display:grid;place-items:center;color:var(--or);opacity:0;transform:scale(.9);filter:blur(6px);transition:opacity .45s,transform .45s,filter .45s}
+.tile>span.on{opacity:1;transform:none;filter:none}
+.tile svg{width:52%;height:52%}
+.tile>span.lo{overflow:hidden;border-color:rgba(0,0,0,.06)}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .nm{font:700 .16em/1.1 "Manrope",sans-serif;color:var(--ink);letter-spacing:0;padding:0 .2em}
+.quad{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.quad div{background:#fff;border-radius:11px;padding:6px 9px;display:grid}
+.quad b{font-size:15px;font-weight:600;line-height:1.2;font-variant-numeric:tabular-nums}
+.quad span{font-size:10px;color:var(--mute)}
+.quad .left{background:var(--orSoft)}.quad .left b{color:var(--or)}
+.sal{display:flex;justify-content:space-between;align-items:baseline}
+/* the one word that changes sits in a fixed-width box, so nothing around it moves */
+.word{display:inline-block;text-align:start;color:var(--ink);transition:opacity .3s,filter .3s,transform .3s}
+.word.out{opacity:0;filter:blur(6px);transform:translateY(.08em)}
+.sub{margin:clamp(10px,1.8vh,18px) auto 0;max-width:30em;color:var(--mute);font-size:clamp(15px,2.1vh,19px);line-height:1.5}
+.cta{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:clamp(12px,2.4vh,26px)}
+.btn{height:48px;border-radius:99px;border:0;padding:0 24px;font:700 16px inherit;font-family:inherit;cursor:pointer;display:inline-flex;align-items:center;gap:8px;color:#fff;background:radial-gradient(circle at 30% 20%,#FF8A50,var(--or) 70%);box-shadow:0 10px 24px -10px rgba(180,70,26,.6)}
+.btn:hover{filter:brightness(1.06)}
+form{display:flex;gap:6px;width:min(440px,calc(100vw - 40px));background:#fff;border:1px solid var(--line);border-radius:99px;padding:5px;box-shadow:0 10px 30px -18px rgba(0,0,0,.25)}
+form input{flex:1;border:0;background:none;padding:0 16px;font:16px inherit;font-family:inherit;color:var(--ink);height:42px}
+form input:focus{outline:none}
+form:focus-within{outline:2px solid var(--or);outline-offset:2px}
+form .btn{height:42px}
+.done{font-weight:600;padding:12px 20px;border-radius:99px;background:var(--orSoft);color:var(--or)}
+.stores{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:12px;font-size:13px;color:var(--mute)}
+.badge{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 9px 0 7px;border-radius:8px;background:var(--ink);color:#fff;direction:ltr}
+.badge svg{flex:none}
+.badge span{display:grid;line-height:1.05;text-align:left}
+.badge small{font-size:7px;opacity:.75;font-weight:500}
+.badge svg{width:13px;height:13px}
+.badge b{font:700 11px/1.1 "Manrope",sans-serif}
+
+/* carousel */
+.car{width:100%;flex:0 1 auto;min-height:0;display:flex;flex-direction:column;align-items:center;gap:12px}
+.rail{width:100%;display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;direction:ltr;padding:6px calc(50% - var(--cw)/2) 12px;--cw:300px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent);mask-image:linear-gradient(90deg,transparent,#000 12%,#000 88%,transparent)}
+.rail::-webkit-scrollbar{display:none}
+.card{flex:0 0 var(--cw);scroll-snap-align:center;height:var(--chh,248px);background:#fff;border:1px solid var(--line);border-radius:26px;padding:16px;display:flex;flex-direction:column;gap:12px;text-align:start;box-shadow:0 1px 2px rgba(0,0,0,.04),0 18px 36px -24px rgba(0,0,0,.25);transition:transform .5s,opacity .5s;opacity:.5;transform:scale(.94)}
+body[dir=rtl] .card{direction:rtl}
+.card.on{opacity:1;transform:none}
+.ch{display:flex;align-items:center;gap:10px}
+.ch .t{width:38px;height:38px;flex:none;border-radius:30%;background:#fff;border:1px solid var(--line);box-shadow:0 4px 10px -6px rgba(0,0,0,.2);display:grid;place-items:center;color:var(--or)}
+.ch .t svg{width:20px;height:20px}
+.ch b{font-size:16px;line-height:1.25}
+.ch small{display:block;font-size:13px;color:var(--mute);font-weight:400}
+.ui{flex:1;min-height:0;background:var(--soft);border-radius:18px;padding:12px;display:flex;flex-direction:column;justify-content:center;gap:8px;overflow:hidden}
+.bub{background:#fff;border-radius:14px 14px 14px 4px;padding:8px 10px;font-size:12px;line-height:1.45}
+.bub i{font-style:normal;display:block;font-size:10px;color:var(--mute)}
+.row{display:flex;align-items:center;gap:9px;background:#fff;border-radius:12px;padding:7px 9px;font-size:12px}
+.row div{flex:1}.row div b{display:block;font-size:12px}.row div span{font-size:10px;color:var(--mute)}
+.row>b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.row .hot{color:var(--or);font-weight:600}
+.cap{font-size:11px;color:var(--mute)}
+.tot{font-size:28px;font-weight:300;line-height:1;letter-spacing:-.5px}.tot i{font-style:normal;font-size:12px;font-weight:500;color:var(--mute);letter-spacing:0}
+.bar{height:8px;border-radius:4px;background:#E6E8EB;display:flex;gap:2px;overflow:hidden}.bar i{background:var(--or)}
+.lg{display:flex;justify-content:space-between;font-size:10px;color:var(--mute);gap:6px}
+.pill{display:flex;justify-content:space-between;align-items:center;background:var(--orSoft);border-radius:12px;padding:7px 10px;font-size:12px}.pill b{color:var(--or);font-size:14px}
+.ok{align-self:center;width:26px;height:26px;border-radius:50%;background:var(--or);color:#fff;display:grid;place-items:center}
+.ok svg{width:14px;height:14px}
+
+/* merchant icon (app-icon style). Shows the official icon file if present in assets/merchants/, else the name. */
+.mi{flex:none;width:28px;height:28px;border-radius:24%;background:#fff;border:1px solid var(--line);display:grid;place-items:center;overflow:hidden;font:700 8px/1 "Manrope","IBM Plex Sans Arabic",sans-serif;color:var(--ink);text-transform:uppercase}
+.mi img{width:100%;height:100%;object-fit:cover;display:block}
+.mi.has{border-color:rgba(0,0,0,.06)}
+
+/* card indicator = merchant icons */
+.dots{display:flex;gap:6px;direction:ltr;align-items:center}
+.dots button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:#d9dcdf;cursor:pointer;transition:width .3s,background .3s}
+.dots button[aria-current=true]{width:24px;background:var(--or)}
+
+@media (max-width:760px){
+  .ico{display:none}
+  .rail{--cw:min(300px,78vw);mask-image:none;-webkit-mask-image:none}
+}
+@media (max-height:760px){.card{--chh:226px;padding:12px;gap:9px}.ui{gap:5px;padding:9px}.row{padding:5px 8px}.mi{width:24px;height:24px}.tot{font-size:22px}.quad{gap:5px}.quad div{padding:4px 8px}.quad b{font-size:13px}.ch .t{width:32px;height:32px}.ch b{font-size:15px}.bub{padding:6px 9px}}
+@media (max-height:680px){.sub{display:none}}
+@media (prefers-reduced-motion:reduce){.tile>span,.card,.word{transition:none}.lang::before{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="top" aria-label="Main">
+    <a class="brand" href="./"><span class="mark" aria-hidden="true">ي</span><b data-t="name">يادوب</b></a>
+    <div class="side">
+      <a class="ico" href="#" aria-label="TikTok"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.4 2.2 1.9 3.8 4.2 4v3.1c-1.5 0-2.9-.4-4.2-1.2v6.3c0 3.4-2.8 6.1-6.2 6.1S4.2 18.6 4.2 15.2s2.8-6.1 6.2-6.1c.3 0 .6 0 .9.1v3.2a3 3 0 0 0-.9-.1c-1.6 0-2.9 1.3-2.9 2.9s1.3 2.9 2.9 2.9 3-1.3 3-2.9V3z"/></svg></a>
+      <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="ar" aria-pressed="true">ع</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+    </div>
+  </nav>
+
+  <main class="hero">
+    <div class="head">
+      <h1 id="h1"></h1>
+      <p class="sub" data-t="sub"></p>
+      <div class="cta" id="cta"><button class="btn" type="button" id="join" data-t="join"></button></div>
+      <div class="stores">
+        <span data-t="soon">قريبًا على</span>
+        <span class="badge"><svg width="16" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.4 12.6c0-2.4 2-3.5 2-3.6-1.1-1.6-2.8-1.8-3.4-1.8-1.4-.2-2.8.8-3.5.8s-1.9-.8-3-.8C6 7.2 4 8.9 4 12.2c0 2 .8 4.2 1.7 5.5.8 1.1 1.5 2.1 2.6 2.1 1 0 1.4-.7 2.7-.7s1.6.7 2.7.7 1.8-1.1 2.5-2.1c.8-1.2 1.1-2.3 1.1-2.4-.1 0-2.9-1.1-2.9-4.7zM14.2 5.7c.6-.7 1-1.7.9-2.7-.9 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.6 1 .1 1.9-.5 2.5-1.2z"/></svg><span><small>Download on the</small><b>App Store</b></span></span>
+        <span class="badge"><svg width="16" height="17" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.2 2.6 13.5 12l-9.3 9.4c-.3-.2-.5-.6-.5-1V3.6c0-.4.2-.8.5-1z" fill="#34A853"/><path d="M16.6 8.9 13.5 12 4.2 2.6c.3-.2.8-.2 1.2 0z" fill="#4285F4"/><path d="M16.6 15.1 5.4 21.4c-.4.2-.9.2-1.2 0l9.3-9.4z" fill="#EA4335"/><path d="M20.3 11.1c.7.4.7 1.4 0 1.8l-3.7 2.2-3.1-3.1 3.1-3.1z" fill="#FBBC04"/></svg><span><small>GET IT ON</small><b>Google Play</b></span></span>
+      </div>
+    </div>
+    <div class="car" aria-roledescription="carousel">
+      <div class="rail" id="rail"></div>
+      <div class="dots" id="dots" role="tablist"></div>
+    </div>
+  </main>
+</div>
+
+<script>
+{
+/* Set this to your waitlist endpoint (Formspree, Supabase, etc.) to start saving emails. */
+const WAITLIST_ENDPOINT='';
+const STEP_MS=3000;
+
+const svg=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${p}</svg>`;
+const G={
+ wallet:svg('<path d="M4 7h14a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a1 1 0 0 1-1-1z"/><path d="M4 7l11-3v3M16 13.5h.01"/>'),
+ cart:svg('<path d="M3 4h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 7H6"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/>'),
+ cal:svg('<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4M8 15h3"/>'),
+ card:svg('<rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3 10h18M7 15h4"/>'),
+ coin:svg('<circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5h4a1.5 1.5 0 0 1 0 3h-3"/>'),
+ chart:svg('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),
+ pie:svg('<path d="M12 3v9h9A9 9 0 1 1 12 3z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/>'),
+ calc:svg('<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>'),
+ shield:svg('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'),
+ eye:svg('<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>'),
+ bell:svg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>'),
+ down:svg('<path d="M12 5v14M6 13l6 6 6-6"/>')
+};
+
+/* Five beats. Per beat: the changing word, the 3 headline icons (fixed places), the card, and the merchant shown in it.
+   Icon 1 sits by "CFO" (money-brain icons), icon 2 by "watching" (watch icons), icon 3 by the changing word (its own icon). */
+const BEATS=[
+ {t:['panda','careem','hunger'], ic:'wallet'},
+ {t:['noon','shein','temu'],     ic:'cart'},
+ {t:['rajhi','tamara','tabby'],  ic:'cal'},
+ {t:['stc','tabby','rajhi'],     ic:'card'},
+ {t:['careem','stc','rajhi'],    ic:'coin'}
+];
+const MERCH={shein:{ar:'شي إن',en:'SHEIN'},temu:{ar:'تيمو',en:'Temu'},tabby:{ar:'تابي',en:'Tabby'},tamara:{ar:'تمارا',en:'Tamara'},noon:{ar:'نون',en:'noon'},rajhi:{ar:'الراجحي',en:'Al Rajhi'},stc:{ar:'stc bank',en:'stc bank'},panda:{ar:'بنده',en:'Panda'},careem:{ar:'كريم',en:'Careem'},hunger:{ar:'هنقرستيشن',en:'HungerStation'},jahez:{ar:'جاهز',en:'Jahez'},snb:{ar:'الأهلي',en:'SNB'},alinma:{ar:'الإنماء',en:'Alinma'},madfu:{ar:'مدفوع',en:'Madfu'},mispay:{ar:'مس باي',en:'MISpay'}};
+
+const T={
+ ar:{name:"يادوب",
+  l1:["كل ريال داخل",0], l2:["وكل ريال طالع",1], l3:["وكل قسط جاي",2],
+  words:["جيبك","مصاريفك","أقساطك","بطاقاتك","راتبك"],
+  sub:"توصل لآخر الشهر وراتبك مكفّي، وانت عارف كل ريال راح وين. ويادوب بيعمل ده لوحده من رسايل البنك.",
+  join:"خليني من أول الناس",soon:"قريبًا على",ph:"إيميلك",send:"سجّلني",done:"تمام، هنبعتلك أول ما يادوب ينزل.",title:"يادوب · كل ريال داخل وكل ريال طالع",
+  cards:[["تقدر تصرف النهارده","محسوبة لحد الراتب"],["كل مصروف بيتسجّل لوحده","من رسالة البنك"],["أقساطك","بمواعيدها ومبالغها"],["ديونك","الأقساط والبطاقات"],["راتبك راح فين","من أول يوم في الشهر"]],
+  ui:{sar:"ر.س",left:"باقي لك لحد الراتب · 13 يوم",today:"تقدر تصرف النهارده",last:"آخر مصروف",lastS:"لبس · من 20 دقيقة",
+   sms:"رسالة البنك · 6:30 م",smsT:"شراء بطاقة مدى ‎*4821 مبلغ 143.00 SAR لدى TEMU",logS:"تسوق أونلاين · اتسجلت لوحدها",
+   i1:"سماعات",i1s:"بكرة · 2 من 4",i2:"لبس",i2s:"8 ديسمبر · 1 من 3",bank:"قسط البنك",bankS:"27 ديسمبر · 4 من 24",
+   owe:"عليك في المجموع",share:"الأقساط من راتبك",
+   pay:"الراتب نزل · 27 نوفمبر",fixed:"التزامات",inst:"أقساط",shop:"تسوق",rest:"فاضل"}},
+ en:{name:"Yadoub",
+  l1:["Every riyal in",0], l2:["every riyal out",1], l3:["every installment due",2],
+  words:["pocket","spending","installments","cards","salary"],
+  sub:"Reach the end of the month with money to spare, knowing where every riyal went. Yadoub does it on its own, from your bank texts.",
+  join:"Get early access",soon:"Coming soon on",ph:"Your email",send:"Join",done:"Done. We'll email you the day Yadoub launches.",title:"Yadoub · Every riyal in, every riyal out",
+  cards:[["Safe to spend today","Worked out to payday"],["Every purchase logs itself","From your bank's text"],["Your installments","Dates and amounts"],["Your debts","Installments and cards"],["Where your salary went","Since day one of the month"]],
+  ui:{sar:"SAR",left:"Left until payday · 13 days",today:"Safe to spend today",last:"Last purchase",lastS:"Clothes · 20 min ago",
+   sms:"Bank SMS · 6:30 PM",smsT:"Mada card *4821 purchase of SAR 143.00 at TEMU",logS:"Online shopping · logged on its own",
+   i1:"Headphones",i1s:"Tomorrow · 2 of 4",i2:"Clothes",i2s:"8 Dec · 1 of 3",bank:"Bank loan",bankS:"27 Dec · 4 of 24",
+   owe:"You owe in total",share:"Installments vs salary",
+   pay:"Salary in · 27 Nov",fixed:"Bills",inst:"Installments",shop:"Shopping",rest:"Left"}}
+};
+let lang='ar', cur=0;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* merchant icons: looks for assets/merchants/<id>.png|jpg|svg */
+const mcache={};
+function loadMerchant(id){
+  if(id in mcache)return;mcache[id]=null;
+  const exts=['png','jpg','svg'];let k=0;
+  const tryNext=()=>{if(k>=exts.length)return;const im=new Image();const src=`assets/merchants/${id}.${exts[k++]}`;im.onload=()=>{mcache[id]=src;paintMerchants()};im.onerror=tryNext;im.src=src};
+  tryNext();
+}
+const mi=(id,big)=>{loadMerchant(id);const s=mcache[id],nm=MERCH[id][lang];return `<span class="mi${s?' has':''}" data-m="${id}">${s?`<img src="${s}" alt="${esc(nm)}">`:esc(MERCH[id].en)}</span>`};
+function paintMerchants(){document.querySelectorAll('#h1 .tile').forEach((t,slot)=>[...t.children].forEach((sp,i)=>{const id=CATS[slot][i];if(mcache[id]&&!sp.querySelector('img'))sp.innerHTML=logo(id)}));document.querySelectorAll('.mi[data-m]').forEach(el=>{const s=mcache[el.dataset.m];if(s&&!el.querySelector('img')){el.classList.add('has');el.innerHTML=`<img src="${s}" alt="${esc(MERCH[el.dataset.m][lang])}">`}})}
+
+const UI=[
+ u=>`<span class="cap">${u.left}</span><div class="tot">3,240 <i>${u.sar}</i></div><div class="pill"><span>${u.today}</span><b>124 ${u.sar}</b></div><div class="row">${mi('shein')}<div><b>${MERCH.shein[lang]}</b><span>${u.lastS}</span></div><b>-189.00</b></div>`,
+ u=>`<div class="bub"><i>${u.sms}</i>${u.smsT}</div><span class="ok">${G.down}</span><div class="row">${mi('temu')}<div><b>${MERCH.temu[lang]}</b><span>${u.logS}</span></div><b>-143.00</b></div>`,
+ u=>`<div class="row">${mi('tabby')}<div><b>${MERCH.tabby[lang]}</b><span class="hot">${u.i1s}</span></div><b>100.25</b></div><div class="row">${mi('tamara')}<div><b>${MERCH.tamara[lang]}</b><span>${u.i2s}</span></div><b>166.67</b></div><div class="row">${mi('rajhi')}<div><b>${u.bank}</b><span>${u.bankS}</span></div><b>1,250.00</b></div>`,
+ u=>`<span class="cap">${u.owe}</span><div class="tot">4,987 <i>${u.sar}</i></div><div class="bar"><i style="width:51%"></i><i style="width:7%;opacity:.55"></i><i style="width:42%;opacity:.3"></i></div><div class="lg"><span>${MERCH.tabby[lang]} 2,534</span><span>${MERCH.tamara[lang]} 333</span><span>${lang==='ar'?'بطاقة':'Card'} 2,120</span></div><div class="pill"><span>${u.share}</span><b>8.5%</b></div>`,
+ u=>`<div class="sal"><span class="cap">${u.pay}</span></div><div class="tot">10,000 <i>${u.sar}</i></div><div class="quad"><div><b>3,800</b><span>${u.fixed}</span></div><div><b>850</b><span>${u.inst}</span></div><div><b>2,110</b><span>${u.shop}</span></div><div class="left"><b>3,240</b><span>${u.rest}</span></div></div>`
+];
+
+const h1=document.getElementById('h1'), rail=document.getElementById('rail'), dotsEl=document.getElementById('dots');
+/* Tile 1 = where money comes in (banks), tile 2 = where it goes (shops), tile 3 = installments (BNPL). Each cycles within its own group. */
+const CATS=[['rajhi','snb','alinma','stc'],['noon','shein','temu','panda','jahez'],['tabby','tamara','madfu','mispay']];
+const tpos=[0,0,0];
+function tile(slot){return `<span class="tile" data-slot="${slot}" aria-hidden="true">${CATS[slot].map((id,i)=>`<span class="lo${i===tpos[slot]?' on':''}">${logo(id)}</span>`).join('')}</span>`}
+function cycleTile(slot){tpos[slot]=(tpos[slot]+1)%CATS[slot].length;const t=document.querySelector(`#h1 .tile[data-slot="${slot}"]`);if(t)[...t.children].forEach((s,j)=>s.classList.toggle('on',j===tpos[slot]))}
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){[0,1,2].forEach(k=>setTimeout(()=>{cycleTile(k);setInterval(()=>cycleTile(k),2400)},600+k*800))}
+function logo(id){loadMerchant(id);const s=mcache[id];return s?`<img src="${s}" alt="">`:`<b class="nm">${esc(MERCH[id].en)}</b>`}
+function part(x){
+  if(typeof x==='number')return tile(x);
+  if(x==='CFO')return `<span class="cfo">CFO</span>`;
+  if(x==='ARCFO')return `الـ<span class="cfo">CFO</span>`;
+  if(x==='W')return `<span class="word" id="word">${esc(T[lang].words[cur])}</span>`;
+  return esc(x);
+}
+function renderHead(){
+  const t=T[lang];
+  h1.innerHTML=[t.l1,t.l2,t.l3].map(l=>`<span class="l">${l.map(part).join(' ')}</span>`).join('');
+  h1.setAttribute('aria-label',[t.l1,t.l2,t.l3].flat().filter(x=>typeof x==='string').map(x=>x==='W'?t.words[0]:x==='ARCFO'?'الـCFO':x).join(' '));
+  fitH1();
+}
+function renderCards(){
+  const t=T[lang];
+  rail.innerHTML=t.cards.map((c,i)=>`<article class="card${i===cur?' on':''}" aria-label="${esc(c[0])}"><div class="ch"><span class="t">${G[BEATS[i].ic]}</span><b>${esc(c[0])}<small>${esc(c[1])}</small></b></div><div class="ui" aria-hidden="true">${UI[i](t.ui)}</div></article>`).join('');
+  dotsEl.innerHTML=BEATS.map((b,i)=>`<button type="button" role="tab" aria-label="${esc(t.cards[i][0])}" aria-current="${i===cur}"></button>`).join('');
+  [...dotsEl.children].forEach((b,i)=>b.onclick=()=>{show(i);restart()});
+  requestAnimationFrame(()=>scrollTo_(cur,false));
+}
+
+/* fixed word box = widest word; then fit the headline to the screen width */
+function fitH1(){
+  h1.style.fontSize='';
+  const fs=parseFloat(getComputedStyle(h1).fontSize);
+  const max=h1.parentElement.clientWidth-4,need=Math.max(...[...h1.children].map(l=>l.offsetWidth));
+  if(need>max)h1.style.fontSize=(fs*max/need)+'px';
+}
+addEventListener('resize',()=>{fitH1();scrollTo_(cur,false)});
+document.fonts&&document.fonts.ready.then(fitH1);
+
+/* one clock drives the word, the 3 icons, the card and the merchant indicator */
+function show(i,fromScroll){
+  const n=BEATS.length;i=(i+n)%n;cur=i;
+  [...rail.children].forEach((c,j)=>c.classList.toggle('on',j===i));
+  [...dotsEl.children].forEach((d,j)=>d.setAttribute('aria-current',j===i));
+  if(!fromScroll)scrollTo_(i,true);
+}
+function scrollTo_(i,smooth){const c=rail.children[i];if(c)rail.scrollTo({left:c.offsetLeft-(rail.clientWidth-c.offsetWidth)/2,behavior:smooth?'smooth':'auto'})}
+let timer=null,hold=false;
+function restart(){clearInterval(timer);if(!matchMedia('(prefers-reduced-motion: reduce)').matches)timer=setInterval(()=>{if(!hold)show(cur+1)},STEP_MS)}
+let st;
+rail.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{const mid=rail.scrollLeft+rail.clientWidth/2;let best=0,bd=1e9;[...rail.children].forEach((c,j)=>{const d=Math.abs(c.offsetLeft+c.offsetWidth/2-mid);if(d<bd){bd=d;best=j}});if(best!==cur)show(best,true)},90)});
+rail.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')hold=true});
+rail.addEventListener('pointerleave',()=>{hold=false});
+rail.addEventListener('touchstart',()=>{hold=true},{passive:true});
+rail.addEventListener('touchend',()=>{setTimeout(()=>{hold=false;restart()},4000)},{passive:true});
+
+/* waitlist */
+const cta=document.getElementById('cta');
+function openForm(){
+  const t=T[lang];
+  cta.innerHTML=`<form id="wl"><label for="em" hidden>${esc(t.ph)}</label><input id="em" type="email" required autocomplete="email" placeholder="${esc(t.ph)}"><button class="btn" type="submit">${esc(t.send)}</button></form>`;
+  cta.dataset.state='form';const f=document.getElementById('wl');f.querySelector('input').focus();
+  f.addEventListener('submit',async e=>{e.preventDefault();const email=f.querySelector('input').value.trim();
+    if(WAITLIST_ENDPOINT){try{await fetch(WAITLIST_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,lang})})}catch(err){}}
+    cta.dataset.state='done';cta.innerHTML=`<div class="done">${esc(T[lang].done)}</div>`});
+}
+document.getElementById('join').onclick=openForm;
+
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function setLang(l){
+  lang=l;const t=T[l],de=document.documentElement;
+  de.lang=l;de.dir=l==='ar'?'rtl':'ltr';document.body.dir=de.dir;document.title=t.title;
+  document.querySelectorAll('[data-t]').forEach(el=>{if(t[el.dataset.t]!=null)el.textContent=t[el.dataset.t]});
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
+  if(cta.dataset.state==='form'){const v=document.getElementById('em').value;openForm();document.getElementById('em').value=v}
+  if(cta.dataset.state==='done')cta.innerHTML=`<div class="done">${esc(t.done)}</div>`;
+  store.set('ylang',l);renderHead();renderCards();
+}
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+const qs=new URLSearchParams(location.search);
+setLang(T[qs.get('lang')]?qs.get('lang'):(T[store.get('ylang')]?store.get('ylang'):'ar'));
+restart();
+}
+</script>
+</body>
+</html>
