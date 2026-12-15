@@ -14,6 +14,8 @@ import { OnboardingShell } from '../../components/OnboardingShell';
 import { PressableScale } from '../../components/PressableScale';
 import { formatAmount } from '../../core/money';
 import { track } from '../../services/analytics';
+import { useData } from '../../data/store';
+import * as R from '../../data/repo';
 
 /** ⚠️ FICTIONAL sample used by the "try it" button. */
 const SAMPLE = 'شراء عبر نقاط البيع\nبطاقة: 0000;مدى\nمبلغ: SAR 1.00\nلدى: YADOUB TEST';
@@ -22,6 +24,7 @@ const SHORTCUT_URL = process.env.EXPO_PUBLIC_SHORTCUT_URL ?? 'shortcuts://';
 type TestState = 'idle' | 'running' | 'ok' | 'fail';
 
 export default function CaptureSetup() {
+  const { mutate } = useData();
   const isAndroid = Platform.OS === 'android';
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [step, setStep] = useState(isAndroid ? 0 : 1);
@@ -79,7 +82,8 @@ export default function CaptureSetup() {
           {[
             { ar: 'إشعارات تطبيقات البنوك اللي اخترتها وتابي وتمارا بس', en: 'Only notifications from the banks you chose, Tabby and Tamara' },
             { ar: 'بنطلّع منها المبلغ والتاجر والكارت، على موبايلك', en: 'We extract amount, merchant and card, on your phone' },
-            { ar: 'مش بنقرا الرسايل القصيرة SMS ولا إشعارات أي تطبيق تاني', en: 'We do not read SMS or any other app' },
+            { ar: 'مش بنقرا الرسايل القصيرة SMS ولا إشعارات أي تطبيق تاني، وبنتجاهل أي إشعار فيه رمز تحقق', en: 'We do not read SMS or any other app, and we ignore anything with a verification code' },
+            { ar: 'نص الإشعار مابيطلعش من موبايلك', en: 'Notification text never leaves your phone' },
           ].map((l) => (
             <Row key={l.en} gap={space.sm} align="flex-start">
               <Icon name="check" size={16} color={colors.accent} />
@@ -89,9 +93,11 @@ export default function CaptureSetup() {
             </Row>
           ))}
           <Button
-            label={enabled ? tr({ ar: 'الصلاحية شغالة', en: 'Access is on' }) : tr({ ar: 'افتح إعدادات الإشعارات', en: 'Open notification settings' })}
+            label={enabled ? tr({ ar: 'الصلاحية شغالة', en: 'Access is on' }) : tr({ ar: 'أوافق، افتح الإعدادات', en: 'I agree, open settings' })}
             kind={enabled ? 'secondary' : 'primary'}
             onPress={async () => {
+              // Prominent disclosure: explicit agreement recorded before the system settings open (Play policy).
+              if (!enabled) mutate((db) => R.setConsent(db, 'notification_access', true, new Date()));
               await Capture.openSettings();
               setEnabled(await Capture.isEnabled());
             }}

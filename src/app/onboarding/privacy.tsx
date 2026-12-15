@@ -7,6 +7,7 @@ import { tr } from '../../i18n';
 import { OnboardingShell } from '../../components/OnboardingShell';
 import { useData } from '../../data/store';
 import * as R from '../../data/repo';
+import { AiConsentCard } from '../../components/AiConsent';
 
 /** Step 2: privacy, stated plainly and specifically. */
 export default function Privacy() {
@@ -14,7 +15,6 @@ export default function Privacy() {
   const facts = [
     { icon: 'lock', t: { ar: 'رسايلك ما بتطلعش من موبايلك', en: 'Your messages never leave your phone' }, d: { ar: 'بنقرا نص الرسالة على الموبايل نفسه وبنحفظ العملية بس.', en: 'We read the text on the phone itself and keep only the transaction.' } },
     { icon: 'shield', t: { ar: 'مش محتاجين باسورد البنك', en: 'No bank password needed' }, d: { ar: 'مفيش ربط بحسابك البنكي خالص.', en: 'We never connect to your bank account.' } },
-    { icon: 'question', t: { ar: 'الرسالة الغامضة بس بتتنضف قبل أي حاجة', en: 'Unclear messages are cleaned first' }, d: { ar: 'بنشيل رقم الكارت والرصيد والأسماء والموبايل قبل ما نسأل الذكاء الاصطناعي.', en: 'Card numbers, balances, names and phone numbers are removed before AI sees anything.' } },
     { icon: 'close', t: { ar: 'تمسح كل حاجة بضغطة', en: 'Delete everything in one tap' }, d: { ar: 'من الإعدادات، من الموبايل والسيرفر.', en: 'From Settings, on the phone and our server.' } },
   ];
   return (
@@ -42,6 +42,7 @@ export default function Privacy() {
           </Row>
         ))}
       </View>
+      <AiConsentCard />
     </OnboardingShell>
   );
 }

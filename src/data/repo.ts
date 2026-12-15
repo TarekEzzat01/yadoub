@@ -42,6 +42,8 @@ export const SettingKeys = {
   /** ISO time of the last "delete everything": queued captures from before it are dropped. */
   captureResetAt: 'capture_reset_at',
   pendingServerDelete: 'pending_server_delete',
+  reviewMode: 'review_mode', // '1' after the App Review code
+  appLock: 'app_lock', // '1' = Face ID / passcode on open (X1)
   salarySource: 'salary_source',
   firstAutoTracked: 'first_auto_tracked',
   installmentReminders: 'installment_reminders', // '1' (default) | '0'
@@ -51,19 +53,30 @@ export const SettingKeys = {
 } as const;
 
 // ─────────────── consents ───────────────
-export const CONSENT_VERSIONS = { privacy: '2026-12-14', offers: '2026-12-14' } as const;
+export const CONSENT_VERSIONS = { privacy: '2026-12-14', offers: '2026-12-14', ai: '2026-12-15', notification_access: '2026-12-15' } as const;
 export interface Consent { granted: boolean; version: string; at: string }
 
+const consentKey = (kind: keyof typeof CONSENT_VERSIONS) => `consent_${kind}`;
+
 export function getConsent(db: Db, kind: keyof typeof CONSENT_VERSIONS): Consent | null {
-  const v = getSetting(db, kind === 'privacy' ? SettingKeys.consentPrivacy : SettingKeys.consentOffers);
+  const v = getSetting(db, consentKey(kind));
   if (!v) return null;
   try { return JSON.parse(v) as Consent; } catch { return null; }
 }
 export function setConsent(db: Db, kind: keyof typeof CONSENT_VERSIONS, granted: boolean, now: Date): Consent {
   const c: Consent = { granted, version: CONSENT_VERSIONS[kind], at: now.toISOString() };
-  setSetting(db, kind === 'privacy' ? SettingKeys.consentPrivacy : SettingKeys.consentOffers, JSON.stringify(c));
+  setSetting(db, consentKey(kind), JSON.stringify(c));
   return c;
 }
+/**
+ * Apple 5.1.2: sanitized text goes to an outside AI service (Anthropic) only after the user agreed.
+ * Off by default; without it unclear messages become "needs an answer" cards.
+ */
+export function aiAllowed(db: Db): boolean {
+  const c = getConsent(db, 'ai');
+  return !!c && c.granted;
+}
+
 /** Offers are allowed only with an explicit grant of the current version. Default: off. */
 export function offersAllowed(db: Db): boolean {
   const c = getConsent(db, 'offers');

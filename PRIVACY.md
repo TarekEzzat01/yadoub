@@ -16,7 +16,7 @@
 |---|---|---|---|
 | نص رسايل البنك وإشعارات البنوك وتابي وتمارا | على الموبايل بس | نطلّع منها العملية | **لأ، أبدًا** |
 | العمليات (المبلغ، التاجر، التصنيف، التاريخ، آخر 4 أرقام من الكارت)، والأقساط، والراتب، والقواعد | على الموبايل بس (SQLite) | تشغيل التطبيق | لأ |
-| نص رسالة **متنقّي** لما الرسالة تبقى مش واضحة | بيروح لسيرفرنا، وبعدين لمزوّد الذكاء الاصطناعي، ومابيتحفظش | نفهم الرسالة | أيوه، متنقّي ومابيتحفظش (التفاصيل تحت) |
+| نص رسالة **متنقّي** لما الرسالة تبقى مش واضحة، **بس لو وافقت** (مقفول افتراضيًا) | بيروح لسيرفرنا، وبعدين لمزوّد الذكاء الاصطناعي، ومابيتحفظش | نفهم الرسالة | أيوه، متنقّي ومابيتحفظش، وبموافقتك بس |
 | رقم تعريفي مجهول | سيرفرنا (Supabase، لندن) | نربط الاشتراك ونحدد عدد الطلبات في اليوم | أيوه |
 | حالة الاشتراك (شغال، وتاريخ الانتهاء، والمنتج) | سيرفرنا وRevenueCat | نتأكد من الاشتراك | أيوه |
 | عدّاد استخدام يومي | سيرفرنا | نمنع الاستخدام الزايد | أيوه |
@@ -26,6 +26,8 @@
 **تنقية النص قبل الذكاء الاصطناعي:** قبل ما أي نص يطلع من الموبايل بنشيل منه أرقام الكروت (حتى آخر 4 أرقام)، والرصيد، والـ IBAN، والأسامي، وأرقام الموبايل، والإيميلات، وأكواد التحقق. السيرفر بيتأكد تاني ويرفض أي نص شكله لسه فيه بيانات شخصية. لا السيرفر ولا مزوّد الذكاء الاصطناعي بيحفظوا النص ولا النتيجة.
 
 **مابنجمعش:** الاسم، والإيميل، ورقم الموبايل، ومكانك، وجهات الاتصال، والصور. ومابنطلبش صلاحية الـ SMS.
+
+**القفل بالبصمة أو Face ID:** بيتعمل على موبايلك عن طريق النظام، وإحنا مابنشوفش البصمة ولا الوش.
 
 ### الأساس النظامي
 - **تنفيذ الخدمة اللي طلبتها:** تسجيل المصاريف والاشتراك.
@@ -77,7 +79,7 @@ Your financial data **stays on your phone**. Bank messages are read on the devic
 |---|---|---|---|
 | Bank SMS text, bank / Tabby / Tamara notifications | Phone only | Extract the transaction | **Never** |
 | Transactions (amount, merchant, category, date, card last 4), installments, salary, rules | Phone only (SQLite) | App functionality | No |
-| **Sanitized** text of an unclear message | Our server, then the AI provider; not stored | Understand the message | Yes, sanitized and not stored (see below) |
+| **Sanitized** text of an unclear message, **only if you opt in** (off by default) | Our server, then the AI provider; not stored | Understand the message | Yes, sanitized, not stored, opt-in only |
 | Anonymous ID | Our server (Supabase, London) | Link the subscription; daily rate limit | Yes |
 | Subscription status (active, expiry, product) | Our server and RevenueCat | Check access | Yes |
 | Daily usage counter | Our server | Prevent abuse | Yes |

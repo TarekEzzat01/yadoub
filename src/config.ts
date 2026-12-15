@@ -24,3 +24,17 @@ export const PRIVACY_URL = 'https://yadoub.app/privacy';
 
 /** Q4: no accounts in the MVP. Encrypted backup + sign-in come in 1.1 (code kept, entry hidden). */
 export const BACKUP_ENABLED = false;
+
+/**
+ * App Review demo mode (Apple 2.1): reviewers have no Saudi bank SMS. Long-press the title on the
+ * first screen and enter this code → sample data + a "send test message" button. Not a secret:
+ * it only loads fictional data on that phone. Stated in App Review Notes.
+ */
+export const REVIEW_CODE = 'YADOUB2026';
+
+/** Website pages (Website chat builds them). PLACEHOLDERS until Tarek sends the final links. */
+export const SUPPORT_URL = 'https://yadoub.app/support';
+export const DELETE_DATA_URL = 'https://yadoub.app/delete-data';
+
+/** Every Keychain/Keystore item the app writes — wiped by "delete everything" (journey 12). */
+export const SECURE_KEYS = ['yadoub.backup.key'] as const;

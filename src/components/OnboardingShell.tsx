@@ -1,4 +1,4 @@
-import { ScrollView, View, StyleSheet } from 'react-native';
+import { Pressable, ScrollView, View, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { router } from 'expo-router';
@@ -21,6 +21,7 @@ export function OnboardingShell({
   secondary,
   onSecondary,
   ctaDisabled,
+  onTitleLongPress,
 }: {
   step?: number;
   of?: number;
@@ -33,6 +34,8 @@ export function OnboardingShell({
   secondary?: string;
   onSecondary?: () => void;
   ctaDisabled?: boolean;
+  /** Hidden entry (App Review demo mode). */
+  onTitleLongPress?: () => void;
 }) {
   const insets = useSafeAreaInsets();
   return (
@@ -58,9 +61,11 @@ export function OnboardingShell({
               {eyebrow}
             </Text>
           ) : null}
-          <Text variant="title1" accessibilityRole="header">
-            {title}
-          </Text>
+          <Pressable onLongPress={onTitleLongPress} delayLongPress={800} disabled={!onTitleLongPress} accessible={false}>
+            <Text variant="title1" accessibilityRole="header">
+              {title}
+            </Text>
+          </Pressable>
           {body ? (
             <Text variant="body" tone="secondary">
               {body}

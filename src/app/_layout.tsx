@@ -25,6 +25,7 @@ import { useCaptureSync } from '../services/capture/useCaptureSync';
 import { EntitlementProvider, useEntitlement } from '../services/purchases/EntitlementProvider';
 import { retryPendingServerDelete } from '../services/wipe';
 import { useNotificationSync } from '../services/notifications/useNotificationSync';
+import { AppLock } from '../components/AppLock';
 import { track } from '../services/analytics';
 import { initMonitoring } from '../services/monitoring';
 
@@ -143,7 +144,9 @@ export default function RootLayout() {
         <DataProvider>
           <DemoSeeder>
             <EntitlementProvider>
-              <AppStack />
+              <AppLock>
+                <AppStack />
+              </AppLock>
             </EntitlementProvider>
           </DemoSeeder>
         </DataProvider>

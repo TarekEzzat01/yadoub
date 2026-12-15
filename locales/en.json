@@ -1,1 +1,1 @@
-{ "ios": { "CFBundleDisplayName": "Yadoub" }, "android": { "app_name": "Yadoub" } }
+{"ios": {"CFBundleDisplayName": "Yadoub", "NSFaceIDUsageDescription": "Yadoub uses Face ID to lock the app so only you can see your spending."}, "android": {"app_name": "Yadoub"}}

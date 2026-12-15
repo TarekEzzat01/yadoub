@@ -18,6 +18,7 @@ import { Section, SettingRow } from '../../components/Settings';
 import { showToast } from '../../components/CaptureToast';
 import Constants from 'expo-constants';
 import { BACKUP_ENABLED } from '../../config';
+import { canEnableLock } from '../../components/AppLock';
 import { useEntitlement } from '../../services/purchases/EntitlementProvider';
 import { deleteEverything } from '../../services/wipe';
 import type { BankCode } from '../../core/types';
@@ -31,6 +32,8 @@ export default function Settings() {
     egp: R.getSetting(db, R.SettingKeys.egpRate),
     banks: JSON.parse(R.getSetting(db, R.SettingKeys.banks) ?? '[]') as BankCode[],
     offers: R.offersAllowed(db),
+    ai: R.aiAllowed(db),
+    lock: R.getSetting(db, R.SettingKeys.appLock) === '1',
     reminders: R.getSetting(db, R.SettingKeys.installmentReminders) !== '0',
   }));
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -136,6 +139,32 @@ export default function Settings() {
           <SettingRow icon="shield" label={tr({ ar: 'النسخة الاحتياطية المشفرة', en: 'Encrypted backup' })} sub={tr({ ar: 'بتتشفر على موبايلك قبل ما تترفع', en: 'Encrypted on your phone before upload' })} onPress={() => router.push('/settings/backup')} />
         ) : null}
         <SettingRow icon="lock" label={tr({ ar: 'سياسة الخصوصية', en: 'Privacy policy' })} onPress={() => router.push('/settings/privacy')} />
+        <SettingRow
+          icon="lock"
+          label={tr({ ar: 'قفل بالبصمة أو Face ID', en: 'Lock with Face ID / fingerprint' })}
+          sub={tr({ ar: 'ورمز الموبايل لو البصمة ماشتغلتش', en: 'Phone passcode as a fallback' })}
+          trailing={
+            <Host matchContents>
+              <Switch
+                value={s.lock}
+                onValueChange={async (v) => {
+                  if (v && !(await canEnableLock())) return;
+                  mutate((db) => R.setSetting(db, R.SettingKeys.appLock, v ? '1' : '0'));
+                }}
+              />
+            </Host>
+          }
+        />
+        <SettingRow
+          icon="question"
+          label={tr({ ar: 'فهم الرسايل الغامضة بالذكاء الاصطناعي', en: 'Understand unclear messages with AI' })}
+          sub={tr({ ar: 'نص متنقّي بيروح لخدمة خارجية (Anthropic) ومابيتحفظش', en: 'Sanitized text goes to an outside service (Anthropic), not stored' })}
+          trailing={
+            <Host matchContents>
+              <Switch value={s.ai} onValueChange={(v) => mutate((db) => R.setConsent(db, 'ai', v, new Date()))} />
+            </Host>
+          }
+        />
         <SettingRow
           icon="sparkle"
           label={tr({ ar: 'عروض على أماكن بتصرف فيها', en: 'Offers where you already spend' })}

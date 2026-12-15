@@ -1,1 +1,1 @@
-{ "ios": { "CFBundleDisplayName": "يادوب" }, "android": { "app_name": "يادوب" } }
+{"ios": {"CFBundleDisplayName": "يادوب", "NSFaceIDUsageDescription": "يادوب بيستخدم Face ID عشان يقفل التطبيق ومحدش غيرك يشوف مصاريفك."}, "android": {"app_name": "يادوب"}}

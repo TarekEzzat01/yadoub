@@ -32,6 +32,7 @@ export default function Home() {
   const insets = useSafeAreaInsets();
   const m = useQuery((db) => homeModel(db));
   const rw = useQuery((db) => runwayModel(db));
+  const reviewMode = useQuery((db) => R.getSetting(db, R.SettingKeys.reviewMode) === '1');
   const allCards = useQuery((db) => R.cardsForToday(db, new Date())); // R7: ≤3 a day, by priority
   const s = m.summary;
   const hour = new Date().getHours();
@@ -112,7 +113,7 @@ export default function Home() {
         <View style={styles.body}>
           <CaptureBanner />
           <SubscriptionNotices />
-          {DEMO ? <DemoTrigger /> : null}
+          {DEMO || reviewMode ? <DemoTrigger /> : null}
 
           {/* ── Needs an answer (deck) ── */}
           {allCards.length > 0 && (

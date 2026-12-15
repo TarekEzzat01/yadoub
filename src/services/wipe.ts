@@ -1,4 +1,6 @@
 import * as Notifications from 'expo-notifications';
+import * as SecureStore from 'expo-secure-store';
+import { SECURE_KEYS } from '../config';
 import { backend } from './backend';
 import { Capture } from './capture';
 import * as R from '../data/repo';
@@ -24,6 +26,7 @@ export async function deleteEverything(db: Db, now = new Date()): Promise<WipeRe
   }
   await Capture.drain().catch(() => []); // discard anything the Shortcut queued
   await Promise.resolve().then(() => Notifications.cancelAllScheduledNotificationsAsync()).catch(() => {}); // no-op on web
+  for (const k of SECURE_KEYS) await Promise.resolve().then(() => SecureStore.deleteItemAsync(k)).catch(() => {});
   R.wipeAll(db);
   // After a wipe, anything queued before this moment is ignored (AC12.5).
   R.setSetting(db, R.SettingKeys.captureResetAt, now.toISOString());

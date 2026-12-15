@@ -9,10 +9,12 @@ import { useData } from '../data/store';
 import { deleteEverything } from '../services/wipe';
 import { showToast } from '../components/CaptureToast';
 import { track } from '../services/analytics';
+import { useEntitlement } from '../services/purchases/EntitlementProvider';
 
 /** Entitlement ended: data kept, capture keeps running. Only subscribe / restore / delete / legal (AC10.5). */
 export default function Locked() {
   const { db, refresh } = useData();
+  const { state } = useEntitlement();
   const [confirm, setConfirm] = useState(false);
   useEffect(() => track('locked_open'), []);
   const wipe = async () => {
@@ -26,7 +28,8 @@ export default function Locked() {
   };
   return (
     <View style={{ flex: 1 }}>
-      <Paywall mode="locked" onActive={() => router.replace('/')} onDelete={() => setConfirm(true)} />
+      {/* Never subscribed (e.g. App Review demo code) → the trial page, not "your subscription ended". */}
+      <Paywall mode={state.status === 'locked' && !state.hadAccess ? 'onboarding' : 'locked'} onActive={() => router.replace('/')} onDelete={() => setConfirm(true)} />
       {confirm ? (
         <View style={styles.sheet} accessibilityViewIsModal>
           <Text variant="headline">{tr({ ar: 'نمسح كل بياناتك؟', en: 'Delete all your data?' })}</Text>

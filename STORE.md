@@ -50,8 +50,13 @@
 ```
 Yadoub logs spending from bank SMS on iPhone through an Apple Shortcuts automation the user
 creates (Settings > onboarding explains each step). The app never reads SMS directly.
-To review without a Saudi bank: complete onboarding, then on the "Set up logging" step tap
-"Try it: send me a test message" — a fictional bank message goes through the same parser.
+Demo / review mode (no Saudi bank SMS needed): on the first screen, long-press the title
+"اعرف باقي لك كام لحد الراتب" for one second, enter code YADOUB2026, tap "ادخل". The app loads
+fictional sample data; then start the free trial with a Sandbox account. On Home, tap
+"Try it: send a test bank message" to watch a message get logged live.
+The app only reads bank messages the user forwards via their own Shortcut (iOS) or, on Android,
+notifications from the bank apps they selected, after an in-app disclosure. It never moves money.
+Video of the Shortcut setup: [LINK].
 The subscription page appears right after the welcome screen; use a Sandbox account to start
 the 7-day free trial. "Restore purchases", Terms and Privacy are on that page.
 Account deletion: Settings > "Delete my account & data" (no login is required to use the app).

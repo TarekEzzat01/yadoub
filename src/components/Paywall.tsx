@@ -199,7 +199,7 @@ export function Paywall({ mode, onActive, onDelete }: { mode: 'onboarding' | 'lo
             <Link label={busy === 'restore' ? tr({ ar: 'بندوّر…', en: 'Checking…' }) : tr({ ar: 'استعادة المشتريات', en: 'Restore purchases' })} onPress={doRestore} />
             <Link label={tr({ ar: 'الشروط', en: 'Terms' })} onPress={() => Linking.openURL(TERMS_URL)} />
             <Link label={tr({ ar: 'الخصوصية', en: 'Privacy' })} onPress={() => Linking.openURL(PRIVACY_URL)} />
-            {mode === 'locked' && onDelete ? <Link label={tr({ ar: 'امسح بياناتي', en: 'Delete my data' })} onPress={onDelete} danger /> : null}
+            {onDelete ? <Link label={tr({ ar: 'امسح بياناتي', en: 'Delete my data' })} onPress={onDelete} danger /> : null}
           </Row>
         </Stack>
         <View style={{ height: insets.bottom }} />

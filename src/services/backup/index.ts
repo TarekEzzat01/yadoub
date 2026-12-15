@@ -4,8 +4,9 @@ import { backend } from '../backend';
 import { encryptBackup, decryptBackup, deriveKey, generateRecoveryCode, readSalt, hex } from './crypto';
 import { exportData, importData } from '../../data/backupData';
 import type { Db } from '../../data/repo';
+import { SECURE_KEYS } from '../../config';
 
-const KEY_ITEM = 'yadoub.backup.key';
+const KEY_ITEM = SECURE_KEYS[0];
 const SALT_ITEM = 'yadoub.backup.salt';
 const random = (n: number) => ExpoCrypto.getRandomBytes(n);
 

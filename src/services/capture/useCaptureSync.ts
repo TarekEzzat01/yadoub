@@ -39,7 +39,7 @@ export function useCaptureSync(isEntitled: () => boolean) {
         let last: string | null = null;
         let count = 0;
         for (const q of queued) {
-          const r = await ingestMessage(db, { source: q.source, sender: q.sender ?? q.title, pkg: q.pkg, body: q.body, receivedAt: new Date(q.receivedAt) }, { llmAllowed: isEntitled(), llm: backendClassifier });
+          const r = await ingestMessage(db, { source: q.source, sender: q.sender ?? q.title, pkg: q.pkg, body: q.body, receivedAt: new Date(q.receivedAt) }, { llmAllowed: isEntitled() && R.aiAllowed(db), llm: backendClassifier });
           if (r.status === 'recorded') {
             if (r.bnpl === 'matched' || r.bnpl === 'early_payoff') track('installment_auto_matched', { provider: (R.getTransaction(db, r.transactionId)?.merchantKey === 'tamara' ? 'tamara' : 'tabby') });
             if (R.getSetting(db, R.SettingKeys.firstAutoTracked) !== '1') {
