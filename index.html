@@ -124,17 +124,46 @@ body[dir=rtl] .card{direction:rtl}
 @media (max-height:760px){.card{--chh:226px;padding:12px;gap:9px}.ui{gap:5px;padding:9px}.row{padding:5px 8px}.mi{width:24px;height:24px}.tot{font-size:22px}.quad{gap:5px}.quad div{padding:4px 8px}.quad b{font-size:13px}.ch .t{width:32px;height:32px}.ch b{font-size:15px}.bub{padding:6px 9px}}
 @media (max-height:680px){.sub{display:none}}
 @media (prefers-reduced-motion:reduce){.tile>span,.card,.word{transition:none}.lang::before{animation:none}}
+
+/* header: floating pill, logo + language + menu */
+nav.top{padding-bottom:0;z-index:40}
+.pillnav{background:rgba(255,255,255,.88);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);border:1px solid var(--line);border-radius:22px;padding:8px 10px 8px 16px;box-shadow:0 8px 24px -18px rgba(0,0,0,.3)}
+body[dir=rtl] .pillnav{padding:8px 16px 8px 10px}
+.side{display:flex;align-items:center;gap:4px}
+.dd{position:relative}
+.lbtn{display:flex;align-items:center;gap:6px;height:40px;padding:0 10px;border:0;background:none;border-radius:12px;cursor:pointer;color:var(--ink);font:600 14px "Manrope","IBM Plex Sans Arabic",sans-serif}
+.lbtn:hover,.burger:hover,.lbtn[aria-expanded=true],.burger[aria-expanded=true]{background:var(--soft)}
+.lbtn svg{width:18px;height:18px}.lbtn svg:last-child{width:14px;height:14px;opacity:.6;transition:transform .2s}
+.lbtn[aria-expanded=true] svg:last-child{transform:rotate(180deg)}
+.burger{width:42px;height:40px;border:0;background:none;border-radius:12px;cursor:pointer;display:grid;place-content:center;gap:4px}
+.burger i{display:block;width:18px;height:2px;border-radius:2px;background:var(--ink);transition:transform .25s,opacity .2s}
+.burger[aria-expanded=true] i:nth-child(1){transform:translateY(6px) rotate(45deg)}
+.burger[aria-expanded=true] i:nth-child(2){opacity:0}
+.burger[aria-expanded=true] i:nth-child(3){transform:translateY(-6px) rotate(-45deg)}
+.drop{position:absolute;top:calc(100% + 10px);inset-inline-end:0;min-width:200px;background:#fff;border:1px solid var(--line);border-radius:18px;padding:6px;box-shadow:0 20px 44px -20px rgba(0,0,0,.35);z-index:30;display:grid;gap:2px;animation:dropin .18s ease-out}
+.drop[hidden]{display:none}
+@keyframes dropin{from{opacity:0;transform:translateY(-4px)}}
+.drop a,.drop button{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border:0;background:none;border-radius:12px;color:var(--ink);text-decoration:none;font:500 15px inherit;font-family:inherit;cursor:pointer;text-align:start;width:100%}
+.drop a:hover,.drop button:hover{background:var(--soft)}
+.drop svg{width:18px;height:18px;flex:none;color:var(--mute)}
+#ddLang .drop{min-width:160px}
+#ddLang .drop button{justify-content:space-between}
+#ddLang .drop button svg{color:var(--or);opacity:0}
+#ddLang .drop button[aria-pressed=true]{font-weight:700}
+#ddLang .drop button[aria-pressed=true] svg{opacity:1}
 </style>
 </head>
 <body>
 <div class="app">
-  <nav class="top" aria-label="Main">
+  <nav class="top" aria-label="Main"><div class="pillnav" style="display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%">
     <a class="brand" href="./"><span class="mark"><img src="assets/logo.png" alt="" width="38" height="38"></span><b data-t="name">يادوب</b></a>
     <div class="side">
-      <a class="ico" href="#" aria-label="TikTok"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.4 2.2 1.9 3.8 4.2 4v3.1c-1.5 0-2.9-.4-4.2-1.2v6.3c0 3.4-2.8 6.1-6.2 6.1S4.2 18.6 4.2 15.2s2.8-6.1 6.2-6.1c.3 0 .6 0 .9.1v3.2a3 3 0 0 0-.9-.1c-1.6 0-2.9 1.3-2.9 2.9s1.3 2.9 2.9 2.9 3-1.3 3-2.9V3z"/></svg></a>
-      <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="ar" aria-pressed="true">ع</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+      <div class="dd" id="ddLang"><button type="button" class="lbtn" aria-haspopup="true" aria-expanded="false" aria-label="Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.6 3 2.6 5.5 5.5 7M11 5c-.6 3-3 6-6.5 7.5"/><path d="M13 21l4-9 4 9M14.4 18h5.2"/></svg><span id="lcur">عربي</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div class="drop" hidden><button type="button" data-lang="ar" aria-pressed="true"><span>العربية</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button><button type="button" data-lang="en" aria-pressed="false"><span>English</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button></div></div>
+      <div class="dd" id="ddMenu"><button type="button" class="burger" aria-haspopup="true" aria-expanded="false" aria-label="Menu"><i></i><i></i><i></i></button>
+        <div class="drop" hidden><button type="button" data-act="join"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg><span data-t="mJoin"></span></button><a href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.4 2.2 1.9 3.8 4.2 4v3.1c-1.5 0-2.9-.4-4.2-1.2v6.3c0 3.4-2.8 6.1-6.2 6.1S4.2 18.6 4.2 15.2s2.8-6.1 6.2-6.1c.3 0 .6 0 .9.1v3.2a3 3 0 0 0-.9-.1c-1.6 0-2.9 1.3-2.9 2.9s1.3 2.9 2.9 2.9 3-1.3 3-2.9V3z"/></svg><span data-t="mTik"></span></a><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M4 7l8 6 8-6"/></svg><span data-t="mContact"></span></a></div></div>
     </div>
-  </nav>
+  </div></nav>
 
   <main class="hero">
     <div class="head">
@@ -188,7 +217,7 @@ const BEATS=[
 const MERCH={shein:{ar:'شي إن',en:'SHEIN'},temu:{ar:'تيمو',en:'Temu'},tabby:{ar:'تابي',en:'Tabby'},tamara:{ar:'تمارا',en:'Tamara'},noon:{ar:'نون',en:'noon'},rajhi:{ar:'الراجحي',en:'Al Rajhi'},stc:{ar:'stc bank',en:'stc bank'},panda:{ar:'بنده',en:'Panda'},careem:{ar:'كريم',en:'Careem'},hunger:{ar:'هنقرستيشن',en:'HungerStation'},jahez:{ar:'جاهز',en:'Jahez'},snb:{ar:'الأهلي',en:'SNB'},alinma:{ar:'الإنماء',en:'Alinma'},madfu:{ar:'مدفوع',en:'Madfu'},mispay:{ar:'مس باي',en:'MISpay'}};
 
 const T={
- ar:{name:"يادوب",
+ ar:{name:"يادوب",mJoin:"قائمة الانتظار",mTik:"تيك توك",mContact:"تواصل",
   l1:["كل ريال داخل",0], l2:["وكل ريال طالع",1], l3:["وكل قسط جاي",2],
   words:["جيبك","مصاريفك","أقساطك","بطاقاتك","راتبك"],
   sub:"توصل لآخر الشهر وراتبك مكفّي، وانت عارف كل ريال راح وين. ويادوب بيعمل ده لوحده من رسايل البنك.",
@@ -199,7 +228,7 @@ const T={
    i1:"سماعات",i1s:"بكرة · 2 من 4",i2:"لبس",i2s:"8 ديسمبر · 1 من 3",bank:"قسط البنك",bankS:"27 ديسمبر · 4 من 24",
    owe:"عليك في المجموع",share:"الأقساط من راتبك",
    pay:"الراتب نزل · 27 نوفمبر",fixed:"التزامات",inst:"أقساط",shop:"تسوق",rest:"فاضل"}},
- en:{name:"Yadoub",
+ en:{name:"Yadoub",mJoin:"Join the waitlist",mTik:"TikTok",mContact:"Contact",
   l1:["Every riyal in",0], l2:["every riyal out",1], l3:["every installment due",2],
   words:["pocket","spending","installments","cards","salary"],
   sub:"Reach the end of the month with money to spare, knowing where every riyal went. Yadoub does it on its own, from your bank texts.",
@@ -300,6 +329,14 @@ function openForm(){
     cta.dataset.state='done';cta.innerHTML=`<div class="done">${esc(T[lang].done)}</div>`});
 }
 document.getElementById('join').onclick=openForm;
+/* header dropdowns */
+function closeDD(except){document.querySelectorAll('.dd').forEach(d=>{if(d!==except){d.querySelector('.drop').hidden=true;d.querySelector('[aria-expanded]').setAttribute('aria-expanded','false')}})}
+document.querySelectorAll('.dd').forEach(d=>{const b=d.querySelector('[aria-expanded]'),m=d.querySelector('.drop');b.addEventListener('click',e=>{e.stopPropagation();const open=m.hidden;closeDD(d);m.hidden=!open;b.setAttribute('aria-expanded',String(open))})});
+document.addEventListener('click',e=>{if(!e.target.closest('.dd'))closeDD()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDD()});
+document.querySelectorAll('.drop [data-lang],.drop a,.drop [data-act]').forEach(x=>x.addEventListener('click',()=>closeDD()));
+document.querySelectorAll('.drop [data-act=join]').forEach(x=>x.addEventListener('click',()=>{scrollTo({top:0,behavior:'smooth'});setTimeout(()=>{if(cta.dataset.state!=='done')openForm()},350)}));
+
 
 const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 function setLang(l){
@@ -307,6 +344,7 @@ function setLang(l){
   de.lang=l;de.dir=l==='ar'?'rtl':'ltr';document.body.dir=de.dir;document.title=t.title;
   document.querySelectorAll('[data-t]').forEach(el=>{if(t[el.dataset.t]!=null)el.textContent=t[el.dataset.t]});
   document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
+  document.getElementById('lcur').textContent=l==='ar'?'عربي':'EN';
   if(cta.dataset.state==='form'){const v=document.getElementById('em').value;openForm();document.getElementById('em').value=v}
   if(cta.dataset.state==='done')cta.innerHTML=`<div class="done">${esc(t.done)}</div>`;
   store.set('ylang',l);renderHead();renderCards();
