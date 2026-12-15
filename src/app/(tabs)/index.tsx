@@ -14,6 +14,7 @@ import { useData, useQuery } from '../../data/store';
 import { homeModel, runwayModel } from '../../data/selectors';
 import { TxRow, formatDay, merchantLabel } from '../../components/TxRow';
 import { ReviewDeck } from '../../components/ReviewDeck';
+import { SubscriptionNotices } from '../../components/SubscriptionNotices';
 import { Runway } from '../../components/Runway';
 import { AnimatedNumber } from '../../components/AnimatedNumber';
 import { PressableScale } from '../../components/PressableScale';
@@ -84,6 +85,7 @@ export default function Home() {
         </View>
 
         <View style={styles.body}>
+          <SubscriptionNotices />
           {DEMO ? <DemoTrigger /> : null}
 
           {/* ── Needs an answer (deck) ── */}
@@ -225,7 +227,7 @@ function DemoTrigger() {
   const send = async () => {
     const msg = DEMO_INCOMING[i.current % DEMO_INCOMING.length];
     i.current++;
-    const r = await ingestMessage(db, { source: 'manual_test', sender: msg.sender, body: msg.body, receivedAt: new Date() }, { isPro: true, now: new Date() });
+    const r = await ingestMessage(db, { source: 'manual_test', sender: msg.sender, body: msg.body, receivedAt: new Date() }, { llmAllowed: true, now: new Date() });
     mutate(() => null);
     if (r.status === 'recorded') {
       const tx = R.getTransaction(db, r.transactionId)!;

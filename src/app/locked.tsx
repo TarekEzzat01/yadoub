@@ -1,0 +1,49 @@
+import { useState } from 'react';
+import { View, StyleSheet } from 'react-native';
+import { router } from 'expo-router';
+import { Paywall } from '../components/Paywall';
+import { Text, Row, Button } from '../design/ui';
+import { colors, space, radius } from '../design/tokens';
+import { tr } from '../i18n';
+import { useData } from '../data/store';
+import { deleteEverything } from '../services/wipe';
+import { showToast } from '../components/CaptureToast';
+
+/** Entitlement ended: data kept, capture keeps running. Only subscribe / restore / delete / legal (AC10.5). */
+export default function Locked() {
+  const { db, refresh } = useData();
+  const [confirm, setConfirm] = useState(false);
+  const wipe = async () => {
+    const r = await deleteEverything(db);
+    refresh();
+    showToast({
+      title: tr({ ar: 'اتمسح كل حاجة', en: 'Everything was deleted' }),
+      subtitle: r.server === 'pending' ? tr({ ar: 'نسخة السيرفر هتتمسح أول ما النت يرجع', en: 'The server copy goes as soon as you are online' }) : undefined,
+    });
+    router.replace('/onboarding');
+  };
+  return (
+    <View style={{ flex: 1 }}>
+      <Paywall mode="locked" onActive={() => router.replace('/')} onDelete={() => setConfirm(true)} />
+      {confirm ? (
+        <View style={styles.sheet} accessibilityViewIsModal>
+          <Text variant="headline">{tr({ ar: 'نمسح كل بياناتك؟', en: 'Delete all your data?' })}</Text>
+          <Text variant="callout" tone="tertiary">
+            {tr({
+              ar: 'هنمسح كل العمليات والخطط والإعدادات من الموبايل ومن السيرفر. الاشتراك نفسه بيتلغي من المتجر بس.',
+              en: 'This deletes every transaction, plan and setting on this phone and our server. The subscription itself is cancelled only in the store.',
+            })}
+          </Text>
+          <Row gap={space.sm}>
+            <Button label={tr({ ar: 'امسح نهائي', en: 'Delete for good' })} onPress={wipe} style={{ flex: 1, backgroundColor: colors.danger }} />
+            <Button label={tr({ ar: 'لأ', en: 'Cancel' })} kind="secondary" onPress={() => setConfirm(false)} style={{ flex: 1 }} />
+          </Row>
+        </View>
+      ) : null}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  sheet: { position: 'absolute', left: space.lg, right: space.lg, bottom: space.xxxl, gap: space.md, padding: space.lg, borderRadius: radius.xl, backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.danger, boxShadow: '0 8px 30px rgba(21,25,28,0.18)' },
+});

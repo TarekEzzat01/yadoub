@@ -35,11 +35,15 @@ export const SettingKeys = {
   onboarded: 'onboarded',
   banks: 'banks', // JSON BankCode[]
   autoCapturedTotal: 'auto_captured_total',
-  paywallShownAfterValue: 'paywall_shown_after_value',
   /** JSON Consent. Privacy notice acceptance. */
   consentPrivacy: 'consent_privacy',
   /** JSON Consent. "Offers where you already spend" — OFF unless the user turns it on. Gates nothing else. */
   consentOffers: 'consent_offers',
+  /** ISO time of the last "delete everything": queued captures from before it are dropped. */
+  captureResetAt: 'capture_reset_at',
+  pendingServerDelete: 'pending_server_delete',
+  entitlementCache: 'entitlement_cache', // last known 'active' | 'locked'
+  trialCardDismissedFor: 'trial_card_dismissed_for', // expiresAt of the trial the card was closed for
 } as const;
 
 // ─────────────── consents ───────────────

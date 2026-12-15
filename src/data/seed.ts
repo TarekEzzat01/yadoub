@@ -57,13 +57,13 @@ export async function seedDemo(db: Db, now = new Date()) {
     ['SNB-AlAhli', `Credit Card Purchase\nAmount: SAR 390.00\nAt: SHEIN\nCard: **1234 VISA`, at(25, 22)],
   ];
   for (const [sender, body, d] of msgs) {
-    await ingestMessage(db, { source: 'manual_test', sender, body, receivedAt: d }, { isPro: true, now: d });
+    await ingestMessage(db, { source: 'manual_test', sender, body, receivedAt: d }, { llmAllowed: true, now: d });
   }
 
   // Tabby: headphones from noon — 4 × 100.25, first paid ~30 days ago, second matched today.
   const p1 = createPlan({ id: 'demo-p1', instIds: (s) => `demo-p1-${s}`, provider: 'tabby', planType: 'installments', paymentH: 10025, count: 4, paidOn: at(30, 10), merchantName: 'سماعات · نون', category: 'electronics', now: at(30, 10) });
   R.savePlan(db, p1);
-  await ingestMessage(db, { source: 'manual_test', sender: 'AlRajhiBank', body: `شراء إنترنت\nبطاقة: 4821;مدى\nمن: TABBY\nمبلغ: SAR 100.25\nفي: ${dt(at(0, 10, 2))}`, receivedAt: at(0, 10, 2) }, { isPro: true, now: at(0, 10, 2) });
+  await ingestMessage(db, { source: 'manual_test', sender: 'AlRajhiBank', body: `شراء إنترنت\nبطاقة: 4821;مدى\nمن: TABBY\nمبلغ: SAR 100.25\nفي: ${dt(at(0, 10, 2))}`, receivedAt: at(0, 10, 2) }, { llmAllowed: true, now: at(0, 10, 2) });
 
   // Tabby: fridge from eXtra — 6 × 583.33, 2 paid.
   const p2 = createPlan({ id: 'demo-p2', instIds: (s) => `demo-p2-${s}`, provider: 'tabby', planType: 'installments', paymentH: 58333, count: 6, paidOn: at(36, 10), merchantName: 'ثلاجة · إكسترا', category: 'electronics', now: at(36, 10) });
@@ -75,7 +75,7 @@ export async function seedDemo(db: Db, now = new Date()) {
   R.savePlan(db, p3);
 
   // A tabby payment with no plan → a "needs an answer" card.
-  await ingestMessage(db, { source: 'manual_test', sender: 'STCBANK', body: `Online purchase\nAmount: 249.75 SAR\nMerchant: TABBY\nCard: ****7730`, receivedAt: at(0, 12) }, { isPro: true, now: at(0, 12) });
+  await ingestMessage(db, { source: 'manual_test', sender: 'STCBANK', body: `Online purchase\nAmount: 249.75 SAR\nMerchant: TABBY\nCard: ****7730`, receivedAt: at(0, 12) }, { llmAllowed: true, now: at(0, 12) });
 
   R.setSetting(db, R.SettingKeys.onboarded, '1');
   R.setSetting(db, 'demo_seeded', ymd(now));

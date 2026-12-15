@@ -7,9 +7,12 @@ import { colors, space, radius, hero, font } from '../../design/tokens';
 import { duration } from '../../design/motion';
 import { tr } from '../../i18n';
 import { OnboardingShell } from '../../components/OnboardingShell';
+import { useEntitlement } from '../../services/purchases/EntitlementProvider';
+import { isActive } from '../../core/entitlement';
 
 /** Step 1: the promise. A tiny runway shows the idea before any words. */
 export default function Welcome() {
+  const { state } = useEntitlement();
   const bars = [6, 10, 4, 14, 8, 22, 5, 9, 12, 3, 0, 0, 0, 0, 0, 0, 0];
   return (
     <OnboardingShell
@@ -17,7 +20,7 @@ export default function Welcome() {
       title={tr({ ar: 'اعرف باقي لك كام لحد الراتب', en: 'Know what is left until payday' })}
       body={tr({ ar: 'مصاريفك بتتسجل لوحدها من رسايل البنك، وكل أقساطك في مكان واحد.', en: 'Spending logs itself from bank messages, and every installment lives in one place.' })}
       cta={tr({ ar: 'يلا نبدأ', en: "Let's start" })}
-      onCta={() => router.push('/onboarding/privacy')}
+      onCta={() => router.push(isActive(state) ? '/onboarding/privacy' : '/onboarding/subscribe')}
     >
       <Animated.View entering={FadeIn.duration(duration.slow)} style={styles.hero}>
         <Text variant="footnote" style={{ color: hero.textMuted }}>

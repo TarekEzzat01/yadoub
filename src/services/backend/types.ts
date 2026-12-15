@@ -8,6 +8,8 @@ export interface BackendClient {
   readonly configured: boolean;
   signInWithApple(identityToken: string, nonce?: string): Promise<{ userId: string }>;
   signInWithGoogle(idToken: string): Promise<{ userId: string }>;
+  /** Anonymous session (no account). Returns the user id, or null if offline / not configured. */
+  ensureSession(): Promise<string | null>;
   signOut(): Promise<void>;
   currentUserId(): Promise<string | null>;
   /** Sanitized text only (see core/sanitize). Pro only; the server re-checks entitlement and rate limits. */

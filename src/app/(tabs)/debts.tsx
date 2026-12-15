@@ -47,11 +47,6 @@ export default function Debts() {
         <Text variant="title1" accessibilityRole="header">
           {tr({ ar: 'ديوني', en: 'My debts' })}
         </Text>
-        <View style={styles.pro}>
-          <Text variant="micro" tone="onAccent">
-            PRO
-          </Text>
-        </View>
       </Row>
 
       {/* Total + composition */}
@@ -266,7 +261,6 @@ function PlanCard({ v }: { v: PlanView }) {
 }
 
 const styles = StyleSheet.create({
-  pro: { backgroundColor: colors.text, borderRadius: radius.sm, paddingHorizontal: space.sm, paddingVertical: 3 },
   total: { fontFamily: font.bold, fontSize: 48, lineHeight: 60, color: colors.text, letterSpacing: -0.5 },
   stackBar: { flexDirection: 'row', height: 14, gap: 3, marginTop: space.md },
   shareCard: { backgroundColor: colors.accentSoft, borderRadius: radius.xl, borderCurve: 'continuous', padding: space.lg, gap: space.md },

@@ -17,12 +17,13 @@ import { PressableScale } from '../../components/PressableScale';
 import { Section, SettingRow } from '../../components/Settings';
 import { showToast } from '../../components/CaptureToast';
 import Constants from 'expo-constants';
-import { backend } from '../../services/backend';
+import { useEntitlement } from '../../services/purchases/EntitlementProvider';
+import { deleteEverything } from '../../services/wipe';
 import type { BankCode } from '../../core/types';
 
 export default function Settings() {
   const insets = useSafeAreaInsets();
-  const { mutate } = useData();
+  const { db, mutate, refresh } = useData();
   const s = useQuery((db) => ({
     salaryDay: R.getNumber(db, R.SettingKeys.salaryDay),
     salaryH: R.getNumber(db, R.SettingKeys.salaryH),
@@ -31,6 +32,8 @@ export default function Settings() {
     offers: R.offersAllowed(db),
   }));
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const { state: ent } = useEntitlement();
+  const subLabel = ent.status !== 'active' ? '' : ent.period === 'trial' ? tr({ ar: 'تجربة', en: 'Trial' }) : tr({ ar: 'شغال', en: 'Active' });
   const [hijri, setHijri] = useState(getCalendar() === 'hijri');
 
   const changeLang = (l: Lang) => {
@@ -54,19 +57,14 @@ export default function Settings() {
   };
 
   const deleteAll = async () => {
-    // Server first (auth user + encrypted backup), then the phone. Not signed in → nothing on the server.
-    if (backend.configured && (await backend.currentUserId())) {
-      try {
-        await backend.deleteAccount();
-      } catch {
-        showToast({ title: tr({ ar: 'ماقدرناش نوصل للسيرفر. جرّب تاني.', en: "Couldn't reach the server. Try again." }), tone: 'alert' });
-        return;
-      }
-    }
-    mutate((db) => R.wipeAll(db));
+    const r = await deleteEverything(db);
+    refresh();
     haptic.success();
-    showToast({ title: tr({ ar: 'اتمسح كل حاجة', en: 'Everything was deleted' }), subtitle: tr({ ar: 'من الموبايل ومن السيرفر', en: 'From this phone and our server' }) });
-    router.replace('/');
+    showToast({
+      title: tr({ ar: 'اتمسح كل حاجة', en: 'Everything was deleted' }),
+      subtitle: r.server === 'pending' ? tr({ ar: 'نسخة السيرفر هتتمسح أول ما النت يرجع', en: 'The server copy goes as soon as you are online' }) : undefined,
+    });
+    router.replace('/onboarding');
   };
 
   return (
@@ -80,23 +78,9 @@ export default function Settings() {
         {tr({ ar: 'الإعدادات', en: 'Settings' })}
       </Text>
 
-      {/* Pro */}
-      <PressableScale onPress={() => router.push('/paywall')} style={styles.pro}>
-        <View style={styles.proMark}>
-          <Text variant="headline" tone="onAccent">
-            Y
-          </Text>
-        </View>
-        <Stack gap={0} style={{ flex: 1 }}>
-          <Text variant="headline" tone="onAccent">
-            {tr({ ar: 'يادوب Pro', en: 'Yadoub Pro' })}
-          </Text>
-          <Text variant="caption" style={{ color: 'rgba(255,255,255,0.75)' }}>
-            {tr({ ar: 'لوحة الديون، تنبيهات الأقساط، تسجيل من غير حد', en: 'Debts board, installment alerts, unlimited auto-logging' })}
-          </Text>
-        </Stack>
-        <Icon name="chevron" size={18} color={colors.onAccent} />
-      </PressableScale>
+      <Section title={tr({ ar: 'الاشتراك', en: 'Subscription' })}>
+        <SettingRow icon="sparkle" label={tr({ ar: 'اشتراك يادوب', en: 'Yadoub subscription' })} value={subLabel} onPress={() => router.push('/settings/subscription')} last />
+      </Section>
 
       <Section title={tr({ ar: 'الشهر بتاعك', en: 'Your month' })}>
         <SettingRow icon="cash" label={tr({ ar: 'الراتب ويومه', en: 'Salary & payday' })} value={s.salaryH ? `${formatAmount(s.salaryH, { decimals: 0 })} · ${tr({ ar: 'يوم', en: 'day' })} ${s.salaryDay}` : tr({ ar: 'مش محدد', en: 'Not set' })} onPress={() => router.push('/settings/salary')} />
@@ -154,7 +138,7 @@ export default function Settings() {
         <View style={styles.confirm}>
           <Text variant="headline">{tr({ ar: 'متأكد؟', en: 'Are you sure?' })}</Text>
           <Text variant="callout" tone="tertiary">
-            {tr({ ar: 'هنمسح كل العمليات والخطط والإعدادات من الموبايل، والحساب والنسخة الاحتياطية من السيرفر. مش هنقدر نرجعهم.', en: 'This deletes every transaction, plan and setting on this phone, and your account and backup on our server. It cannot be undone.' })}
+            {tr({ ar: 'هنمسح كل العمليات والخطط والقواعد والإعدادات من الموبايل ومن السيرفر. مش هنقدر نرجعهم. الاشتراك نفسه بيتلغي من المتجر بس.', en: 'This deletes every transaction, plan, rule and setting on this phone and our server. It cannot be undone. The subscription itself is cancelled only in the store.' })}
           </Text>
           <Row gap={space.sm}>
             <Button label={tr({ ar: 'امسح كل حاجة', en: 'Delete everything' })} onPress={deleteAll} style={{ flex: 1, backgroundColor: colors.danger }} />
@@ -178,8 +162,6 @@ export default function Settings() {
 
 const styles = StyleSheet.create({
   round: { width: minTouch, height: minTouch, borderRadius: minTouch / 2, backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
-  pro: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: colors.accentDeep },
-  proMark: { width: 40, height: 40, borderRadius: 12, backgroundColor: 'rgba(255,255,255,0.14)', alignItems: 'center', justifyContent: 'center' },
   seg: { padding: 4, marginVertical: space.sm, borderRadius: radius.pill, backgroundColor: colors.track },
   segItem: { flex: 1, minHeight: 40, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center' },
   segOn: { backgroundColor: colors.surface, boxShadow: '0 1px 3px rgba(21,25,28,0.12)' },

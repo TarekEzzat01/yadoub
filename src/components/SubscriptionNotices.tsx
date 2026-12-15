@@ -1,0 +1,73 @@
+import { StyleSheet, View } from 'react-native';
+import { router } from 'expo-router';
+import { Text, Row, Stack } from '../design/ui';
+import { Icon } from '../design/icons';
+import { colors, space, radius } from '../design/tokens';
+import { tr, dateLocale } from '../i18n';
+import { PressableScale } from './PressableScale';
+import { useEntitlement } from '../services/purchases/EntitlementProvider';
+import { showTrialEndingCard } from '../core/entitlement';
+import { useData, useQuery } from '../data/store';
+import * as R from '../data/repo';
+
+/**
+ * Home notices about the subscription. Billing problem → banner while access continues (AC10.6).
+ * Trial ends in ≤48h → one card with the date and amount from the store, closable once (AC10.2).
+ */
+export function SubscriptionNotices() {
+  const { state } = useEntitlement();
+  const { mutate } = useData();
+  const dismissedFor = useQuery((db) => R.getSetting(db, R.SettingKeys.trialCardDismissedFor));
+  if (state.status !== 'active') return null;
+
+  if (state.billingIssue) {
+    return (
+      <PressableScale onPress={() => router.push('/settings/subscription')} style={[styles.box, styles.alert]} accessibilityRole="button">
+        <Row gap={space.md}>
+          <Icon name="card" size={18} color={colors.alertInk} />
+          <Text variant="callout" style={{ flex: 1, color: colors.alertInk }}>
+            {tr({ ar: 'في مشكلة في الدفع. التطبيق شغال عادي، بس حدّث طريقة الدفع من المتجر.', en: 'There is a payment problem. The app keeps working; update your payment method in the store.' })}
+          </Text>
+          <Icon name="chevron" size={16} color={colors.alertInk} />
+        </Row>
+      </PressableScale>
+    );
+  }
+
+  if (!showTrialEndingCard(state, new Date()) || dismissedFor === state.expiresAt) return null;
+  const day = new Date(state.expiresAt!).toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' });
+  return (
+    <View style={styles.box} accessibilityRole="summary">
+      <Row gap={space.md} align="flex-start">
+        <Stack gap={space.xs} style={{ flex: 1 }}>
+          <Text variant="headline">{tr({ ar: `التجربة بتخلص ${day}`, en: `Your trial ends ${day}` })}</Text>
+          <Text variant="callout" tone="tertiary">
+            {tr({
+              ar: 'بعدها الاشتراك بيبدأ لوحده بالسعر اللي اخترته. لو مش عايز تكمّل، الغيه من المتجر قبلها.',
+              en: "After that the plan you chose starts automatically. If you don't want to continue, cancel in the store before then.",
+            })}
+          </Text>
+          <PressableScale onPress={() => router.push('/settings/subscription')} accessibilityRole="link" style={{ paddingVertical: space.xs }}>
+            <Text variant="calloutStrong" tone="accent">
+              {tr({ ar: 'تفاصيل الاشتراك', en: 'Subscription details' })}
+            </Text>
+          </PressableScale>
+        </Stack>
+        <PressableScale
+          onPress={() => mutate((db) => R.setSetting(db, R.SettingKeys.trialCardDismissedFor, state.expiresAt ?? ''))}
+          accessibilityLabel={tr({ ar: 'قفل', en: 'Close' })}
+          hitSlop={12}
+          style={styles.close}
+        >
+          <Icon name="close" size={16} color={colors.textSecondary} />
+        </PressableScale>
+      </Row>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  box: { padding: space.lg, borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: colors.surfaceMuted },
+  alert: { backgroundColor: colors.alertSoft, borderWidth: 1, borderColor: colors.alertBorder },
+  close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginTop: -10, marginEnd: -10 },
+});

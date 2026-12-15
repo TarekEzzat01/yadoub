@@ -1,8 +1,7 @@
 import { makeTestDb } from './__tests__/testDb';
-import { ingestMessage, releaseHeld } from './ingest';
+import { ingestMessage } from './ingest';
 import * as R from './repo';
 import { createPlan } from '../core/bnpl/engine';
-import { FREE_AUTO_CAPTURE_PER_MONTH } from '../config';
 
 // All messages are FICTIONAL.
 const NOW = new Date('2026-12-14T12:00:00Z');
@@ -11,7 +10,7 @@ const msg = (body: string, sender = 'SNB-AlAhli', at = NOW) => ({ source: 'ios_s
 describe('ingest pipeline (SQLite)', () => {
   it('records a clear purchase with category, account and balance', async () => {
     const db = makeTestDb();
-    const r = await ingestMessage(db, msg('Purchase\nAmount: SAR 38.00\nAt: KUDU\nCard: **1234 mada\nBalance: SAR 2,082.00'), { isPro: false, now: NOW });
+    const r = await ingestMessage(db, msg('Purchase\nAmount: SAR 38.00\nAt: KUDU\nCard: **1234 mada\nBalance: SAR 2,082.00'), { llmAllowed: false, now: NOW });
     expect(r.status).toBe('recorded');
     const [tx] = R.listTransactions(db);
     expect(tx).toMatchObject({ amountH: 3800, category: 'dining', merchantKey: 'kudu', direction: 'out' });
@@ -23,15 +22,15 @@ describe('ingest pipeline (SQLite)', () => {
   it('dedupes the same message twice', async () => {
     const db = makeTestDb();
     const m = msg('Purchase\nAmount: SAR 38.00\nAt: KUDU\nCard: **1234');
-    await ingestMessage(db, m, { isPro: false, now: NOW });
-    expect((await ingestMessage(db, m, { isPro: false, now: NOW })).status).toBe('duplicate');
+    await ingestMessage(db, m, { llmAllowed: false, now: NOW });
+    expect((await ingestMessage(db, m, { llmAllowed: false, now: NOW })).status).toBe('duplicate');
     expect(R.listTransactions(db)).toHaveLength(1);
   });
 
   it('balance is never invented: new account without balance asks once for an opening balance', async () => {
     const db = makeTestDb();
-    await ingestMessage(db, msg('Purchase\nAmount: SAR 10.00\nAt: KUDU\nCard: **9999'), { isPro: false, now: NOW });
-    await ingestMessage(db, msg('Purchase\nAmount: SAR 11.00\nAt: KUDU\nCard: **9999', 'SNB-AlAhli', new Date(NOW.getTime() + 3600_000)), { isPro: false, now: NOW });
+    await ingestMessage(db, msg('Purchase\nAmount: SAR 10.00\nAt: KUDU\nCard: **9999'), { llmAllowed: false, now: NOW });
+    await ingestMessage(db, msg('Purchase\nAmount: SAR 11.00\nAt: KUDU\nCard: **9999', 'SNB-AlAhli', new Date(NOW.getTime() + 3600_000)), { llmAllowed: false, now: NOW });
     const acc = R.listAccounts(db)[0];
     expect(R.accountBalance(db, acc)).toBeNull();
     expect(R.openReviewCards(db).filter((c) => c.type === 'opening_balance')).toHaveLength(1);
@@ -42,20 +41,20 @@ describe('ingest pipeline (SQLite)', () => {
   it('remembers a user category for that merchant', async () => {
     const db = makeTestDb();
     R.rememberCategory(db, 'hungerstation', 'dining', false, NOW);
-    await ingestMessage(db, msg('Purchase\nAmount: SAR 64.00\nAt: HUNGERSTATION\nCard: **1234'), { isPro: false, now: NOW });
+    await ingestMessage(db, msg('Purchase\nAmount: SAR 64.00\nAt: HUNGERSTATION\nCard: **1234'), { llmAllowed: false, now: NOW });
     expect(R.listTransactions(db)[0].category).toBe('dining');
   });
 
   it('unknown merchant → "other" + one category question', async () => {
     const db = makeTestDb();
-    await ingestMessage(db, msg('Purchase\nAmount: SAR 64.00\nAt: ABU FAHAD TRADING\nCard: **1234'), { isPro: false, now: NOW });
+    await ingestMessage(db, msg('Purchase\nAmount: SAR 64.00\nAt: ABU FAHAD TRADING\nCard: **1234'), { llmAllowed: false, now: NOW });
     const cards = R.openReviewCards(db).filter((c) => c.type === 'category');
     expect(cards).toHaveLength(1);
   });
 
   it('tabby with no open plan → question card; with a plan → auto-matched', async () => {
     const db = makeTestDb();
-    const r1 = await ingestMessage(db, msg('شراء إنترنت\nبطاقة: 4821;مدى\nمن: TABBY\nمبلغ: SAR 100.25\nفي: 26-12-14 10:02', 'AlRajhiBank'), { isPro: false, now: NOW });
+    const r1 = await ingestMessage(db, msg('شراء إنترنت\nبطاقة: 4821;مدى\nمن: TABBY\nمبلغ: SAR 100.25\nفي: 26-12-14 10:02', 'AlRajhiBank'), { llmAllowed: false, now: NOW });
     expect(r1).toMatchObject({ status: 'recorded', bnpl: 'question' });
     expect(R.openReviewCards(db).some((c) => c.type === 'bnpl_unknown')).toBe(true);
 
@@ -65,37 +64,47 @@ describe('ingest pipeline (SQLite)', () => {
     R.savePlan(db, plan);
 
     const next = new Date('2027-01-13T09:00:00Z');
-    const r2 = await ingestMessage(db, msg('شراء إنترنت\nبطاقة: 4821;مدى\nمن: TABBY\nمبلغ: SAR 100.25\nفي: 27-01-13 12:00', 'AlRajhiBank', next), { isPro: false, now: next });
+    const r2 = await ingestMessage(db, msg('شراء إنترنت\nبطاقة: 4821;مدى\nمن: TABBY\nمبلغ: SAR 100.25\nفي: 27-01-13 12:00', 'AlRajhiBank', next), { llmAllowed: false, now: next });
     expect(r2).toMatchObject({ status: 'recorded', bnpl: 'matched' });
     const saved = R.loadPlans(db)[0];
     expect(saved.installments.map((i) => i.status)).toEqual(['paid', 'paid', 'scheduled', 'scheduled']);
   });
 
-  it('free plan holds messages over the monthly limit (nothing lost) and releases them for Pro', async () => {
+  it('one plan: no monthly capture limit (D-024)', async () => {
     const db = makeTestDb();
-    for (let i = 0; i < FREE_AUTO_CAPTURE_PER_MONTH; i++) {
-      await ingestMessage(db, msg(`Purchase\nAmount: SAR ${i + 1}.00\nAt: KUDU\nCard: **1234`, 'SNB', new Date(NOW.getTime() + i * 600_000)), { isPro: false, now: NOW });
+    for (let i = 0; i < 60; i++) {
+      const r = await ingestMessage(db, msg(`Purchase
+Amount: SAR ${i + 1}.00
+At: KUDU
+Card: **1234`, 'SNB', new Date(NOW.getTime() + i * 3600_000)), { llmAllowed: false, now: NOW });
+      expect(r.status).toBe('recorded');
     }
-    const over = await ingestMessage(db, msg('Purchase\nAmount: SAR 999.00\nAt: JARIR\nCard: **1234', 'SNB', new Date(NOW.getTime() + 999 * 600_000)), { isPro: false, now: NOW });
-    expect(over.status).toBe('held');
-    expect(await releaseHeld(db, { isPro: true, now: NOW })).toBe(1);
-    expect(R.listTransactions(db, { limit: 1000 })).toHaveLength(FREE_AUTO_CAPTURE_PER_MONTH + 1);
+    expect(R.listTransactions(db, { limit: 1000 })).toHaveLength(60);
   });
 
-  it('ambiguous: Pro uses the LLM with sanitized text only', async () => {
+  it('LLM confidence below 0.7: recorded (counts) + needs-answer card (AC2.7)', async () => {
+    const db = makeTestDb();
+    const llm = { classify: async () => ({ isTransaction: true, kind: 'purchase' as const, direction: 'out' as const, amount: 40, currency: 'SAR', merchant: 'ZZ SHOP', category: 'shopping', confidence: 0.62 }) };
+    const r = await ingestMessage(db, msg('عملية بمبلغ 40 ريال', 'AlRajhiBank'), { llmAllowed: true, llm, now: NOW });
+    expect(r.status).toBe('recorded');
+    expect(R.listTransactions(db)[0]).toMatchObject({ amountH: 4000, needsReview: true });
+    expect(R.openReviewCards(db).some((c) => c.type === 'category')).toBe(true);
+  });
+
+  it('ambiguous: uses the LLM with sanitized text only', async () => {
     const db = makeTestDb();
     const seen: string[] = [];
     const llm = { classify: async (t: string) => { seen.push(t); return { isTransaction: true, kind: 'purchase' as const, direction: 'out' as const, amount: 75, currency: 'SAR', merchant: 'BAQALA', category: 'groceries', confidence: 0.8 }; } };
-    const r = await ingestMessage(db, msg('عملية بمبلغ 75 ريال على حسابك **9012 الرصيد 1,200 ريال', 'AlRajhiBank'), { isPro: true, llm, now: NOW });
+    const r = await ingestMessage(db, msg('عملية بمبلغ 75 ريال على حسابك **9012 الرصيد 1,200 ريال', 'AlRajhiBank'), { llmAllowed: true, llm, now: NOW });
     expect(r.status).toBe('recorded');
     expect(seen[0]).not.toMatch(/9012|1,200/);
     expect(R.listTransactions(db)[0]).toMatchObject({ category: 'groceries', source: 'llm' });
   });
 
-  it('ambiguous: free plan never calls the LLM — asks the user', async () => {
+  it('ambiguous: locked app never calls the LLM — asks the user', async () => {
     const db = makeTestDb();
     const llm = { classify: jest.fn() };
-    const r = await ingestMessage(db, msg('عملية بمبلغ 75 ريال على حسابك **9012', 'AlRajhiBank'), { isPro: false, llm, now: NOW });
+    const r = await ingestMessage(db, msg('عملية بمبلغ 75 ريال على حسابك **9012', 'AlRajhiBank'), { llmAllowed: false, llm, now: NOW });
     expect(r.status).toBe('needs_review');
     expect(llm.classify).not.toHaveBeenCalled();
   });
@@ -103,14 +112,14 @@ describe('ingest pipeline (SQLite)', () => {
   it('remittance to Egypt stores EGP when a rate is set', async () => {
     const db = makeTestDb();
     R.setSetting(db, R.SettingKeys.egpRate, '13.2');
-    await ingestMessage(db, msg('حوالة دولية صادرة\nمبلغ: SAR 2,000.00\nإلى: أحمد م - مصر', 'AlRajhiBank'), { isPro: false, now: NOW });
+    await ingestMessage(db, msg('حوالة دولية صادرة\nمبلغ: SAR 2,000.00\nإلى: أحمد م - مصر', 'AlRajhiBank'), { llmAllowed: false, now: NOW });
     const tx = R.listTransactions(db)[0];
     expect(tx.category).toBe('remittance_eg');
   });
 
   it('split keeps the total and hides the parent', async () => {
     const db = makeTestDb();
-    await ingestMessage(db, msg('Purchase\nAmount: SAR 100.00\nAt: LULU HYPERMARKET\nCard: **1234'), { isPro: false, now: NOW });
+    await ingestMessage(db, msg('Purchase\nAmount: SAR 100.00\nAt: LULU HYPERMARKET\nCard: **1234'), { llmAllowed: false, now: NOW });
     const tx = R.listTransactions(db)[0];
     R.splitTransaction(db, tx.id, [{ amountH: 6000, category: 'groceries' }, { amountH: 4000, category: 'health' }]);
     const list = R.listTransactions(db);
@@ -120,7 +129,7 @@ describe('ingest pipeline (SQLite)', () => {
 
   it('wipeAll deletes everything (account deletion)', async () => {
     const db = makeTestDb();
-    await ingestMessage(db, msg('Purchase\nAmount: SAR 38.00\nAt: KUDU\nCard: **1234'), { isPro: false, now: NOW });
+    await ingestMessage(db, msg('Purchase\nAmount: SAR 38.00\nAt: KUDU\nCard: **1234'), { llmAllowed: false, now: NOW });
     R.wipeAll(db);
     expect(R.listTransactions(db)).toHaveLength(0);
     expect(R.listAccounts(db)).toHaveLength(0);
@@ -131,14 +140,14 @@ describe('dedupe keeps real repeat purchases', () => {
   it('same text at different times = two transactions', async () => {
     const db = makeTestDb();
     const body = 'Purchase\nAmount: SAR 18.00\nAt: DUNKIN\nCard: **1234';
-    await ingestMessage(db, msg(body, 'SNB', new Date('2026-12-14T06:00:00Z')), { isPro: false, now: NOW });
-    await ingestMessage(db, msg(body, 'SNB', new Date('2026-12-14T09:30:00Z')), { isPro: false, now: NOW });
+    await ingestMessage(db, msg(body, 'SNB', new Date('2026-12-14T06:00:00Z')), { llmAllowed: false, now: NOW });
+    await ingestMessage(db, msg(body, 'SNB', new Date('2026-12-14T09:30:00Z')), { llmAllowed: false, now: NOW });
     expect(R.listTransactions(db)).toHaveLength(2);
   });
   it('the same queue item read twice = one transaction', async () => {
     const db = makeTestDb();
     const m = msg('Purchase\nAmount: SAR 18.00\nAt: DUNKIN\nCard: **1234', 'SNB', new Date('2026-12-14T06:00:12Z'));
-    await ingestMessage(db, m, { isPro: false, now: NOW });
-    expect((await ingestMessage(db, { ...m, receivedAt: new Date('2026-12-14T06:00:40Z') }, { isPro: false, now: NOW })).status).toBe('duplicate');
+    await ingestMessage(db, m, { llmAllowed: false, now: NOW });
+    expect((await ingestMessage(db, { ...m, receivedAt: new Date('2026-12-14T06:00:40Z') }, { llmAllowed: false, now: NOW })).status).toBe('duplicate');
   });
 });

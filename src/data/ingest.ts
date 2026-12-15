@@ -6,7 +6,7 @@ import { matchPayment, applyMatch, applyRefund, paidElsewhereCandidates } from '
 import { fromSar } from '../core/money';
 import type { ParsedTx, BankCode } from '../core/types';
 import type { LlmClassifier } from '../services/llm/types';
-import { FREE_AUTO_CAPTURE_PER_MONTH } from '../config';
+import { LLM_MIN_CONFIDENCE, LLM_REVIEW_BELOW } from '../config';
 import * as R from './repo';
 import { eq } from 'drizzle-orm';
 import { remittances, rawMessages } from './schema';
@@ -21,7 +21,8 @@ export interface IncomingMessage {
 }
 
 export interface IngestOptions {
-  isPro: boolean;
+  /** Entitlement active (trial or paid). Locked apps still record on-device, but don't call the server LLM. */
+  llmAllowed: boolean;
   llm?: LlmClassifier | null;
   now?: Date;
 }
@@ -29,7 +30,6 @@ export interface IngestOptions {
 export type IngestOutcome =
   | { status: 'duplicate' }
   | { status: 'ignored'; reason: string }
-  | { status: 'held'; reason: 'free_limit' }
   | { status: 'needs_review'; cardId: string }
   | { status: 'recorded'; transactionId: string; bnpl?: 'matched' | 'early_payoff' | 'refund' | 'question' | 'late_fee'; autoCount: number };
 
@@ -60,13 +60,13 @@ async function processRaw(db: Db, rawId: string, msg: IncomingMessage, opts: Ing
   let llmCategory: string | null = null;
 
   if (!tx) {
-    // Ambiguous. Pro users: sanitized text → backend LLM. Free users: ask the user.
-    if (opts.isPro && opts.llm) {
+    // Ambiguous → sanitized text → backend LLM (one plan, D-024). Offline/locked → ask the user.
+    if (opts.llmAllowed && opts.llm) {
       const clean = sanitizeForLLM(msg.body);
       if (!looksSensitive(clean)) {
         try {
           const r = await opts.llm.classify(clean);
-          if (r && r.isTransaction && r.amount && r.kind && r.direction && r.confidence >= 0.6) {
+          if (r && r.isTransaction && r.amount && r.kind && r.direction && r.confidence >= LLM_MIN_CONFIDENCE) {
             tx = { kind: r.kind, direction: r.direction, amount: fromSar(r.amount), currency: r.currency ?? 'SAR', merchantRaw: r.merchant ?? undefined, confidence: r.confidence };
             llmCategory = r.category;
             source = 'llm';
@@ -84,12 +84,7 @@ async function processRaw(db: Db, rawId: string, msg: IncomingMessage, opts: Ing
     }
   }
 
-  // Free plan: hold (don't lose) auto-captured messages over the monthly limit.
   const autoCount = R.countAutoCapturedSince(db, monthStartIso(now));
-  if (!opts.isPro && autoCount >= FREE_AUTO_CAPTURE_PER_MONTH) {
-    R.setRawStatus(db, rawId, 'held', parsed.status === 'parsed' ? parsed.parser : 'llm', 'free_limit');
-    return { status: 'held', reason: 'free_limit' };
-  }
 
   const bank = parsed.bank;
   const occurredAt = tx.occurredAt ?? msg.receivedAt.toISOString();
@@ -153,9 +148,13 @@ async function processRaw(db: Db, rawId: string, msg: IncomingMessage, opts: Ing
   const dict = lookupMerchant(tx.merchantRaw);
   if (dict?.subscription && tx.direction === 'out') R.suggestSubscription(db, dict.key, amountSarH, new Date(occurredAt));
 
-  // Category question for unknown merchants (one per merchant).
-  if (decision.source === 'fallback' && decision.merchantKey && tx.direction === 'out') {
-    R.addReviewCard(db, 'category', decision.merchantKey, { merchant: tx.merchantRaw ?? decision.merchantKey, transactionId: txId }, now);
+  // Low-confidence LLM read: recorded (counts in "left"), but the user confirms it (AC2.7).
+  const unsure = source === 'llm' && tx.confidence < LLM_REVIEW_BELOW;
+  if (unsure) R.updateTransaction(db, txId, { needsReview: true });
+
+  // Category question for unknown merchants (one per merchant), or for an unsure LLM read.
+  if ((unsure || decision.source === 'fallback') && (decision.merchantKey || unsure) && tx.direction === 'out') {
+    R.addReviewCard(db, 'category', decision.merchantKey ?? txId, { merchant: tx.merchantRaw ?? decision.merchantKey ?? '', transactionId: txId }, now);
   }
 
   // BNPL
@@ -189,18 +188,6 @@ async function processRaw(db: Db, rawId: string, msg: IncomingMessage, opts: Ing
   }
 
   return { status: 'recorded', transactionId: txId, bnpl: bnplOutcome, autoCount: autoCount + 1 };
-}
-
-/** Re-process messages held by the free limit (after subscribing or on a new month). */
-export async function releaseHeld(db: Db, opts: IngestOptions): Promise<number> {
-  const held = db.select().from(rawMessages).where(eq(rawMessages.status, 'held')).all();
-  let n = 0;
-  for (const h of held) {
-    const r = await processRaw(db, h.id, { source: h.source, sender: h.sender, pkg: h.pkg, body: h.body, receivedAt: new Date(h.receivedAt) }, opts, opts.now ?? new Date());
-    if (r.status === 'recorded') n++;
-    if (r.status === 'held') break;
-  }
-  return n;
 }
 
 /** Daily checks: installments past due with no matching message → "paid it another way?" card. */

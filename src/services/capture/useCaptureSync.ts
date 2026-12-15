@@ -17,7 +17,7 @@ import type { BankCode } from '../../core/types';
  * Drains the native capture queue on launch and every time the app comes to the foreground,
  * feeds each message through the pipeline, and shows a banner for the newest one.
  */
-export function useCaptureSync(isPro: () => boolean) {
+export function useCaptureSync(isEntitled: () => boolean) {
   const { db, refresh } = useData();
   const busy = useRef(false);
 
@@ -31,11 +31,14 @@ export function useCaptureSync(isPro: () => boolean) {
         const pkgs = [...new Set([...picked, 'tabby', 'tamara'] as BankCode[])].flatMap((b) => BANKS[b]?.androidPackages ?? []);
         await Capture.setAllowlist(pkgs);
 
-        const queued = await Capture.drain();
+        // Before setup is finished the onboarding "try it" screen owns the queue.
+        if (R.getSetting(db, R.SettingKeys.onboarded) !== '1') return;
+        const resetAt = R.getSetting(db, R.SettingKeys.captureResetAt);
+        const queued = (await Capture.drain()).filter((q) => !resetAt || q.receivedAt >= resetAt);
         let last: string | null = null;
         let count = 0;
         for (const q of queued) {
-          const r = await ingestMessage(db, { source: q.source, sender: q.sender ?? q.title, pkg: q.pkg, body: q.body, receivedAt: new Date(q.receivedAt) }, { isPro: isPro(), llm: backendClassifier });
+          const r = await ingestMessage(db, { source: q.source, sender: q.sender ?? q.title, pkg: q.pkg, body: q.body, receivedAt: new Date(q.receivedAt) }, { llmAllowed: isEntitled(), llm: backendClassifier });
           if (r.status === 'recorded') {
             count++;
             last = r.transactionId;
@@ -58,5 +61,5 @@ export function useCaptureSync(isPro: () => boolean) {
     sync();
     const sub = AppState.addEventListener('change', (s) => s === 'active' && sync());
     return () => sub.remove();
-  }, [db, refresh, isPro]);
+  }, [db, refresh, isEntitled]);
 }

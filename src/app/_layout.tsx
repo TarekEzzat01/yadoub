@@ -19,6 +19,8 @@ import { seedDemo } from '../data/seed';
 import { runFollowUps } from '../data/ingest';
 import { CaptureToastHost } from '../components/CaptureToast';
 import { useCaptureSync } from '../services/capture/useCaptureSync';
+import { EntitlementProvider, useEntitlement } from '../services/purchases/EntitlementProvider';
+import { retryPendingServerDelete } from '../services/wipe';
 
 const DEMO = process.env.EXPO_PUBLIC_DEMO === '1';
 
@@ -53,21 +55,40 @@ function Boot({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-/** First-time users only see onboarding; the tabs unlock once it's finished. */
-const isProNow = () => true; // M7: RevenueCat entitlement
-
+/**
+ * Routing by two facts: setup finished, and entitlement active (one plan, D-024).
+ * Not set up → onboarding. Set up + active → the app. Set up + ended → the locked page only.
+ */
 function AppStack() {
-  useCaptureSync(isProNow);
-  const onboarded = useQuery((db) => DEMO || R.getSetting(db, R.SettingKeys.onboarded) === '1');
+  const { db } = useData();
+  const { state, isActiveNow } = useEntitlement();
+  useCaptureSync(isActiveNow); // keeps recording even while locked (AC10.5)
+  const onboarded = useQuery((d) => DEMO || R.getSetting(d, R.SettingKeys.onboarded) === '1');
+
+  // Remember the last known status so a slow/offline store check never flashes the wrong screen.
+  useEffect(() => {
+    if (state.status !== 'unknown') R.setSetting(db, R.SettingKeys.entitlementCache, state.status);
+  }, [db, state.status]);
+  useEffect(() => {
+    retryPendingServerDelete(db);
+  }, [db]);
+  const active = state.status === 'unknown' ? R.getSetting(db, R.SettingKeys.entitlementCache) !== 'locked' : state.status === 'active';
+
   return (
     <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg } }}>
-      <Stack.Protected guard={onboarded}>
+      <Stack.Protected guard={onboarded && active}>
         <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="transaction/[id]" />
+        <Stack.Screen name="bnpl-question" options={{ presentation: 'formSheet', sheetAllowedDetents: [0.8, 1], sheetGrabberVisible: false, sheetCornerRadius: 28 }} />
+        <Stack.Screen name="add" options={{ presentation: 'formSheet', sheetAllowedDetents: [0.7, 1], sheetCornerRadius: 28 }} />
+        <Stack.Screen name="upcoming" />
+        <Stack.Screen name="subscriptions" />
+        <Stack.Screen name="settings" />
+      </Stack.Protected>
+      <Stack.Protected guard={onboarded && !active}>
+        <Stack.Screen name="locked" options={{ gestureEnabled: false }} />
       </Stack.Protected>
       <Stack.Screen name="onboarding" />
-      <Stack.Screen name="bnpl-question" options={{ presentation: 'formSheet', sheetAllowedDetents: [0.8, 1], sheetGrabberVisible: false, sheetCornerRadius: 28 }} />
-      <Stack.Screen name="add" options={{ presentation: 'formSheet', sheetAllowedDetents: [0.7, 1], sheetCornerRadius: 28 }} />
-      <Stack.Screen name="paywall" options={{ presentation: 'modal' }} />
     </Stack>
   );
 }
@@ -97,7 +118,9 @@ export default function RootLayout() {
         <StatusBar style="dark" />
         <DataProvider>
           <DemoSeeder>
-            <AppStack />
+            <EntitlementProvider>
+              <AppStack />
+            </EntitlementProvider>
           </DemoSeeder>
         </DataProvider>
         <CaptureToastHost />

@@ -39,6 +39,18 @@ export class SupabaseBackend implements BackendClient {
     if (error || !data.user) throw error ?? new Error('google sign-in failed');
     return { userId: data.user.id };
   }
+  /**
+   * No accounts in the MVP (Q4): a silent anonymous session gives the server a user id for
+   * entitlement checks and rate limits. No email, no name. Requires "anonymous sign-ins" on in Supabase.
+   */
+  async ensureSession() {
+    if (!this.sb) return null;
+    const { data } = await this.sb.auth.getSession();
+    if (data.session?.user) return data.session.user.id;
+    const { data: d, error } = await this.sb.auth.signInAnonymously();
+    if (error || !d.user) return null;
+    return d.user.id;
+  }
   async signOut() {
     await this.c.auth.signOut();
   }
