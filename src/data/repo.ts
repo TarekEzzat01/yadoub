@@ -1,9 +1,9 @@
 import { and, desc, eq, gte, inArray, like, lt, or, sql } from 'drizzle-orm';
 import type { BaseSQLiteDatabase } from 'drizzle-orm/sqlite-core';
 import * as s from './schema';
-import type { Plan, PlanInst } from '../core/bnpl/engine';
+import { markPaidElsewhere, type Plan, type PlanInst } from '../core/bnpl/engine';
 import type { BankCode } from '../core/types';
-import { MERCHANTS, merchantIdentity, normalizeMerchant } from '../core/categorize';
+import { MERCHANTS, merchantIdentity, merchantKey, normalizeMerchant } from '../core/categorize';
 
 export type Db = BaseSQLiteDatabase<'sync', any, typeof s>;
 
@@ -42,6 +42,7 @@ export const SettingKeys = {
   /** ISO time of the last "delete everything": queued captures from before it are dropped. */
   captureResetAt: 'capture_reset_at',
   pendingServerDelete: 'pending_server_delete',
+  salarySource: 'salary_source', // canonical payer of the last salary deposit (B4)
   entitlementCache: 'entitlement_cache', // last known 'active' | 'locked'
   trialCardDismissedFor: 'trial_card_dismissed_for', // expiresAt of the trial the card was closed for
 } as const;
@@ -260,15 +261,25 @@ export function listTransactions(db: Db, q: TxQuery = {}): s.Transaction[] {
 }
 
 /** Recent duplicate from another channel (same account, amount, kind within 2 minutes). */
-export function findNearDuplicate(db: Db, accountId: string | null, amountH: number, kind: string, atIso: string): s.Transaction | undefined {
+/** AC2.4: the same purchase arriving by SMS and by app notification within 10 minutes. */
+export const CROSS_CHANNEL_DEDUPE_MS = 10 * 60_000;
+
+/**
+ * Same card + same amount + same kind within ±10 minutes, from a DIFFERENT channel (source/sender/app).
+ * Two identical messages from the same channel are two real purchases (two coffees), so they stay.
+ */
+export function findNearDuplicate(db: Db, accountId: string | null, amountH: number, kind: string, atIso: string, channel?: { source: string; sender?: string | null; pkg?: string | null }): s.Transaction | undefined {
   const t = new Date(atIso).getTime();
-  const lo = new Date(t - 120_000).toISOString();
-  const hi = new Date(t + 120_000).toISOString();
-  return db
-    .select()
+  const lo = new Date(t - CROSS_CHANNEL_DEDUPE_MS).toISOString();
+  const hi = new Date(t + CROSS_CHANNEL_DEDUPE_MS).toISOString();
+  const near = db
+    .select({ tx: s.transactions, raw: s.rawMessages })
     .from(s.transactions)
+    .leftJoin(s.rawMessages, eq(s.rawMessages.id, s.transactions.rawMessageId))
     .where(and(accountId ? eq(s.transactions.accountId, accountId) : sql`1=1`, eq(s.transactions.amountH, amountH), eq(s.transactions.kind, kind), gte(s.transactions.occurredAt, lo), lt(s.transactions.occurredAt, hi)))
-    .get();
+    .all();
+  const sameChannel = (r: s.RawMessage | null) => !!channel && !!r && r.source === channel.source && (r.sender ?? null) === (channel.sender ?? null) && (r.pkg ?? null) === (channel.pkg ?? null);
+  return near.find((n) => n.tx.source !== 'manual' && !sameChannel(n.raw))?.tx;
 }
 
 /** Split: children carry the parts; the parent stays for history but is hidden from lists/totals. */
@@ -303,8 +314,32 @@ export function loadPlans(db: Db, opts: { openOnly?: boolean } = {}): Plan[] {
     status: p.status,
     closedReason: p.closedReason,
     createdAt: p.createdAt,
-    installments: insts.filter((i) => i.planId === p.id).sort((a, b) => a.seq - b.seq).map((i): PlanInst => ({ id: i.id, seq: i.seq, dueDate: i.dueDate, amountH: i.amountH, status: i.status, paidAt: i.paidAt, transactionId: i.transactionId })),
+    installments: insts.filter((i) => i.planId === p.id).sort((a, b) => a.seq - b.seq).map((i): PlanInst => ({ id: i.id, seq: i.seq, dueDate: i.dueDate, amountH: i.amountH, status: i.status, paidAt: i.paidAt, transactionId: i.transactionId, unpaidConfirmedAt: i.unpaidConfirmedAt })),
   }));
+}
+
+/** User says a deposit is the salary → it starts the new cycle and its payer is remembered (B4). */
+export function confirmSalary(db: Db, txId: string) {
+  const tx = getTransaction(db, txId);
+  if (!tx) return;
+  updateTransaction(db, txId, { kind: 'salary', category: 'income' });
+  // Same payer key the pipeline uses (B4).
+  setSetting(db, SettingKeys.salarySource, merchantKey(tx.merchantRaw) ?? tx.merchantKey ?? 'unknown');
+  setSetting(db, SettingKeys.salaryH, String(tx.amountSarH));
+}
+
+/** "Paid from another card": closes the installment and records it as spending (journey 4). */
+export function payInstallmentElsewhere(db: Db, plan: Plan, installmentId: string, now: Date) {
+  const inst = plan.installments.find((i) => i.id === installmentId);
+  if (!inst || inst.status !== 'scheduled') return;
+  const txId = newId('t_');
+  insertTransaction(db, {
+    id: txId, accountId: null, amountH: inst.amountH, currency: 'SAR', amountSarH: inst.amountH, direction: 'out', kind: 'bnpl',
+    merchantKey: plan.provider, merchantRaw: null, merchantName: plan.merchantName ?? null, merchantBranch: null, category: plan.category ?? 'installments',
+    occurredAt: now.toISOString(), note: null, source: 'manual', rawMessageId: null, installmentId: inst.id, balanceAfterH: null, splitParentId: null,
+    needsReview: false, autoClassified: false, createdAt: now.toISOString(),
+  });
+  savePlan(db, markPaidElsewhere(plan, installmentId, now));
 }
 
 export function savePlan(db: Db, plan: Plan) {
@@ -328,8 +363,8 @@ export function savePlan(db: Db, plan: Plan) {
       .run();
     for (const i of plan.installments) {
       t.insert(s.installments)
-        .values({ id: i.id, planId: plan.id, seq: i.seq, dueDate: i.dueDate, amountH: i.amountH, status: i.status, paidAt: i.paidAt ?? null, transactionId: i.transactionId ?? null })
-        .onConflictDoUpdate({ target: s.installments.id, set: { amountH: i.amountH, status: i.status, paidAt: i.paidAt ?? null, transactionId: i.transactionId ?? null } })
+        .values({ id: i.id, planId: plan.id, seq: i.seq, dueDate: i.dueDate, amountH: i.amountH, status: i.status, paidAt: i.paidAt ?? null, transactionId: i.transactionId ?? null, unpaidConfirmedAt: i.unpaidConfirmedAt ?? null })
+        .onConflictDoUpdate({ target: s.installments.id, set: { amountH: i.amountH, status: i.status, paidAt: i.paidAt ?? null, transactionId: i.transactionId ?? null, unpaidConfirmedAt: i.unpaidConfirmedAt ?? null } })
         .run();
       if (i.transactionId) t.update(s.transactions).set({ installmentId: i.id }).where(eq(s.transactions.id, i.transactionId)).run();
     }
@@ -348,12 +383,65 @@ export function addReviewCard(db: Db, type: s.ReviewCard['type'], refId: string 
   return id;
 }
 
+/** R7 priority: installments first, then transfers, then everything else. */
+export function cardPriority(c: Pick<s.ReviewCard, 'type' | 'payload'>): number {
+  if (c.type.startsWith('bnpl_')) return 0;
+  const kind = (c.payload as Record<string, unknown> | null)?.kind;
+  if (c.type === 'remittance_track' || c.type === 'salary_check' || kind === 'transfer_out' || kind === 'transfer_in' || kind === 'remittance') return 1;
+  return 2;
+}
+
+export const CARDS_PER_DAY = 3;
+
+/**
+ * "Needs an answer" cards for today (R7): at most 3 a day, by priority. Cards answered today
+ * use up the day's budget; the rest wait for tomorrow. Marks the shown cards with today's date.
+ */
+export function cardsForToday(db: Db, now: Date): s.ReviewCard[] {
+  const today = localYmd(now);
+  const usedToday = db
+    .select({ n: sql<number>`count(*)` })
+    .from(s.reviewCards)
+    .where(and(eq(s.reviewCards.shownOn, today), inArray(s.reviewCards.status, ['answered', 'dismissed'])))
+    .get()!.n;
+  const budget = Math.max(0, CARDS_PER_DAY - Number(usedToday));
+  const open = db.select().from(s.reviewCards).where(eq(s.reviewCards.status, 'open')).all();
+  open.sort((a, b) => cardPriority(a) - cardPriority(b) || a.createdAt.localeCompare(b.createdAt));
+  const pick = open.slice(0, budget);
+  for (const c of pick) if (c.shownOn !== today) db.update(s.reviewCards).set({ shownOn: today }).where(eq(s.reviewCards.id, c.id)).run();
+  return pick.map((c) => ({ ...c, shownOn: today }));
+}
+
+export const CARD_IGNORE_DAYS = 7;
+
+/**
+ * Cards ignored for 7 days close themselves; the transaction keeps the best guess and is labelled
+ * "auto-classified" (AC5.4). Installment questions never expire — debt truth needs an answer.
+ */
+export function expireIgnoredCards(db: Db, now: Date): number {
+  const cutoff = new Date(now.getTime() - CARD_IGNORE_DAYS * 86400_000).toISOString();
+  const old = db.select().from(s.reviewCards).where(and(eq(s.reviewCards.status, 'open'), lt(s.reviewCards.createdAt, cutoff))).all();
+  let n = 0;
+  for (const c of old) {
+    if (c.type.startsWith('bnpl_')) continue;
+    const txId = (c.payload as Record<string, unknown> | null)?.transactionId;
+    if (typeof txId === 'string') db.update(s.transactions).set({ needsReview: false, autoClassified: true }).where(eq(s.transactions.id, txId)).run();
+    db.update(s.reviewCards).set({ status: 'expired', closedAt: now.toISOString() }).where(eq(s.reviewCards.id, c.id)).run();
+    n++;
+  }
+  return n;
+}
+
+function localYmd(d: Date) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 export function openReviewCards(db: Db, limit = 3): s.ReviewCard[] {
   return db.select().from(s.reviewCards).where(eq(s.reviewCards.status, 'open')).orderBy(desc(s.reviewCards.createdAt)).limit(limit).all();
 }
 
-export function closeReviewCard(db: Db, id: string, status: 'answered' | 'dismissed' = 'answered') {
-  db.update(s.reviewCards).set({ status }).where(eq(s.reviewCards.id, id)).run();
+export function closeReviewCard(db: Db, id: string, status: 'answered' | 'dismissed' = 'answered', now = new Date()) {
+  db.update(s.reviewCards).set({ status, closedAt: now.toISOString() }).where(eq(s.reviewCards.id, id)).run();
 }
 
 // ─────────────── subscriptions ───────────────

@@ -1,7 +1,8 @@
 import { parseMessage } from '../core/parser';
 import { bankFromPackage } from '../core/parser/banks';
 import { sanitizeForLLM, looksSensitive } from '../core/sanitize';
-import { categorize, lookupMerchant } from '../core/categorize';
+import { categorize, lookupMerchant, merchantKey } from '../core/categorize';
+import { looksLikeSalary } from '../core/budget';
 import { matchPayment, applyMatch, applyRefund, paidElsewhereCandidates } from '../core/bnpl/engine';
 import { fromSar } from '../core/money';
 import type { ParsedTx, BankCode } from '../core/types';
@@ -100,9 +101,26 @@ async function processRaw(db: Db, rawId: string, msg: IncomingMessage, opts: Ing
   }
 
   // Same transaction seen from another channel (SMS + notification) → skip.
-  if (R.findNearDuplicate(db, accountId, tx.amount, tx.kind, occurredAt)) {
+  if (R.findNearDuplicate(db, accountId, tx.amount, tx.kind, occurredAt, { source: msg.source, sender: msg.sender, pkg: msg.pkg })) {
     R.setRawStatus(db, rawId, 'ignored', null, 'near_duplicate');
     return { status: 'ignored', reason: 'near_duplicate' };
+  }
+
+  // B4: a big deposit near payday from the usual payer is the salary, even without the word "راتب".
+  let salaryQuestion = false;
+  if (tx.direction === 'in' && (tx.kind === 'salary' || tx.kind === 'transfer_in')) {
+    const salaryDay = R.getNumber(db, R.SettingKeys.salaryDay) ?? 1;
+    const salaryH = R.getNumber(db, R.SettingKeys.salaryH);
+    const payer = merchantKey(tx.merchantRaw) ?? bank ?? 'unknown';
+    const knownPayer = R.getSetting(db, R.SettingKeys.salarySource);
+    if (tx.kind === 'transfer_in' && looksLikeSalary({ amount: amountSarH, date: new Date(occurredAt), salaryDay, salaryH })) {
+      if (knownPayer && knownPayer === payer) tx = { ...tx, kind: 'salary' };
+      else salaryQuestion = true; // "salary or extra income?" (journey 7)
+    }
+    if (tx.kind === 'salary') {
+      R.setSetting(db, R.SettingKeys.salarySource, payer);
+      if (amountSarH !== salaryH) R.setSetting(db, R.SettingKeys.salaryH, String(amountSarH)); // amount changed → update
+    }
   }
 
   const decision = categorize({ kind: tx.kind, merchantRaw: tx.merchantRaw, remittanceCountry: tx.remittanceCountry, llmCategory }, R.getUserRules(db));
@@ -147,6 +165,8 @@ async function processRaw(db: Db, rawId: string, msg: IncomingMessage, opts: Ing
   // Subscriptions: known recurring merchants get a one-tap suggestion.
   const dict = lookupMerchant(tx.merchantRaw);
   if (dict?.subscription && tx.direction === 'out') R.suggestSubscription(db, dict.key, amountSarH, new Date(occurredAt));
+
+  if (salaryQuestion) R.addReviewCard(db, 'salary_check', txId, { kind: 'transfer_in', amountH: amountSarH, transactionId: txId }, now);
 
   // Low-confidence LLM read: recorded (counts in "left"), but the user confirms it (AC2.7).
   const unsure = source === 'llm' && tx.confidence < LLM_REVIEW_BELOW;
@@ -200,5 +220,6 @@ export function runFollowUps(db: Db, today = new Date()): number {
     R.addReviewCard(db, 'bnpl_paid_elsewhere', inst.id, { provider: plan.provider, planId: plan.id, merchant: plan.merchantName ?? '', dueDate: inst.dueDate, amountH: inst.amountH }, today);
     n++;
   }
+  n += R.expireIgnoredCards(db, today); // AC5.4
   return n;
 }

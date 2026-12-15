@@ -1,4 +1,4 @@
-import { summarize, currentCycle, SPEND_KINDS } from '../core/budget';
+import { summarize, currentCycle, salaryCycle, SPEND_KINDS } from '../core/budget';
 import { debtTotals, dueBetween, isLate, installmentShareOfSalary, nextDue, remainingH, paidCount, type Plan } from '../core/bnpl/engine';
 import { otherShare } from '../core/categorize';
 import * as R from './repo';
@@ -9,9 +9,17 @@ export function salarySettings(db: Db) {
   return { salaryDay: R.getNumber(db, R.SettingKeys.salaryDay) ?? 1, salaryH: R.getNumber(db, R.SettingKeys.salaryH) };
 }
 
+/** Current pay cycle from actual salary deposits (journey 7), falling back to the salary day. */
+export function activeCycle(db: Db, today = new Date()) {
+  const { salaryDay } = salarySettings(db);
+  const from = new Date(today.getTime() - 60 * 86400_000).toISOString();
+  const deposits = R.listTransactions(db, { from, limit: 5000 }).filter((t) => t.kind === 'salary' && t.direction === 'in').map((t) => new Date(t.occurredAt));
+  return salaryCycle(today, salaryDay, deposits);
+}
+
 export function homeModel(db: Db, today = new Date()) {
   const { salaryDay, salaryH } = salarySettings(db);
-  const cycle = currentCycle(today, salaryDay);
+  const cycle = activeCycle(db, today);
   const txs = R.listTransactions(db, { from: cycle.start.toISOString(), limit: 5000 });
   const plans = R.loadPlans(db);
   const subs = R.listSubscriptions(db).filter((s) => s.status === 'tracked');
@@ -26,6 +34,7 @@ export function homeModel(db: Db, today = new Date()) {
     salaryAmount: salaryH,
     txs: txs.map((t) => ({ amount: t.amountSarH, kind: t.kind as TxKind, direction: t.direction, occurredAt: new Date(t.occurredAt) })),
     commitments,
+    cycle,
   });
 
   const monthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 1);
@@ -127,8 +136,8 @@ export interface RunwayDay {
 
 /** One entry per day of the current pay cycle, for the hero strip. */
 export function runwayModel(db: Db, today = new Date()) {
-  const { salaryDay, salaryH } = salarySettings(db);
-  const cycle = currentCycle(today, salaryDay);
+  const { salaryH } = salarySettings(db);
+  const cycle = activeCycle(db, today);
   const txs = R.listTransactions(db, { from: cycle.start.toISOString(), to: cycle.end.toISOString(), limit: 10000 });
   const plans = R.loadPlans(db, { openOnly: true });
   const spent = new Map<string, number>();

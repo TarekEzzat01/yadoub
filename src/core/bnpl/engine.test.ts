@@ -4,6 +4,8 @@ import {
   applyMatch,
   applyRefund,
   markPaidElsewhere,
+  markStillUnpaid,
+  markReturned,
   paidElsewhereCandidates,
   debtTotals,
   isLate,
@@ -82,9 +84,26 @@ describe('matchPayment', () => {
     expect(m3).toMatchObject({ type: 'installment', planId: a.id, installmentId: `${a.id}-3` });
   });
 
-  it('outside the date window → no match', () => {
+  it('paid early (outside ±3) → settles the next installment', () => {
     const p = mk({ paymentH: 10025, paidOn: d('2026-11-01') }); // next due 12-01
-    expect(matchPayment({ provider: 'tabby', amountH: 10025, date: d('2026-11-15') }, [p]).type).toBe('none');
+    expect(matchPayment({ provider: 'tabby', amountH: 10025, date: d('2026-11-15') }, [p])).toMatchObject({ type: 'installment', installmentId: `${p.id}-2` });
+  });
+
+  it('AC4.1: ±1 SAR and 2 days after the due date → closes with no interaction', () => {
+    const p = mk({ paymentH: 10025, paidOn: d('2026-11-01') }); // seq2 due 12-01
+    const m = matchPayment({ provider: 'tabby', amountH: 10100, date: d('2026-12-03') }, [p]);
+    expect(m).toMatchObject({ type: 'installment', installmentId: `${p.id}-2` });
+  });
+
+  it('±3 days wins over an older overdue installment of another plan', () => {
+    const a = mk({ paymentH: 10025, paidOn: d('2026-10-01') }); // a seq2 due 10-31 (overdue)
+    const b = mk({ paymentH: 10025, paidOn: d('2026-11-03') }); // b seq2 due 12-03
+    expect(matchPayment({ provider: 'tabby', amountH: 10025, date: d('2026-12-02') }, [a, b])).toMatchObject({ planId: b.id });
+  });
+
+  it('paid late beyond ±3 → settles the oldest overdue one', () => {
+    const p = mk({ paymentH: 10025, paidOn: d('2026-11-01') }); // seq2 due 12-01, seq3 12-31
+    expect(matchPayment({ provider: 'tabby', amountH: 10025, date: d('2026-12-12') }, [p])).toMatchObject({ installmentId: `${p.id}-2` });
   });
 
   it('early payoff: amount = remaining installments → closes the plan', () => {
@@ -157,9 +176,34 @@ describe('the golden rule: a paid installment is never late', () => {
     expect(p.installments.some((i) => isLate(i, today))).toBe(false);
   });
 
-  it('only unpaid & past due counts as late', () => {
-    const p = mk({ paymentH: 10025, paidOn: d('2026-11-01') });
-    expect(p.installments.filter((i) => isLate(i, d('2026-12-05'))).map((i) => i.seq)).toEqual([2]);
+  it('AC4.3: past due alone is NOT late — only after the user says "not yet"', () => {
+    const p = mk({ paymentH: 10025, paidOn: d('2026-11-01') }); // seq2 due 12-01
+    expect(p.installments.filter((i) => isLate(i, d('2026-12-05')))).toHaveLength(0);
+    const after = markStillUnpaid(p, `${p.id}-2`, d('2026-12-04'));
+    expect(after.installments.filter((i) => isLate(i, d('2026-12-05'))).map((i) => i.seq)).toEqual([2]);
+  });
+
+  it('AC4.2: debit 3 days before the due date → paid, never late', () => {
+    const p = mk({ paymentH: 10025, paidOn: d('2026-11-01') }); // seq2 due 12-01
+    const m = matchPayment({ provider: 'tabby', amountH: 10025, date: d('2026-11-28') }, [p]);
+    const after = applyMatch(p, m, 'tx', d('2026-11-28'));
+    expect(after.installments[1].status).toBe('paid');
+    expect(after.installments.filter((i) => isLate(i, today))).toHaveLength(0);
+  });
+
+  it('"not yet" then the debit arrives late → paid, and no longer late', () => {
+    let p = mk({ paymentH: 10025, paidOn: d('2026-11-01') });
+    p = markStillUnpaid(p, `${p.id}-2`, d('2026-12-04'));
+    const m = matchPayment({ provider: 'tabby', amountH: 10025, date: d('2026-12-09') }, [p]);
+    p = applyMatch(p, m, 'tx', d('2026-12-09'));
+    expect(p.installments.filter((i) => isLate(i, d('2026-12-10')))).toHaveLength(0);
+  });
+
+  it('"I returned it" → plan closed, upcoming removed, none late', () => {
+    const p = markReturned(mk({ paymentH: 10025, paidOn: d('2026-11-01') }));
+    expect(p.status).toBe('refunded');
+    expect(remainingH(p)).toBe(0);
+    expect(p.installments.some((i) => isLate(i, today))).toBe(false);
   });
 });
 
@@ -191,10 +235,12 @@ describe('refunds', () => {
 });
 
 describe('follow-ups and totals', () => {
-  it('suggests "paid elsewhere" only after the grace period', () => {
+  it('asks "was it paid?" only after due + 2 days, and only once', () => {
     const p = mk({ paymentH: 10025, paidOn: d('2026-11-01') }); // seq2 due 12-01
     expect(paidElsewhereCandidates([p], d('2026-12-03'))).toHaveLength(0);
-    expect(paidElsewhereCandidates([p], d('2026-12-05'))).toEqual([{ planId: p.id, installmentId: `${p.id}-2` }]);
+    expect(paidElsewhereCandidates([p], d('2026-12-04'))).toEqual([{ planId: p.id, installmentId: `${p.id}-2` }]);
+    const answered = markStillUnpaid(p, `${p.id}-2`, d('2026-12-04'));
+    expect(paidElsewhereCandidates([answered], d('2026-12-06'))).toHaveLength(0);
   });
 
   it('debt total = tabby + tamara remaining + credit cards, no double counting', () => {

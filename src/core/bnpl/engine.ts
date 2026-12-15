@@ -3,8 +3,9 @@ import type { BnplProvider } from '../types';
 
 /**
  * Tabby / Tamara plan logic. Pure functions over plain objects — the data layer applies the
- * returned decisions. Golden rule: an installment is "late" ONLY when status === 'scheduled'
- * and its due date has passed. Paid / paid elsewhere / waived installments are never late.
+ * returned decisions. Golden rule (R4): an installment is "late" ONLY when it is still scheduled,
+ * its due date + 2 days passed with no matching debit, AND the user answered "not yet" to "was it paid?".
+ * Paid / paid elsewhere / waived installments are never late.
  */
 
 export type PlanType = 'installments' | 'pay_later' | 'pay_in_full';
@@ -18,6 +19,8 @@ export interface PlanInst {
   status: InstStatus;
   paidAt?: string | null;
   transactionId?: string | null;
+  /** User answered "not yet" to "was it paid?" (R4). Only then can it show as late. */
+  unpaidConfirmedAt?: string | null;
 }
 
 export interface Plan {
@@ -36,9 +39,12 @@ export interface Plan {
 }
 
 export const TOLERANCE_H = 100; // ±1 SAR
-export const MATCH_WINDOW_BEFORE_DAYS = 10; // payment may come up to 10 days before due
-export const MATCH_WINDOW_AFTER_DAYS = 20; // …or up to 20 days late
-export const PAID_ELSEWHERE_GRACE_DAYS = 3;
+/** On-time window (D3): ±3 days around the due date, nearest due wins. */
+export const MATCH_WINDOW_DAYS = 3;
+/** Ask "was it paid?" this many days after the due date with no matching debit (R4). */
+export const ASK_PAID_AFTER_DAYS = 2;
+/** A paid-late debit still settles an overdue installment up to this many days late. */
+export const LATE_MATCH_MAX_DAYS = 60;
 
 const DAY = 86400_000;
 export function ymd(d: Date): string {
@@ -55,8 +61,13 @@ function dayDiff(a: Date, b: Date) {
   return Math.round((parseYmd(ymd(a)).getTime() - parseYmd(ymd(b)).getTime()) / DAY);
 }
 
-export function isLate(inst: Pick<PlanInst, 'status' | 'dueDate'>, today: Date): boolean {
-  return inst.status === 'scheduled' && inst.dueDate < ymd(today);
+export function isLate(inst: Pick<PlanInst, 'status' | 'dueDate' | 'unpaidConfirmedAt'>, today: Date): boolean {
+  return inst.status === 'scheduled' && !!inst.unpaidConfirmedAt && inst.dueDate < ymd(today);
+}
+
+/** Past due + grace with no debit, user not asked/answered yet → "was it paid?" (not late yet). */
+export function isAwaitingAnswer(inst: Pick<PlanInst, 'status' | 'dueDate' | 'unpaidConfirmedAt'>, today: Date): boolean {
+  return inst.status === 'scheduled' && !inst.unpaidConfirmedAt && inst.dueDate < ymd(addDays(today, -ASK_PAID_AFTER_DAYS));
 }
 
 export function isSettled(inst: Pick<PlanInst, 'status'>): boolean {
@@ -151,20 +162,23 @@ export type MatchResult =
 export function matchPayment(payment: { provider: BnplProvider; amountH: Halalas; date: Date }, plans: Plan[]): MatchResult {
   const open = plans.filter((p) => p.status === 'open' && p.provider === payment.provider);
 
-  // 1) single installment: amount ±1 SAR, inside the date window, nearest due date wins.
-  const candidates: { plan: Plan; inst: PlanInst; dist: number }[] = [];
+  // 1) single installment, amount ±1 SAR. Tiers: on time (±3 days, nearest due) → paid late
+  //    (oldest overdue) → paid early (next upcoming). A matching debit always settles something,
+  //    so a paid installment can never end up "late" (AC4.2).
+  const all: { plan: Plan; inst: PlanInst; diff: number }[] = [];
   for (const plan of open) {
     for (const inst of plan.installments) {
       if (inst.status !== 'scheduled') continue;
       if (Math.abs(inst.amountH - payment.amountH) > TOLERANCE_H) continue;
-      const diff = dayDiff(payment.date, parseYmd(inst.dueDate)); // + = paid after due
-      if (diff < -MATCH_WINDOW_BEFORE_DAYS || diff > MATCH_WINDOW_AFTER_DAYS) continue;
-      candidates.push({ plan, inst, dist: Math.abs(diff) });
+      all.push({ plan, inst, diff: dayDiff(payment.date, parseYmd(inst.dueDate)) }); // + = paid after due
     }
   }
-  if (candidates.length) {
-    candidates.sort((a, b) => a.dist - b.dist || a.plan.createdAt.localeCompare(b.plan.createdAt) || a.inst.seq - b.inst.seq);
-    const best = candidates[0];
+  const byAge = (a: { plan: Plan; inst: PlanInst }, b: { plan: Plan; inst: PlanInst }) => a.plan.createdAt.localeCompare(b.plan.createdAt) || a.inst.seq - b.inst.seq;
+  const onTime = all.filter((c) => Math.abs(c.diff) <= MATCH_WINDOW_DAYS).sort((a, b) => Math.abs(a.diff) - Math.abs(b.diff) || byAge(a, b));
+  const overdue = all.filter((c) => c.diff > MATCH_WINDOW_DAYS && c.diff <= LATE_MATCH_MAX_DAYS).sort((a, b) => b.diff - a.diff || byAge(a, b));
+  const early = all.filter((c) => c.diff < -MATCH_WINDOW_DAYS).sort((a, b) => b.diff - a.diff || byAge(a, b));
+  const best = onTime[0] ?? overdue[0] ?? early[0];
+  if (best) {
     // Within one plan always settle the earliest scheduled installment with that amount first.
     const earliest = best.plan.installments.filter((i) => i.status === 'scheduled' && Math.abs(i.amountH - payment.amountH) <= TOLERANCE_H).sort((a, b) => a.seq - b.seq)[0];
     return { type: 'installment', planId: best.plan.id, installmentId: earliest.id };
@@ -179,8 +193,8 @@ export function matchPayment(payment: { provider: BnplProvider; amountH: Halalas
     }
   }
 
-  // 3) odd amount while a plan of the same provider is late → maybe a late fee.
-  const late = open.find((p) => p.installments.some((i) => isLate(i, payment.date)));
+  // 3) odd amount while a plan of the same provider is overdue → maybe a late fee (only a question).
+  const late = open.find((p) => p.installments.some((i) => i.status === 'scheduled' && i.dueDate < ymd(payment.date)));
   if (late && payment.amountH < late.installmentH) return { type: 'late_fee_suspect', planId: late.id };
 
   return { type: 'none' };
@@ -197,6 +211,17 @@ export function applyMatch(plan: Plan, match: MatchResult, txId: string, paidAt:
     return { ...plan, installments: insts, status: 'closed', closedReason: 'early_payoff' };
   }
   return plan;
+}
+
+/** "Not yet" answer to "was it paid?" → now it is late (R4). */
+export function markStillUnpaid(plan: Plan, installmentId: string, at: Date): Plan {
+  return { ...plan, installments: plan.installments.map((i) => (i.id === installmentId && i.status === 'scheduled' ? { ...i, unpaidConfirmedAt: at.toISOString() } : i)) };
+}
+
+/** "I returned the product" → plan closes, upcoming installments are removed (journey 4). */
+export function markReturned(plan: Plan): Plan {
+  const insts = plan.installments.map((i) => (i.status === 'scheduled' ? { ...i, status: 'waived' as const } : i));
+  return { ...plan, installments: insts, status: 'refunded', closedReason: 'returned' };
 }
 
 export function markPaidElsewhere(plan: Plan, installmentId: string, at: Date): Plan {
@@ -243,13 +268,12 @@ export function applyRefund(refund: { provider: BnplProvider; amountH: Halalas; 
 
 // ─────────────── follow-ups ───────────────
 
-/** Installments past due + grace with no matching message → ask "paid it another way?". */
+/** Due date + 2 days, no matching debit, not answered yet → ask "was it paid?" (journey 4). */
 export function paidElsewhereCandidates(plans: Plan[], today: Date): { planId: string; installmentId: string }[] {
-  const cutoff = ymd(addDays(today, -PAID_ELSEWHERE_GRACE_DAYS));
   const out: { planId: string; installmentId: string }[] = [];
   for (const p of plans) {
     if (p.status !== 'open') continue;
-    for (const i of p.installments) if (i.status === 'scheduled' && i.dueDate < cutoff) out.push({ planId: p.id, installmentId: i.id });
+    for (const i of p.installments) if (isAwaitingAnswer(i, today)) out.push({ planId: p.id, installmentId: i.id });
   }
   return out;
 }

@@ -31,7 +31,7 @@ export default function Home() {
   const insets = useSafeAreaInsets();
   const m = useQuery((db) => homeModel(db));
   const rw = useQuery((db) => runwayModel(db));
-  const allCards = useQuery((db) => R.openReviewCards(db, 50));
+  const allCards = useQuery((db) => R.cardsForToday(db, new Date())); // R7: ≤3 a day, by priority
   const s = m.summary;
   const hour = new Date().getHours();
   const accountsById = new Map(m.accounts.map((a) => [a.id, a]));
@@ -55,11 +55,25 @@ export default function Home() {
             <Text variant="footnote" style={{ color: hero.textMuted }}>
               {hour < 12 ? t('home.greetingMorning') : t('home.greetingEvening')} · {s.daysLeft <= 1 ? t('home.salaryToday') : t('home.salaryIn', { n: s.daysLeft })}
             </Text>
-            <Text variant="callout" style={{ color: hero.text, marginTop: space.xs }}>
-              {t('home.remaining')}
-            </Text>
+            <Row gap={space.sm} style={{ marginTop: space.xs }}>
+              <Text variant="callout" style={{ color: hero.text }}>
+                {s.over > 0 ? tr({ ar: 'عدّيت الراتب بـ', en: 'Over your salary by' }) : t('home.remaining')}
+              </Text>
+              {s.estimated ? (
+                <View style={styles.estimate} accessibilityLabel={tr({ ar: 'رقم تقديري لحد ما الراتب ينزل', en: 'Estimate until your salary arrives' })}>
+                  <Text variant="micro" style={{ color: hero.text }}>
+                    {tr({ ar: 'تقديري', en: 'Estimate' })}
+                  </Text>
+                </View>
+              ) : null}
+            </Row>
+            {s.salaryLateDays > 0 ? (
+              <Text variant="footnote" style={{ color: hero.textMuted }}>
+                {tr({ ar: `الراتب متأخر ${s.salaryLateDays} يوم`, en: `Salary is ${s.salaryLateDays} days late` })}
+              </Text>
+            ) : null}
             <Row gap={space.sm} align="flex-end" style={{ marginTop: -2 }}>
-              <AnimatedNumber value={s.hasIncome ? s.remaining : 0} style={styles.bigNumber} decimals={0} />
+              <AnimatedNumber value={s.hasIncome ? (s.over > 0 ? s.over : s.remaining) : 0} style={styles.bigNumber} decimals={0} />
               <Text variant="headline" style={{ color: hero.textMuted, marginBottom: 10 }}>
                 {t('common.sar')}
               </Text>
@@ -258,6 +272,7 @@ function DemoTrigger() {
 }
 
 const styles = StyleSheet.create({
+  estimate: { paddingHorizontal: space.sm, paddingVertical: 2, borderRadius: radius.pill, borderWidth: 1, borderColor: hero.textMuted },
   hero: { backgroundColor: hero.bg, paddingHorizontal: space.xl, paddingBottom: space.xl, borderBottomLeftRadius: 32, borderBottomRightRadius: 32, borderCurve: 'continuous' },
   logo: { width: 36, height: 36, borderRadius: 11, backgroundColor: colors.surface, alignItems: 'center', justifyContent: 'center' },
   logoY: { fontFamily: font.bold, fontSize: 20, color: colors.accent, lineHeight: 24 },

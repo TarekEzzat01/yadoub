@@ -27,6 +27,45 @@ export function currentCycle(today: Date, salaryDay: number = 1): Cycle {
   return { start: payday(d.getFullYear(), d.getMonth() - 1, salaryDay), end: thisMonth };
 }
 
+export interface SalaryCycle extends Cycle {
+  /** No salary deposit seen for this cycle yet → the number is an estimate ("تقديري"). */
+  estimated: boolean;
+  /** Expected payday passed with no deposit: days late (cycle keeps running, never resets). */
+  salaryLateDays: number;
+}
+
+/** Window around payday in which a big deposit from the usual source counts as salary (B4). */
+export const SALARY_WINDOW_DAYS = 5;
+export const SALARY_MIN_SHARE = 0.7;
+
+/**
+ * Journey 7: the cycle starts on the day the salary actually landed (early or late), and ends on
+ * the next expected payday. If that payday passes with no deposit, the cycle stretches day by day.
+ */
+export function salaryCycle(today: Date, salaryDay: number, salaryDeposits: Date[]): SalaryCycle {
+  const t = startOfDay(today);
+  const last = salaryDeposits
+    .map(startOfDay)
+    .filter((d) => d <= t && t.getTime() - d.getTime() <= 45 * 86400_000)
+    .sort((a, b) => b.getTime() - a.getTime())[0];
+  if (!last) return { ...currentCycle(today, salaryDay), estimated: true, salaryLateDays: 0 };
+
+  // The scheduled payday this deposit belongs to (nearest of prev / this / next month).
+  const cands = [-1, 0, 1].map((k) => payday(last.getFullYear(), last.getMonth() + k, salaryDay));
+  const sched = cands.sort((a, b) => Math.abs(a.getTime() - last.getTime()) - Math.abs(b.getTime() - last.getTime()))[0];
+  const next = payday(sched.getFullYear(), sched.getMonth() + 1, salaryDay);
+  if (t < next) return { start: last, end: next, estimated: false, salaryLateDays: 0 };
+  const lateDays = Math.round((t.getTime() - next.getTime()) / 86400_000);
+  return { start: last, end: new Date(t.getFullYear(), t.getMonth(), t.getDate() + 1), estimated: false, salaryLateDays: lateDays };
+}
+
+/** Is this deposit the salary? Usual source + ≥70% of the known salary + within ±5 days of payday. */
+export function looksLikeSalary(p: { amount: Halalas; date: Date; salaryDay: number; salaryH: Halalas | null }): boolean {
+  if (!p.salaryH || p.amount < p.salaryH * SALARY_MIN_SHARE) return false;
+  const d = startOfDay(p.date);
+  return [-1, 0, 1].some((k) => Math.abs(payday(d.getFullYear(), d.getMonth() + k, p.salaryDay).getTime() - d.getTime()) <= SALARY_WINDOW_DAYS * 86400_000);
+}
+
 export function daysLeft(today: Date, cycle: Cycle): number {
   const d = new Date(today.getFullYear(), today.getMonth(), today.getDate());
   return Math.max(1, Math.round((cycle.end.getTime() - d.getTime()) / 86400_000));
@@ -56,6 +95,10 @@ export interface BudgetSummary {
   /** 0..1 share of income used (spent + committed). */
   used: number;
   hasIncome: boolean;
+  /** Spent past zero: shown as "you went over by X", never as a negative number (AC7.4). */
+  over: Halalas;
+  estimated: boolean;
+  salaryLateDays: number;
 }
 
 export function summarize(params: {
@@ -64,9 +107,11 @@ export function summarize(params: {
   salaryAmount?: Halalas | null;
   txs: BudgetTx[];
   commitments?: Commitment[];
+  /** Cycle from actual salary deposits (salaryCycle). Defaults to the fixed salary day. */
+  cycle?: SalaryCycle;
 }): BudgetSummary {
   const { today, txs, commitments = [] } = params;
-  const cycle = currentCycle(today, params.salaryDay ?? 1);
+  const cycle: SalaryCycle = params.cycle ?? { ...currentCycle(today, params.salaryDay ?? 1), estimated: true, salaryLateDays: 0 };
   const inCycle = (d: Date) => d >= cycle.start && d < cycle.end;
 
   let spent = 0;
@@ -82,10 +127,11 @@ export function summarize(params: {
   const committed = commitments.filter((c) => !c.paid && c.dueDate >= startOfDay(today) && c.dueDate < cycle.end).reduce((s, c) => s + c.amount, 0);
 
   const income = Math.max(params.salaryAmount ?? 0, salaryIn);
-  const remaining = income - spent - committed;
+  const raw = income - spent - committed;
+  const remaining = Math.max(0, raw);
   const dl = daysLeft(today, cycle);
   return {
-    cycle,
+    cycle: { start: cycle.start, end: cycle.end },
     income,
     spent,
     committed,
@@ -94,6 +140,9 @@ export function summarize(params: {
     daysLeft: dl,
     used: income > 0 ? Math.min(1, (spent + committed) / income) : 0,
     hasIncome: income > 0,
+    over: Math.max(0, -raw),
+    estimated: cycle.estimated && salaryIn === 0,
+    salaryLateDays: cycle.salaryLateDays,
   };
 }
 

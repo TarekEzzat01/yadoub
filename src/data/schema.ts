@@ -83,6 +83,8 @@ export const transactions = sqliteTable('transactions', {
   balanceAfterH: integer('balance_after_h'),
   splitParentId: text('split_parent_id'),
   needsReview: integer('needs_review', { mode: 'boolean' }).notNull().default(false),
+  /** Card ignored 7 days → best guess kept and labelled "auto-classified" (AC5.4). */
+  autoClassified: integer('auto_classified', { mode: 'boolean' }).notNull().default(false),
   createdAt: text('created_at').notNull(),
 }, (t) => [index('tx_occurred').on(t.occurredAt), index('tx_account').on(t.accountId), index('tx_merchant').on(t.merchantKey)]);
 
@@ -111,6 +113,8 @@ export const installments = sqliteTable('installments', {
   status: text('status', { enum: ['scheduled', 'paid', 'paid_elsewhere', 'waived'] }).notNull(),
   paidAt: text('paid_at'),
   transactionId: text('transaction_id'),
+  /** User said "not yet" to "was it paid?" — the only way an installment becomes late (R4). */
+  unpaidConfirmedAt: text('unpaid_confirmed_at'),
 }, (t) => [index('inst_plan').on(t.planId), index('inst_due').on(t.dueDate)]);
 
 export const subscriptions = sqliteTable('subscriptions', {
@@ -124,11 +128,14 @@ export const subscriptions = sqliteTable('subscriptions', {
 
 export const reviewCards = sqliteTable('review_cards', {
   id: text('id').primaryKey(),
-  type: text('type', { enum: ['bnpl_unknown', 'bnpl_paid_elsewhere', 'bnpl_late_fee', 'category', 'opening_balance', 'unknown_tx'] }).notNull(),
+  type: text('type', { enum: ['bnpl_unknown', 'bnpl_paid_elsewhere', 'bnpl_late_fee', 'category', 'opening_balance', 'unknown_tx', 'salary_check', 'remittance_track'] }).notNull(),
   refId: text('ref_id'),
   payload: text('payload', { mode: 'json' }).$type<Record<string, unknown>>(),
-  status: text('status', { enum: ['open', 'answered', 'dismissed'] }).notNull(),
+  status: text('status', { enum: ['open', 'answered', 'dismissed', 'expired'] }).notNull(),
   createdAt: text('created_at').notNull(),
+  /** Local day (YYYY-MM-DD) the card was last shown — R7 allows 3 cards a day. */
+  shownOn: text('shown_on'),
+  closedAt: text('closed_at'),
 }, (t) => [index('review_status').on(t.status)]);
 
 export const remittances = sqliteTable('remittances', {

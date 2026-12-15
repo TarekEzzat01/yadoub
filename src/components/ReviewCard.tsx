@@ -7,7 +7,7 @@ import { colors, radius, space, font } from '../design/tokens';
 import { t, tr } from '../i18n';
 import { formatAmount, parseAmount } from '../core/money';
 import { BANKS } from '../core/parser/banks';
-import { markPaidElsewhere } from '../core/bnpl/engine';
+import { markStillUnpaid, markReturned } from '../core/bnpl/engine';
 import { useData } from '../data/store';
 import * as R from '../data/repo';
 import { haptic } from '../design/haptics';
@@ -77,23 +77,79 @@ export function ReviewCardView({ card }: { card: Card_ }) {
       );
       break;
     case 'bnpl_paid_elsewhere':
+      // Journey 4 / R4: due + 2 days, no debit → ask before anything is called late.
       badge = <BankBadge bank={p.provider} size={36} />;
       body = (
         <>
-          <Text variant="calloutStrong">{t('review.paidElsewhere', { provider: providerName(p.provider), merchant: p.merchant ?? '', date: p.dueDate })}</Text>
-          <Row gap={space.sm}>
+          <Text variant="calloutStrong">
+            {tr({
+              ar: `قسط ${providerName(p.provider)} ${formatAmount(p.amountH)}${p.merchant ? ` (${p.merchant})` : ''} اتدفع؟`,
+              en: `${providerName(p.provider)} installment ${formatAmount(p.amountH)}${p.merchant ? ` (${p.merchant})` : ''} — paid?`,
+            })}
+          </Text>
+          <Text variant="footnote" tone="secondary">
+            {tr({ ar: `ميعاده كان ${p.dueDate} ومالقيناش خصم ليه.`, en: `It was due ${p.dueDate} and we found no debit for it.` })}
+          </Text>
+          <Row gap={space.sm} style={{ flexWrap: 'wrap' }}>
             <Chip
-              label={t('review.yes')}
+              label={tr({ ar: 'اتدفع من كارت تاني', en: 'Paid from another card' })}
               selected
               onPress={() =>
                 mutate((db) => {
                   const plan = R.loadPlans(db).find((x) => x.id === p.planId);
-                  if (plan) R.savePlan(db, markPaidElsewhere(plan, card.refId!, new Date()));
+                  if (plan) R.payInstallmentElsewhere(db, plan, card.refId!, new Date());
                   R.closeReviewCard(db, card.id);
                 })
               }
             />
-            <Chip label={t('review.no')} onPress={() => close('dismissed')} />
+            <Chip
+              label={tr({ ar: 'لسه', en: 'Not yet' })}
+              onPress={() =>
+                mutate((db) => {
+                  const plan = R.loadPlans(db).find((x) => x.id === p.planId);
+                  if (plan) R.savePlan(db, markStillUnpaid(plan, card.refId!, new Date()));
+                  R.closeReviewCard(db, card.id);
+                })
+              }
+            />
+            <Chip
+              label={tr({ ar: 'رجّعت المنتج', en: 'I returned it' })}
+              onPress={() =>
+                mutate((db) => {
+                  const plan = R.loadPlans(db).find((x) => x.id === p.planId);
+                  if (plan) R.savePlan(db, markReturned(plan));
+                  R.closeReviewCard(db, card.id);
+                })
+              }
+            />
+          </Row>
+        </>
+      );
+      break;
+    case 'salary_check':
+      body = (
+        <>
+          <Text variant="calloutStrong">{tr({ ar: `إيداع ${formatAmount(p.amountH)}: ده راتب ولا دخل إضافي؟`, en: `Deposit of ${formatAmount(p.amountH)}: salary or extra income?` })}</Text>
+          <Row gap={space.sm}>
+            <Chip
+              label={tr({ ar: 'راتب', en: 'Salary' })}
+              selected
+              onPress={() =>
+                mutate((db) => {
+                  R.confirmSalary(db, card.refId!);
+                  R.closeReviewCard(db, card.id);
+                })
+              }
+            />
+            <Chip
+              label={tr({ ar: 'دخل إضافي', en: 'Extra income' })}
+              onPress={() =>
+                mutate((db) => {
+                  R.updateTransaction(db, card.refId!, { category: 'income' });
+                  R.closeReviewCard(db, card.id);
+                })
+              }
+            />
           </Row>
         </>
       );

@@ -15,6 +15,13 @@
       "when": 1797282830949,
       "tag": "0001_merchants",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797333468436,
+      "tag": "0002_ux_rules",
+      "breakpoints": true
     }
   ]
 }
