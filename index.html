@@ -314,6 +314,26 @@ body[dir=rtl] .pillnav{padding:8px 16px 8px 10px}
 @media (min-width:901px){#ddMenu{display:none}}
 nav.top.solid{background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
 nav.top.solid .pillnav{background:rgba(255,255,255,.55);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%)}
+
+/* mobile menu: a clean list of section names */
+#ddMenu .drop{min-width:240px;padding:8px}
+#ddMenu .drop a{height:48px;padding:0 14px;font-size:16px;font-weight:500;border-radius:14px}
+#ddMenu .drop a.on{color:var(--or);background:var(--orSoft)}
+#ddMenu .drop .mjoin{margin-top:6px;justify-content:center;height:46px;border-radius:99px;color:#fff;font-weight:700;background:radial-gradient(circle at 30% 20%,#FF8A50,var(--or) 70%)}
+#ddMenu .drop .mjoin:hover{filter:brightness(1.06);background:radial-gradient(circle at 30% 20%,#FF8A50,var(--or) 70%)}
+/* footer with policies */
+footer.ft2{border-top:1px solid var(--line);margin-top:clamp(48px,7vw,80px);padding-block:40px calc(28px + env(safe-area-inset-bottom));display:grid;gap:28px;text-align:start}
+footer.ft2 .row1{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+footer.ft2 .brand b{font-size:20px}
+footer.ft2 .soc{display:flex;gap:6px}
+footer.ft2 .soc a{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--ink)}
+footer.ft2 .soc a:hover{background:var(--soft)}
+footer.ft2 .soc svg{width:16px;height:16px}
+footer.ft2 h4{margin:0 0 12px;font-size:14px;color:var(--ink)}
+footer.ft2 .pol{display:flex;flex-wrap:wrap;gap:10px 24px}
+footer.ft2 .pol a{color:var(--mute);text-decoration:none;font-size:14px}
+footer.ft2 .pol a:hover{color:var(--ink)}
+footer.ft2 .legal{font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:18px}
 </style>
 </head>
 <body>
@@ -325,7 +345,7 @@ nav.top.solid .pillnav{background:rgba(255,255,255,.55);backdrop-filter:blur(14p
       <div class="dd" id="ddLang"><button type="button" class="lbtn" aria-haspopup="true" aria-expanded="false" aria-label="Language"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h9M8.5 3v2M6 5c.6 3 2.6 5.5 5.5 7M11 5c-.6 3-3 6-6.5 7.5"/><path d="M13 21l4-9 4 9M14.4 18h5.2"/></svg><span id="lcur">عربي</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
         <div class="drop" hidden><button type="button" data-lang="ar" aria-pressed="true"><span>العربية</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button><button type="button" data-lang="en" aria-pressed="false"><span>English</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></button></div></div>
       <div class="dd" id="ddMenu"><button type="button" class="burger" aria-haspopup="true" aria-expanded="false" aria-label="Menu"><i></i><i></i><i></i></button>
-        <div class="drop" hidden><a href="#problem" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span data-t="n1"></span></a><a href="#how" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span data-t="n2"></span></a><a href="#proof" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span data-t="n3"></span></a><a href="#faq" data-nav><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg><span data-t="n4"></span></a><button type="button" data-act="join"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg><span data-t="mJoin"></span></button></div></div>
+        <div class="drop" hidden><a href="#top" data-nav><span data-t="m0"></span></a><a href="#problem" data-nav><span data-t="m1"></span></a><a href="#how" data-nav><span data-t="m2"></span></a><a href="#proof" data-nav><span data-t="m3"></span></a><a href="#faq" data-nav><span data-t="m4"></span></a><a href="#policies" data-nav><span data-t="m5"></span></a><button type="button" class="mjoin" data-act="join"><span data-t="mJoin"></span></button></div></div>
     </div>
   </div></nav>
 
@@ -433,7 +453,11 @@ nav.top.solid .pillnav{background:rgba(255,255,255,.55);backdrop-filter:blur(14p
   </div>
 </section>
 
-<footer class="wrap ft"><span data-t="foot"></span><div class="lk"><nav><a href="#" data-t="privacy"></a><a href="#" data-t="contact"></a></nav><div class="soc"><a href="#" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.4 2.2 1.9 3.8 4.2 4v3.1c-1.5 0-2.9-.4-4.2-1.2v6.3c0 3.4-2.8 6.1-6.2 6.1S4.2 18.6 4.2 15.2s2.8-6.1 6.2-6.1c.3 0 .6 0 .9.1v3.2a3 3 0 0 0-.9-.1c-1.6 0-2.9 1.3-2.9 2.9s1.3 2.9 2.9 2.9 3-1.3 3-2.9V3z"/></svg></a><a href="#" aria-label="Snapchat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.2 0 5.3 2.4 5.3 5.4v2.4l1.6-.5c.5-.1.9.5.4.9-.6.5-1.5.8-2.2 1.1.4 1.5 1.8 3 3.6 3.6-.4.9-1.8 1.2-2.8 1.3-.2.6-.3 1.3-1 1.3-.8 0-1.6-.4-2.7.2-.8.5-1.4 1.3-2.2 1.3s-1.4-.8-2.2-1.3c-1.1-.6-1.9-.2-2.7-.2-.7 0-.8-.7-1-1.3-1-.1-2.4-.4-2.8-1.3 1.8-.6 3.2-2.1 3.6-3.6-.7-.3-1.6-.6-2.2-1.1-.5-.4-.1-1 .4-.9l1.6.5V8.4C6.7 5.4 8.8 3 12 3z"/></svg></a><a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a></div></div></footer>
+<footer class="wrap ft2" id="policies">
+  <div class="row1"><a class="brand" href="#top"><span class="mark"><img src="assets/logo.png" alt="" width="38" height="38"></span><b data-t="name">يادوب</b></a><div class="soc"><a href="#" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.4 2.2 1.9 3.8 4.2 4v3.1c-1.5 0-2.9-.4-4.2-1.2v6.3c0 3.4-2.8 6.1-6.2 6.1S4.2 18.6 4.2 15.2s2.8-6.1 6.2-6.1c.3 0 .6 0 .9.1v3.2a3 3 0 0 0-.9-.1c-1.6 0-2.9 1.3-2.9 2.9s1.3 2.9 2.9 2.9 3-1.3 3-2.9V3z"/></svg></a><a href="#" aria-label="Snapchat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c3.2 0 5.3 2.4 5.3 5.4v2.4l1.6-.5c.5-.1.9.5.4.9-.6.5-1.5.8-2.2 1.1.4 1.5 1.8 3 3.6 3.6-.4.9-1.8 1.2-2.8 1.3-.2.6-.3 1.3-1 1.3-.8 0-1.6-.4-2.7.2-.8.5-1.4 1.3-2.2 1.3s-1.4-.8-2.2-1.3c-1.1-.6-1.9-.2-2.7-.2-.7 0-.8-.7-1-1.3-1-.1-2.4-.4-2.8-1.3 1.8-.6 3.2-2.1 3.6-3.6-.7-.3-1.6-.6-2.2-1.1-.5-.4-.1-1 .4-.9l1.6.5V8.4C6.7 5.4 8.8 3 12 3z"/></svg></a><a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a></div></div>
+  <div><h4 data-t="polH"></h4><nav class="pol" aria-label="Policies"><a href="privacy/" data-t="pPrivacy"></a><a href="terms/" data-t="pTerms"></a><a href="support/" data-t="pSupport"></a><a href="delete-data/" data-t="pDelete"></a></nav></div>
+  <div class="legal"><span data-t="foot"></span><span data-t="tm"></span></div>
+</footer>
 
 <script>
 {
@@ -469,7 +493,7 @@ const BEATS=[
 const MERCH={shein:{ar:'شي إن',en:'SHEIN'},temu:{ar:'تيمو',en:'Temu'},tabby:{ar:'تابي',en:'Tabby'},tamara:{ar:'تمارا',en:'Tamara'},noon:{ar:'نون',en:'noon'},rajhi:{ar:'الراجحي',en:'Al Rajhi'},stc:{ar:'stc bank',en:'stc bank'},panda:{ar:'بنده',en:'Panda'},careem:{ar:'كريم',en:'Careem'},hunger:{ar:'هنقرستيشن',en:'HungerStation'},jahez:{ar:'جاهز',en:'Jahez'},snb:{ar:'الأهلي',en:'SNB'},alinma:{ar:'الإنماء',en:'Alinma'},madfu:{ar:'مدفوع',en:'Madfu'},mispay:{ar:'مس باي',en:'MISpay'}};
 
 const T={
- ar:{name:"يادوب",mJoin:"قائمة الانتظار",
+ ar:{name:"يادوب",m0:"الصفحة الرئيسية",m1:"المشكلة اللي بنحلها",m2:"إزاي يادوب بيشتغل",m3:"بنبنيه معاكم",m4:"أسئلة بتتسأل كتير",m5:"السياسات",polH:"السياسات",pPrivacy:"سياسة الخصوصية",pTerms:"شروط الاستخدام",pSupport:"الدعم والمساعدة",pDelete:"حذف بياناتك",tm:"يادوب تطبيق مستقل، ومش تابع لأي بنك أو جهة مذكورة.",mJoin:"قائمة الانتظار",
   n1:"المشكلة",n2:"إزاي بيشتغل",n3:"بنبنيه معاكم",n4:"أسئلة",sar:"ر.س",
   pK:"المشكلة",pH:"الراتب بينزل، والرسايل بتتكوم، والشهر بيخلص.",pL:"رسايل البنك وتابي وتمارا كل واحدة في حتة، ومحدش فيهم بيقولك الصورة الكاملة. يادوب بيجمعهم ويترجمهم لأرقام تفهمها.",
   pB:"من غير يادوب",pQ1:"الراتب خلص يوم 18؟",pQ2:"القسط ده امتى؟",pA:"مع يادوب",pS0:"باقي لك لحد الراتب · 13 يوم",pS1:"صرفت الشهر ده",pS2:"أقساط الشهر",pS3:"تقدر تصرف اليوم",
@@ -491,7 +515,7 @@ const T={
    i1:"سماعات",i1s:"بكرة · 2 من 4",i2:"لبس",i2s:"8 ديسمبر · 1 من 3",bank:"قسط البنك",bankS:"27 ديسمبر · 4 من 24",
    owe:"عليك في المجموع",share:"الأقساط من راتبك",
    pay:"الراتب نزل · 27 نوفمبر",fixed:"التزامات",inst:"أقساط",shop:"تسوق",rest:"فاضل"}},
- en:{name:"Yadoub",mJoin:"Join the waitlist",
+ en:{name:"Yadoub",m0:"Home",m1:"The problem we solve",m2:"How Yadoub works",m3:"Built with you",m4:"Common questions",m5:"Policies",polH:"Policies",pPrivacy:"Privacy policy",pTerms:"Terms of use",pSupport:"Help and support",pDelete:"Delete your data",tm:"Yadoub is an independent app, not affiliated with any bank or service mentioned.",mJoin:"Join the waitlist",
   n1:"Problem",n2:"How it works",n3:"Built with you",n4:"FAQ",sar:"SAR",
   pK:"The problem",pH:"Salary lands, texts pile up, the month runs out.",pL:"Bank texts, Tabby and Tamara all live in different places, and none of them shows you the full picture. Yadoub pulls them together into numbers you get.",
   pB:"Without Yadoub",pQ1:"Salary gone by the 18th?",pQ2:"When is this one due?",pA:"With Yadoub",pS0:"Left until payday · 13 days",pS1:"Spent this month",pS2:"Installments this month",pS3:"Safe to spend today",
@@ -667,9 +691,9 @@ howEl.addEventListener('pointerleave',()=>{document.body.classList.remove('pause
 /* header: solid after the hero starts scrolling; highlight the section in view */
 const topnav=document.getElementById('topnav');
 addEventListener('scroll',()=>topnav.classList.toggle('solid',scrollY>20),{passive:true});
-const links=[...document.querySelectorAll('#secnav a')];
+const links=[...document.querySelectorAll('#secnav a,#ddMenu .drop a[href^="#"]')];
 const sio=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)links.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
-['problem','how','proof','faq'].forEach(id=>sio.observe(document.getElementById(id)));
+['problem','how','proof','faq','policies'].forEach(id=>sio.observe(document.getElementById(id)));
 document.getElementById('top').addEventListener('mouseenter',()=>{});
 const hio=new IntersectionObserver(es=>{if(es[0].isIntersecting)links.forEach(a=>a.classList.remove('on'))},{threshold:.6});hio.observe(document.querySelector('.hero'));
 

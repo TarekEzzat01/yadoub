@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>الدعم والمساعدة · يادوب</title>
+<link rel="icon" type="image/png" href="../assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Readex+Pro:wght@600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#15191C;--mute:#5B6268;--line:#ECEEF0;--soft:#F6F7F8;--or:#B4461A;--orSoft:#FFF1EA}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.75 "IBM Plex Sans Arabic",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body[dir=ltr]{font-family:"Manrope","IBM Plex Sans Arabic",system-ui,sans-serif;line-height:1.65}
+.wrap{max-width:760px;margin-inline:auto;padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:max(16px,env(safe-area-inset-top));padding-bottom:8px}
+.brand{display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none}
+.brand img{width:36px;height:36px}
+.brand b{font:700 20px/1 "Readex Pro",sans-serif}
+.lang{display:flex;gap:2px;background:var(--soft);border-radius:99px;padding:3px}
+.lang button{border:0;background:none;height:32px;min-width:42px;border-radius:99px;font:700 13px "Manrope","IBM Plex Sans Arabic",sans-serif;color:var(--mute);cursor:pointer}
+.lang button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.back{display:inline-flex;align-items:center;gap:8px;margin-top:28px;color:var(--mute);text-decoration:none;font-size:15px;font-weight:500;padding:6px 12px 6px 10px;border-radius:99px;background:var(--soft)}
+.back:hover{color:var(--ink)}
+.back svg{width:16px;height:16px}
+body[dir=rtl] .back svg{transform:scaleX(-1)}
+h1{font:700 clamp(32px,6vw,44px)/1.2 "Readex Pro",sans-serif;margin:22px 0 6px;letter-spacing:-.01em}
+body[dir=ltr] h1{font-family:"Manrope",sans-serif;font-weight:800;letter-spacing:-.03em}
+.upd{color:var(--mute);font-size:14px;margin:0 0 28px}
+main h2{font-size:20px;margin:34px 0 8px}
+main p,main li{color:#2f3438}
+main ul,main ol{padding-inline-start:22px;margin:8px 0}
+main li{margin:6px 0}
+main a{color:var(--or)}
+.mailbox{background:var(--orSoft);border-radius:16px;padding:16px 18px}
+.ref{margin-top:34px;font-size:15px;color:var(--mute)}
+footer{border-top:1px solid var(--line);margin-top:56px;padding-block:28px calc(28px + env(safe-area-inset-bottom));display:grid;gap:14px;font-size:14px}
+footer h4{margin:0;font-size:14px}
+footer nav{display:flex;flex-wrap:wrap;gap:8px 22px}
+footer nav a{color:var(--mute);text-decoration:none}
+footer nav a[aria-current=page]{color:var(--ink);font-weight:700}
+footer span{color:var(--mute);font-size:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <a class="brand" href="../"><img src="../assets/logo.png" alt=""><b id="nm">يادوب</b></a>
+  <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="ar" aria-pressed="true">ع</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+</header>
+<a class="back" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg><span id="home"></span></a>
+<h1 id="t"></h1>
+<p class="upd" id="u"></p>
+<main id="b"></main>
+<footer><h4 id="polh"></h4><nav id="pol"></nav><span id="ft"></span></footer>
+</div>
+<script>
+{
+const D={"ar": {"t": "الدعم والمساعدة", "u": "بنرد عادة خلال يومين عمل", "b": "\n<p class=\"mailbox\">تواصل معانا على: <b>[support email]</b></p>\n<h2>إزاي ألغي الاشتراك؟</h2>\n<ul><li><b>آيفون:</b> الإعدادات ← اسمك ← الاشتراكات ← يادوب ← إلغاء الاشتراك.</li>\n<li><b>أندرويد:</b> Google Play ← صورتك ← المدفوعات والاشتراكات ← الاشتراكات ← يادوب ← إلغاء.</li>\n<li>الغي قبل نهاية الفترة الحالية بـ 24 ساعة على الأقل عشان ماتتجددش.</li></ul>\n<h2>التسجيل وقف، أعمل إيه؟</h2>\n<ul><li><b>آيفون:</b> افتح تطبيق Shortcuts واتأكد إن اختصار يادوب والأتمتة بتاعته شغالين.</li>\n<li><b>أندرويد:</b> اتأكد إن إذن قراءة الإشعارات ليادوب لسه شغال، وإن البنك بتاعك متفعّل في الإعدادات.</li>\n<li>لو لسه مش شغال، ابعتلنا على [support email] مع نوع موبايلك واسم البنك.</li></ul>\n<h2>بياناتي فين؟</h2>\n<p>على موبايلك بس. التفاصيل في <a href=\"../privacy/\">سياسة الخصوصية</a>.</p>"}, "en": {"t": "Help and support", "u": "We usually reply within two business days", "b": "\n<p class=\"mailbox\">Contact us at: <b>[support email]</b></p>\n<h2>How do I cancel my subscription?</h2>\n<ul><li><b>iPhone:</b> Settings → your name → Subscriptions → Yadoub → Cancel Subscription.</li>\n<li><b>Android:</b> Google Play → your profile → Payments &amp; subscriptions → Subscriptions → Yadoub → Cancel.</li>\n<li>Cancel at least 24 hours before the current period ends so it doesn't renew.</li></ul>\n<h2>Logging stopped. What do I do?</h2>\n<ul><li><b>iPhone:</b> open the Shortcuts app and check that the Yadoub shortcut and its automation are on.</li>\n<li><b>Android:</b> check that Yadoub still has notification access and your bank is enabled in Settings.</li>\n<li>Still stuck? Email [support email] with your phone model and bank name.</li></ul>\n<h2>Where is my data?</h2>\n<p>On your phone only. See the <a href=\"../privacy/\">privacy policy</a>.</p>"}};
+const N={"ar": {"home": "الرجوع للصفحة الرئيسية", "pol": "السياسات", "privacy": "سياسة الخصوصية", "terms": "شروط الاستخدام", "support": "الدعم والمساعدة", "delete-data": "حذف بياناتك", "foot": "© 2026 يادوب"}, "en": {"home": "Back to home", "pol": "Policies", "privacy": "Privacy policy", "terms": "Terms of use", "support": "Help and support", "delete-data": "Delete your data", "foot": "© 2026 Yadoub"}};
+const S=["privacy", "terms", "support", "delete-data"], CUR="support";
+const st={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function setLang(l){
+  const d=D[l],n=N[l],de=document.documentElement;
+  de.lang=l;de.dir=l==='ar'?'rtl':'ltr';document.body.dir=de.dir;
+  document.title=d.t+(l==='ar'?' · يادوب':' · Yadoub');
+  document.getElementById('nm').textContent=l==='ar'?'يادوب':'Yadoub';
+  document.getElementById('home').textContent=n.home;
+  document.getElementById('t').textContent=d.t;
+  const u=document.getElementById('u');u.textContent=d.u;u.hidden=!d.u;
+  document.getElementById('b').innerHTML=d.b;
+  document.getElementById('polh').textContent=n.pol;
+  document.getElementById('pol').innerHTML=S.map(s=>`<a href="../${s}/"${s===CUR?' aria-current="page"':''}>${n[s]}</a>`).join('');
+  document.getElementById('ft').textContent=n.foot;
+  document.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.lang===l));
+  st.set('ylang',l);
+}
+document.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+const q=new URLSearchParams(location.search).get('lang');
+setLang(D[q]?q:(D[st.get('ylang')]?st.get('ylang'):'ar'));
+}
+</script>
+</body>
+</html>
