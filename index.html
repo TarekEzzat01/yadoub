@@ -25,7 +25,7 @@ body[dir=ltr]{font-family:"Manrope","IBM Plex Sans Arabic",system-ui,sans-serif}
 nav.top{flex:none;position:relative;max-width:1100px;width:100%;margin-inline:auto;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:max(16px,env(safe-area-inset-top)) max(20px,env(safe-area-inset-right)) 0 max(20px,env(safe-area-inset-left))}
 .brand{display:flex;align-items:center;gap:9px;color:var(--ink);text-decoration:none}
 .brand b{font:700 22px/1 "Readex Pro",sans-serif}
-.mark{width:36px;height:36px;border-radius:28%;background:#fff;border:1px solid var(--line);overflow:hidden;display:block;flex:none;box-shadow:0 4px 12px -6px rgba(0,0,0,.25)}
+.mark{width:38px;height:38px;display:block;flex:none}
 .mark img{width:100%;height:100%;display:block;object-fit:cover}
 .side{display:flex;align-items:center;gap:12px}
 .ico{display:grid;place-items:center;width:36px;height:36px;color:var(--ink);border-radius:10px}
@@ -129,7 +129,7 @@ body[dir=rtl] .card{direction:rtl}
 <body>
 <div class="app">
   <nav class="top" aria-label="Main">
-    <a class="brand" href="./"><span class="mark"><img src="assets/logo.png" alt="" width="36" height="36"></span><b data-t="name">يادوب</b></a>
+    <a class="brand" href="./"><span class="mark"><img src="assets/logo.png" alt="" width="38" height="38"></span><b data-t="name">يادوب</b></a>
     <div class="side">
       <a class="ico" href="#" aria-label="TikTok"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 3c.4 2.2 1.9 3.8 4.2 4v3.1c-1.5 0-2.9-.4-4.2-1.2v6.3c0 3.4-2.8 6.1-6.2 6.1S4.2 18.6 4.2 15.2s2.8-6.1 6.2-6.1c.3 0 .6 0 .9.1v3.2a3 3 0 0 0-.9-.1c-1.6 0-2.9 1.3-2.9 2.9s1.3 2.9 2.9 2.9 3-1.3 3-2.9V3z"/></svg></a>
       <div class="lang" role="group" aria-label="Language"><button type="button" data-lang="ar" aria-pressed="true">ع</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
