@@ -127,7 +127,7 @@ body[dir=rtl] .card{direction:rtl}
 
 /* header: floating pill, logo + language + menu */
 nav.top{padding-bottom:0;z-index:40}
-.pillnav{background:rgba(255,255,255,.88);backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);border:1px solid var(--line);border-radius:22px;padding:8px 10px 8px 16px;box-shadow:0 8px 24px -18px rgba(0,0,0,.3)}
+.pillnav{background:transparent;border:1px solid transparent;border-radius:22px;padding:8px 10px 8px 16px;transition:background .3s,border-color .3s,box-shadow .3s}
 body[dir=rtl] .pillnav{padding:8px 16px 8px 10px}
 .side{display:flex;align-items:center;gap:4px}
 .dd{position:relative}
