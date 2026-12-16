@@ -1,0 +1,1 @@
+ALTER TABLE `review_cards` ADD `read_at` text;

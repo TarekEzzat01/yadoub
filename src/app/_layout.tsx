@@ -109,6 +109,7 @@ function AppStack() {
         <Stack.Screen name="upcoming" />
         <Stack.Screen name="subscriptions" />
         <Stack.Screen name="settings" />
+        <Stack.Screen name="needs-answer" />
       </Stack.Protected>
       <Stack.Protected guard={onboarded && !active}>
         <Stack.Screen name="locked" options={{ gestureEnabled: false }} />

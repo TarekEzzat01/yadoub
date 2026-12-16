@@ -407,25 +407,54 @@ export function cardPriority(c: Pick<s.ReviewCard, 'type' | 'payload'>): number 
   return 2;
 }
 
-export const CARDS_PER_DAY = 3;
+// ─────────────── needs an answer (UX 1.3: no daily cap) ───────────────
+
+/** Every open question, oldest first (R7 cap removed in UX-SPEC 1.3). */
+export function listOpenCards(db: Db): s.ReviewCard[] {
+  return db.select().from(s.reviewCards).where(eq(s.reviewCards.status, 'open')).orderBy(s.reviewCards.createdAt).all();
+}
+export function unreadCardCount(db: Db): number {
+  return Number(db.select({ n: sql<number>`count(*)` }).from(s.reviewCards).where(and(eq(s.reviewCards.status, 'open'), sql`${s.reviewCards.readAt} is null`)).get()!.n);
+}
+export function markCardsRead(db: Db, ids: string[] | 'all', now: Date) {
+  const cond = ids === 'all' ? and(eq(s.reviewCards.status, 'open'), sql`${s.reviewCards.readAt} is null`) : and(inArray(s.reviewCards.id, ids.length ? ids : ['-']), sql`${s.reviewCards.readAt} is null`);
+  db.update(s.reviewCards).set({ readAt: now.toISOString() }).where(cond).run();
+}
 
 /**
- * "Needs an answer" cards for today (R7): at most 3 a day, by priority. Cards answered today
- * use up the day's budget; the rest wait for tomorrow. Marks the shown cards with today's date.
+ * "Clear all" removes the questions only. Transactions stay, counted in every total, with the
+ * category «غير مصنّف» (findable by filter). An unclear message with a known amount becomes such a
+ * transaction so nothing silently drops out of "left" (UX 1.3, AC5.2).
  */
-export function cardsForToday(db: Db, now: Date): s.ReviewCard[] {
-  const today = localYmd(now);
-  const usedToday = db
-    .select({ n: sql<number>`count(*)` })
-    .from(s.reviewCards)
-    .where(and(eq(s.reviewCards.shownOn, today), inArray(s.reviewCards.status, ['answered', 'dismissed'])))
-    .get()!.n;
-  const budget = Math.max(0, CARDS_PER_DAY - Number(usedToday));
-  const open = db.select().from(s.reviewCards).where(eq(s.reviewCards.status, 'open')).all();
-  open.sort((a, b) => cardPriority(a) - cardPriority(b) || a.createdAt.localeCompare(b.createdAt));
-  const pick = open.slice(0, budget);
-  for (const c of pick) if (c.shownOn !== today) db.update(s.reviewCards).set({ shownOn: today }).where(eq(s.reviewCards.id, c.id)).run();
-  return pick.map((c) => ({ ...c, shownOn: today }));
+export function clearAllCards(db: Db, now: Date): number {
+  const open = listOpenCards(db);
+  db.transaction((t) => {
+    for (const c of open) {
+      const p = (c.payload ?? {}) as Record<string, unknown>;
+      const txId = typeof p.transactionId === 'string' ? p.transactionId : c.type === 'bnpl_unknown' || c.type === 'bnpl_late_fee' || c.type === 'salary_check' ? c.refId : null;
+      if (txId && (c.type === 'category' || c.type === 'bnpl_unknown')) {
+        t.update(s.transactions).set({ category: 'uncategorized', needsReview: false }).where(eq(s.transactions.id, txId)).run();
+      } else if (txId) {
+        t.update(s.transactions).set({ needsReview: false }).where(eq(s.transactions.id, txId)).run();
+      }
+      if (c.type === 'unknown_tx' && typeof p.amountH === 'number' && p.amountH > 0) {
+        const raw = c.refId ? t.select().from(s.rawMessages).where(eq(s.rawMessages.id, c.refId)).get() : undefined;
+        t.insert(s.transactions).values({
+          id: newId('t_'), accountId: null, amountH: p.amountH, currency: 'SAR', amountSarH: p.amountH, direction: 'out', kind: 'purchase',
+          merchantKey: null, merchantRaw: null, merchantName: null, merchantBranch: null, category: 'uncategorized',
+          occurredAt: raw?.receivedAt ?? c.createdAt, note: null, source: 'sms', rawMessageId: c.refId ?? null, installmentId: null,
+          balanceAfterH: null, splitParentId: null, needsReview: false, autoClassified: false, createdAt: now.toISOString(),
+        }).run();
+      }
+      t.update(s.reviewCards).set({ status: 'dismissed', closedAt: now.toISOString() }).where(eq(s.reviewCards.id, c.id)).run();
+    }
+  });
+  return open.length;
+}
+
+/** A question the user already dismissed for this ref is not asked again (e.g. "was it paid?"). */
+export function wasAsked(db: Db, type: s.ReviewCard['type'], refId: string): boolean {
+  return !!db.select({ id: s.reviewCards.id }).from(s.reviewCards).where(and(eq(s.reviewCards.type, type), eq(s.reviewCards.refId, refId))).get();
 }
 
 export const CARD_IGNORE_DAYS = 7;

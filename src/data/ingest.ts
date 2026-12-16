@@ -215,6 +215,7 @@ export function runFollowUps(db: Db, today = new Date()): number {
   const plans = R.loadPlans(db, { openOnly: true });
   let n = 0;
   for (const c of paidElsewhereCandidates(plans, today)) {
+    if (R.wasAsked(db, 'bnpl_paid_elsewhere', c.installmentId)) continue;
     const plan = plans.find((p) => p.id === c.planId)!;
     const inst = plan.installments.find((i) => i.id === c.installmentId)!;
     R.addReviewCard(db, 'bnpl_paid_elsewhere', inst.id, { provider: plan.provider, planId: plan.id, merchant: plan.merchantName ?? '', dueDate: inst.dueDate, amountH: inst.amountH }, today);

@@ -8,23 +8,40 @@ const NOW = new Date('2026-12-15T12:00:00');
 const at = (min: number) => new Date(NOW.getTime() + min * 60_000);
 const opts = { llmAllowed: false, now: NOW };
 
-describe('R7: at most 3 "needs an answer" cards a day, by priority', () => {
-  it('6 unclear transactions → 3 shown; installments first', () => {
-    const db = makeTestDb();
-    for (let i = 0; i < 5; i++) R.addReviewCard(db, 'category', `m${i}`, { merchant: `SHOP ${i}` }, at(i));
-    R.addReviewCard(db, 'bnpl_unknown', 'tx-b', { provider: 'tabby', amountH: 10025 }, at(10));
-    const today = R.cardsForToday(db, NOW);
-    expect(today).toHaveLength(3);
-    expect(today[0].type).toBe('bnpl_unknown');
-  });
-
-  it('answering uses the day budget; the rest wait for tomorrow', () => {
+describe('UX 1.3: needs-answer without a cap', () => {
+  it('AC5.2: 6 unclear → 6 cards oldest first, 6 unread; mark all read keeps the cards', () => {
     const db = makeTestDb();
     for (let i = 0; i < 6; i++) R.addReviewCard(db, 'category', `m${i}`, { merchant: `SHOP ${i}` }, at(i));
-    for (const c of R.cardsForToday(db, NOW)) R.closeReviewCard(db, c.id, 'answered', NOW);
-    expect(R.cardsForToday(db, NOW)).toHaveLength(0);
-    const tomorrow = new Date(NOW.getTime() + 86400_000);
-    expect(R.cardsForToday(db, tomorrow)).toHaveLength(3);
+    expect(R.listOpenCards(db).map((c) => c.refId)).toEqual(['m0', 'm1', 'm2', 'm3', 'm4', 'm5']);
+    expect(R.unreadCardCount(db)).toBe(6);
+    R.markCardsRead(db, 'all', NOW);
+    expect(R.unreadCardCount(db)).toBe(0);
+    expect(R.listOpenCards(db)).toHaveLength(6);
+  });
+
+  it('AC5.2: clear all → questions gone, transactions stay as «غير مصنّف», "left" unchanged', async () => {
+    const db = makeTestDb();
+    for (let i = 0; i < 6; i++) {
+      await ingestMessage(db, { source: 'ios_shortcut', sender: 'SNB', body: `Purchase\nAmount: SAR ${10 + i}.00\nAt: UNKNOWN SHOP ${String.fromCharCode(65 + i)}\nCard: **1234`, receivedAt: at(i * 30) }, opts);
+    }
+    const before = R.listTransactions(db).reduce((s, t) => s + t.amountSarH, 0);
+    expect(R.listOpenCards(db).filter((c) => c.type === 'category')).toHaveLength(6);
+    R.clearAllCards(db, NOW);
+    expect(R.listOpenCards(db)).toHaveLength(0);
+    const txs = R.listTransactions(db);
+    expect(txs).toHaveLength(6);
+    expect(txs.every((t) => t.category === 'uncategorized')).toBe(true);
+    expect(txs.reduce((s, t) => s + t.amountSarH, 0)).toBe(before);
+  });
+
+  it('a cleared "was it paid?" is not asked again', () => {
+    const db = makeTestDb();
+    const plan = createPlan({ id: 'p1', instIds: (s) => `p1-${s}`, provider: 'tabby', planType: 'installments', paymentH: 10025, count: 4, paidOn: new Date('2026-11-01T12:00:00'), now: NOW });
+    R.savePlan(db, plan);
+    runFollowUps(db, new Date('2026-12-04T12:00:00'));
+    R.clearAllCards(db, NOW);
+    runFollowUps(db, new Date('2026-12-05T12:00:00'));
+    expect(R.listOpenCards(db).filter((c) => c.type === 'bnpl_paid_elsewhere')).toHaveLength(0);
   });
 
   it('AC5.4: ignored 7 days → closes, transaction marked auto-classified', async () => {

@@ -33,7 +33,7 @@ export default function Home() {
   const m = useQuery((db) => homeModel(db));
   const rw = useQuery((db) => runwayModel(db));
   const reviewMode = useQuery((db) => R.getSetting(db, R.SettingKeys.reviewMode) === '1');
-  const allCards = useQuery((db) => R.cardsForToday(db, new Date())); // R7: ≤3 a day, by priority
+  const allCards = useQuery((db) => R.listOpenCards(db)); // UX 1.3: no cap, oldest first
   const s = m.summary;
   const hour = new Date().getHours();
   const accountsById = new Map(m.accounts.map((a) => [a.id, a]));

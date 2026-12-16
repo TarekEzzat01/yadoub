@@ -135,6 +135,8 @@ export const reviewCards = sqliteTable('review_cards', {
   createdAt: text('created_at').notNull(),
   /** Local day (YYYY-MM-DD) the card was last shown — R7 allows 3 cards a day. */
   shownOn: text('shown_on'),
+  /** UX 1.3: read / unread. */
+  readAt: text('read_at'),
   closedAt: text('closed_at'),
 }, (t) => [index('review_status').on(t.status)]);
 

@@ -6,6 +6,8 @@ import { spring } from '../design/motion';
 import { ReviewCardView } from './ReviewCard';
 import type { ReviewCard } from '../data/schema';
 import { t, tr } from '../i18n';
+import { router } from 'expo-router';
+import { PressableScale } from './PressableScale';
 
 /**
  * "Needs an answer" as a deck: one question in front, the edge of the next one behind it.
@@ -19,11 +21,13 @@ export function ReviewDeck({ cards, total }: { cards: ReviewCard[]; total: numbe
     <View>
       <Row style={{ justifyContent: 'space-between', marginBottom: space.sm }}>
         <Text variant="headline">{t('home.needsAnswer')}</Text>
-        <View style={styles.count}>
-          <Text variant="micro" tone="alertInk">
-            {tr({ ar: `${total} أسئلة`, en: `${total} questions` })}
-          </Text>
-        </View>
+        {total > 1 ? (
+          <PressableScale onPress={() => router.push('/needs-answer')} accessibilityRole="link" style={styles.count} hitSlop={12}>
+            <Text variant="micro" tone="alertInk">
+              {tr({ ar: `+${total - 1} · الكل`, en: `+${total - 1} · All` })}
+            </Text>
+          </PressableScale>
+        ) : null}
       </Row>
       <View style={{ paddingBottom: behind * 6 }}>
         {behind >= 2 ? <View style={[styles.edge, { bottom: 0, marginHorizontal: space.xl }]} /> : null}
