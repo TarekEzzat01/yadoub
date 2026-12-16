@@ -45,7 +45,8 @@ export const SettingKeys = {
   /** ISO time of the last "delete everything": queued captures from before it are dropped. */
   captureResetAt: 'capture_reset_at',
   pendingServerDelete: 'pending_server_delete',
-  reviewMode: 'review_mode', // '1' after the App Review code
+  reviewMode: 'review_mode',
+  setupStage: 'setup_stage', // 'example' (example home + gate) | 'setup' (in the setup sheet) | 'done' // '1' after the App Review code
   appLock: 'app_lock', // '1' = Face ID / passcode on open (X1)
   salarySource: 'salary_source',
   firstAutoTracked: 'first_auto_tracked',
@@ -568,6 +569,18 @@ export function lastCapture(db: Db): s.RawMessage | undefined {
 }
 export function countCapturesSince(db: Db, sinceIso: string): number {
   return Number(db.select({ n: sql<number>`count(*)` }).from(s.rawMessages).where(and(sql`${s.rawMessages.source} != 'manual_test'`, gte(s.rawMessages.receivedAt, sinceIso))).get()!.n);
+}
+
+/**
+ * UX 1.3: the example home is filled with fictional data through the real pipeline. Starting the
+ * setup removes ALL of it ("after «جرّب» there is no example number"); consents, language,
+ * calendar and the entitlement cache stay.
+ */
+export function clearExampleData(db: Db) {
+  const keep = new Set<string>([SettingKeys.lang, SettingKeys.calendar, SettingKeys.entitlementCache, 'consent_privacy', 'consent_offers', 'consent_ai', 'consent_notification_access', SettingKeys.appLock, SettingKeys.installmentReminders]);
+  const kept = db.select().from(s.settings).all().filter((r) => keep.has(r.key));
+  wipeAll(db);
+  for (const r of kept) setSetting(db, r.key, r.value);
 }
 
 /** Account deletion: wipe every local table. */

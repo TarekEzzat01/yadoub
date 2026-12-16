@@ -1,23 +1,58 @@
+import { useState } from 'react';
+import { View, StyleSheet } from 'react-native';
 import { router } from 'expo-router';
+import { Text, Row, Stack, Chip } from '../../design/ui';
+import { colors, space, radius } from '../../design/tokens';
 import { tr } from '../../i18n';
-import { useQuery } from '../../data/store';
+import { useData, useQuery } from '../../data/store';
 import * as R from '../../data/repo';
 import { OnboardingShell } from '../../components/OnboardingShell';
 import { BankPicker } from '../../components/BankPicker';
 
-/** Step 3: which banks to listen to (Android allowlist + iOS Shortcut filter). */
+/** Setup 1/5: banks + a mandatory AI choice (UX 1.3, Apple 5.1.2). */
 export default function Banks() {
+  const { mutate } = useData();
   const n = useQuery((db) => (JSON.parse(R.getSetting(db, R.SettingKeys.banks) ?? '[]') as string[]).length);
+  const ai = useQuery((db) => R.getConsent(db, 'ai'));
+  const [choice, setChoice] = useState<boolean | null>(ai ? ai.granted : null);
+  const choose = (v: boolean) => {
+    setChoice(v);
+    mutate((db) => R.setConsent(db, 'ai', v, new Date()));
+  };
+  const ready = n > 0 && choice !== null;
   return (
     <OnboardingShell
-      step={3}
+      step={1}
+      of={5}
       title={tr({ ar: 'بنوكك إيه؟', en: 'Which banks do you use?' })}
-      body={tr({ ar: 'بنسمع بس للبنوك اللي تختارها.', en: 'We only listen to the banks you pick.' })}
-      cta={n ? tr({ ar: `كمّل (${n})`, en: `Continue (${n})` }) : tr({ ar: 'اختار بنك واحد على الأقل', en: 'Pick at least one' })}
-      ctaDisabled={!n}
-      onCta={() => router.push('/onboarding/capture')}
+      body={tr({ ar: 'بنسمع بس للبنوك اللي تختارها. رسايلك بتتقري على موبايلك ومابتطلعش منه.', en: 'We only listen to the banks you pick. Messages are read on your phone and never leave it.' })}
+      cta={!n ? tr({ ar: 'اختار بنك واحد على الأقل', en: 'Pick at least one' }) : choice === null ? tr({ ar: 'اختار تحت: موافق ولا لأ', en: 'Choose below: yes or no' }) : tr({ ar: `التالي (${n})`, en: `Next (${n})` })}
+      ctaDisabled={!ready}
+      onCta={() => {
+        mutate((db) => R.setConsent(db, 'privacy', true, new Date()));
+        router.push('/onboarding/capture');
+      }}
     >
       <BankPicker />
+      <View style={styles.box}>
+        <Stack gap={space.sm}>
+          <Text variant="bodyStrong">{tr({ ar: 'نفهم الرسايل الغامضة بالذكاء الاصطناعي؟', en: 'Read unclear messages with AI?' })}</Text>
+          <Text variant="footnote" tone="secondary">
+            {tr({
+              ar: 'لو رسالة مش واضحة، بنشيل منها رقم الكارت والرصيد والـ IBAN والأسامي والموبايل، وبنبعت الباقي لخدمة خارجية (Anthropic) تفهمها، ومابيتحفظش. لو لأ، هنسألك إنت. تقدر تغيّر رأيك من الإعدادات.',
+              en: 'If a message is unclear we remove card numbers, balances, IBANs, names and phone numbers and send the rest to an outside service (Anthropic). Nothing is stored. If not, we ask you instead. Change it anytime in Settings.',
+            })}
+          </Text>
+          <Row gap={space.sm}>
+            <Chip label={tr({ ar: 'موافق', en: 'Yes' })} selected={choice === true} onPress={() => choose(true)} />
+            <Chip label={tr({ ar: 'لأ، اسألني', en: 'No, ask me' })} selected={choice === false} onPress={() => choose(false)} />
+          </Row>
+        </Stack>
+      </View>
     </OnboardingShell>
   );
 }
+
+const styles = StyleSheet.create({
+  box: { padding: space.lg, borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: colors.surfaceMuted },
+});

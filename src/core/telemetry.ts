@@ -5,7 +5,7 @@
 
 /** Every event the app may send, with the only properties it may carry. */
 export interface AnalyticsEvents {
-  onboarding_step: { step: 'welcome' | 'subscribe' | 'privacy' | 'banks' | 'capture' | 'salary' | 'done' };
+  onboarding_step: { step: 'welcome' | 'subscribe' | 'example' | 'banks' | 'capture' | 'salary' | 'notify' | 'try' | 'done' };
   test_capture_result: { ok: boolean; reason?: 'timeout' | 'not_parsed' };
   first_auto_txn: Record<string, never>;
   needs_answer_shown: { type: string };

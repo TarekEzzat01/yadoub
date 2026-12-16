@@ -17,46 +17,18 @@ import { track } from '../../services/analytics';
 import { useData } from '../../data/store';
 import * as R from '../../data/repo';
 
-/** ⚠️ FICTIONAL sample used by the "try it" button. */
-const SAMPLE = 'شراء عبر نقاط البيع\nبطاقة: 0000;مدى\nمبلغ: SAR 1.00\nلدى: YADOUB TEST';
 const SHORTCUT_URL = process.env.EXPO_PUBLIC_SHORTCUT_URL ?? 'shortcuts://';
 
-type TestState = 'idle' | 'running' | 'ok' | 'fail';
 
 export default function CaptureSetup() {
   const { mutate } = useData();
   const isAndroid = Platform.OS === 'android';
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [step, setStep] = useState(isAndroid ? 0 : 1);
-  const [test, setTest] = useState<TestState>('idle');
-  const [result, setResult] = useState('');
 
   useEffect(() => {
     Capture.isEnabled().then(setEnabled);
   }, []);
-
-  const runTest = async () => {
-    setTest('running');
-    try {
-      // Goes through the native queue (App Group / listener) when the module is linked, then the real pipeline.
-      await Capture.enqueueTest(SAMPLE);
-      const queued = await Capture.drain();
-      // Verifies delivery (native queue → JS) and parsing, without writing anything to the user's data.
-      let recorded = false;
-      for (const q of queued) {
-        const r = parseMessage({ body: q.body, sender: q.sender, receivedAt: new Date(q.receivedAt) });
-        if (r.status === 'parsed') {
-          setResult(`${r.tx.merchantRaw ?? ''} · ${formatAmount(r.tx.amount)} ${tr({ ar: 'ر.س', en: 'SAR' })}`);
-          recorded = true;
-        }
-      }
-      setTest(recorded ? 'ok' : 'fail');
-      track('test_capture_result', recorded ? { ok: true } : { ok: false, reason: 'not_parsed' });
-      if (recorded) haptic.success();
-    } catch {
-      setTest('fail');
-    }
-  };
 
   const iosSteps = [
     { ar: 'ضيف الشورت كات الجاهز', en: 'Add the ready-made Shortcut' },
@@ -66,6 +38,8 @@ export default function CaptureSetup() {
 
   return (
     <OnboardingShell
+      step={2}
+      of={5}
       eyebrow={tr({ ar: 'آخر خطوة مهمة', en: 'One important step' })}
       title={tr({ ar: 'خلّي موبايلك يسجّل مصاريفك لوحده', en: 'Let your phone log spending for you' })}
       body={
@@ -73,7 +47,7 @@ export default function CaptureSetup() {
           ? tr({ ar: 'محتاجين نقرا إشعارات بنوكك وتابي وتمارا بس، عشان نسجل العملية أول ما تحصل.', en: 'We need to read notifications from your banks, Tabby and Tamara only, to log each payment as it happens.' })
           : tr({ ar: 'شورت كات أبل بيبعت رسالة البنك للتطبيق والتطبيق مش مفتوح. أقل من دقيقة.', en: 'An Apple Shortcut hands each bank SMS to the app in the background. Under a minute.' })
       }
-      cta={test === 'ok' ? tr({ ar: 'كمّل', en: 'Continue' }) : tr({ ar: 'كمّل من غير تجربة', en: 'Continue without testing' })}
+      cta={tr({ ar: 'التالي', en: 'Next' })}
       onCta={() => router.push('/onboarding/salary')}
     >
       {isAndroid ? (
@@ -129,30 +103,6 @@ export default function CaptureSetup() {
         </View>
       )}
 
-      {/* Try it */}
-      <View style={[styles.test, test === 'ok' && { borderColor: colors.accent, backgroundColor: colors.accentSoft }, test === 'fail' && { borderColor: colors.alert, backgroundColor: colors.alertSoft }]}>
-        {test === 'ok' ? (
-          <Animated.View entering={FadeIn.duration(duration.base)} style={{ alignItems: 'center', gap: space.sm }}>
-            <Animated.View entering={ZoomIn.springify().damping(spring.card.damping)} style={styles.okIcon}>
-              <Icon name="check" size={26} color={colors.onAccent} strokeWidth={2.6} />
-            </Animated.View>
-            <Text variant="headline">{tr({ ar: 'اشتغل! الرسالة اتسجلت لوحدها', en: 'It works! The message was logged' })}</Text>
-            <Text variant="footnote" tone="secondary">
-              {result}
-            </Text>
-          </Animated.View>
-        ) : (
-          <Stack gap={space.sm}>
-            <Text variant="calloutStrong">{tr({ ar: 'جرّب قبل ما تكمّل', en: 'Try it before you continue' })}</Text>
-            <Text variant="footnote" tone="secondary">
-              {test === 'fail'
-                ? tr({ ar: 'الرسالة ماوصلتش. اتأكد من الخطوات اللي فوق وجرّب تاني.', en: "The message didn't arrive. Check the steps above and try again." })
-                : tr({ ar: 'هنبعت رسالة تجريبية بـ 1 ريال ونتأكد إنها اتسجلت. مش هتتحسب في مصاريفك.', en: "We'll send a SAR 1 test message and check it was logged. It won't count." })}
-            </Text>
-            <Button label={test === 'running' ? tr({ ar: 'بنجرّب…', en: 'Testing…' }) : tr({ ar: 'جرّب: ابعتلي رسالة تجريبية', en: 'Try: send me a test message' })} kind="secondary" onPress={runTest} disabled={test === 'running'} />
-          </Stack>
-        )}
-      </View>
     </OnboardingShell>
   );
 }

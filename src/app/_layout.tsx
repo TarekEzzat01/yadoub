@@ -83,7 +83,8 @@ function AppStack() {
   const { state, isActiveNow } = useEntitlement();
   useCaptureSync(isActiveNow); // keeps recording even while locked (AC10.5)
   useNotificationSync();
-  const onboarded = useQuery((d) => DEMO || R.getSetting(d, R.SettingKeys.onboarded) === '1');
+  // UX 1.3: after subscribing, the example home (+ gate) is reachable before setup is finished.
+  const onboarded = useQuery((d) => DEMO || R.getSetting(d, R.SettingKeys.onboarded) === '1' || R.getSetting(d, R.SettingKeys.setupStage) === 'example');
 
   // Remember the last known status so a slow/offline store check never flashes the wrong screen.
   useEffect(() => {

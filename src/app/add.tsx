@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, StyleSheet, TextInput, ScrollView } from 'react-native';
+import { View, StyleSheet, TextInput, ScrollView, Platform } from 'react-native';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Text, Row, Stack, Button } from '../design/ui';
@@ -154,7 +154,8 @@ const styles = StyleSheet.create({
   amount: { fontFamily: font.bold, fontSize: 56, lineHeight: 68, writingDirection: 'ltr', letterSpacing: -1 },
   input: { minHeight: 48, borderRadius: radius.md, backgroundColor: colors.surfaceMuted, paddingHorizontal: space.md, fontFamily: font.regular, fontSize: 16, color: colors.text },
   catChip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 38, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border },
-  pad: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, direction: 'ltr' },
+  // Keypad digits read 1-2-3 left to right in both languages. Native: Yoga `direction`; web: no such style key.
+  pad: { flexWrap: 'wrap', gap: space.sm, ...(Platform.OS === 'web' ? { flexDirection: isRTL() ? 'row-reverse' : 'row' } : { flexDirection: 'row', direction: 'ltr' }) },
   key: { width: '31%', flexGrow: 1, height: 56, borderRadius: radius.lg, borderCurve: 'continuous', backgroundColor: colors.surfaceMuted, alignItems: 'center', justifyContent: 'center' },
   keyText: { fontFamily: font.semibold, fontSize: 24, color: colors.text },
 });
