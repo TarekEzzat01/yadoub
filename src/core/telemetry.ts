@@ -18,6 +18,7 @@ export interface AnalyticsEvents {
   trial_reminder_shown: Record<string, never>;
   subscription_lapsed: Record<string, never>;
   locked_open: Record<string, never>;
+  subscription_cancel_reason: { reason: 'price' | 'not_using' | 'inaccurate' | 'alternative' | 'other' };
   capture_stalled_detected: { platform: 'ios' | 'android'; cause: 'permission' | 'no_messages' };
   data_deleted: { server: 'deleted' | 'none' | 'pending' };
   /** AC5.5 quality metric as a bucket, never an amount. */

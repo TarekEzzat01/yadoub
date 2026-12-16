@@ -52,7 +52,8 @@ export const SettingKeys = {
   installmentReminders: 'installment_reminders', // '1' (default) | '0'
   travelUntil: 'travel_until', // ISO: stalled-capture checks paused (AC11.5) // canonical payer of the last salary deposit (B4)
   entitlementCache: 'entitlement_cache', // last known 'active' | 'locked'
-  trialCardDismissedFor: 'trial_card_dismissed_for', // expiresAt of the trial the card was closed for
+  trialCardDismissedFor: 'trial_card_dismissed_for',
+  cancelCardShownFor: 'cancel_card_shown_for', // expiresAt of the cancelled period the card was closed for // expiresAt of the trial the card was closed for
 } as const;
 
 // ─────────────── FX (journey 8) ───────────────
