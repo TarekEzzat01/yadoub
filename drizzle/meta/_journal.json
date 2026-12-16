@@ -29,6 +29,13 @@
       "when": 1797454454030,
       "tag": "0003_needs_answer_read",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1797454606095,
+      "tag": "0004_external_transfers",
+      "breakpoints": true
     }
   ]
 }

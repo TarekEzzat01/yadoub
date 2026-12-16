@@ -29,7 +29,6 @@ export default function Settings() {
   const s = useQuery((db) => ({
     salaryDay: R.getNumber(db, R.SettingKeys.salaryDay),
     salaryH: R.getNumber(db, R.SettingKeys.salaryH),
-    egp: R.getSetting(db, R.SettingKeys.egpRate),
     banks: JSON.parse(R.getSetting(db, R.SettingKeys.banks) ?? '[]') as BankCode[],
     offers: R.offersAllowed(db),
     ai: R.aiAllowed(db),
@@ -98,8 +97,8 @@ export default function Settings() {
               <Switch value={hijri} onValueChange={toggleHijri} />
             </Host>
           }
+          last
         />
-        <SettingRow icon="send" label={tr({ ar: 'سعر الجنيه', en: 'EGP rate' })} sub={tr({ ar: 'للتحويلات لمصر', en: 'For transfers to Egypt' })} value={s.egp ? `1 ر.س = ${s.egp} ج.م` : tr({ ar: 'حدده', en: 'Set it' })} onPress={() => router.push('/settings/salary')} last />
       </Section>
 
       <Section title={tr({ ar: 'التنبيهات', en: 'Reminders' })} footer={tr({ ar: 'الساعة 7 بالليل قبل ميعاد القسط بيوم. التنبيهات على موبايلك بس.', en: 'At 7 pm the day before an installment is due. Reminders live on your phone only.' })}>

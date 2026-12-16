@@ -4,6 +4,7 @@ import * as s from './schema';
 import { markPaidElsewhere, type Plan, type PlanInst } from '../core/bnpl/engine';
 import type { BankCode } from '../core/types';
 import { MERCHANTS, merchantIdentity, merchantKey, normalizeMerchant } from '../core/categorize';
+import type { FxCache } from '../core/remittance';
 
 export type Db = BaseSQLiteDatabase<'sync', any, typeof s>;
 
@@ -31,7 +32,9 @@ export const SettingKeys = {
   salaryDay: 'salary_day',
   salaryH: 'salary_h',
   calendar: 'calendar', // 'gregorian' | 'hijri'
-  egpRate: 'egp_rate', // EGP per 1 SAR
+  egpRate: 'egp_rate', // deprecated (pre-1.3 manual EGP rate)
+  fxCache: 'fx_cache', // JSON FxCache: daily SAR rates from our server (journey 8)
+  remittanceTracking: 'remittance_tracking', // 'yes' | 'no' after the first-transfer question
   onboarded: 'onboarded',
   banks: 'banks', // JSON BankCode[]
   autoCapturedTotal: 'auto_captured_total',
@@ -51,6 +54,27 @@ export const SettingKeys = {
   entitlementCache: 'entitlement_cache', // last known 'active' | 'locked'
   trialCardDismissedFor: 'trial_card_dismissed_for', // expiresAt of the trial the card was closed for
 } as const;
+
+// ─────────────── FX (journey 8) ───────────────
+export function remittanceDetails(db: Db, txIds: string[]) {
+  if (!txIds.length) return new Map<string, Omit<s.Remittance, 'transactionId' | 'egpH'>>();
+  const rows = db.select().from(s.remittances).where(inArray(s.remittances.transactionId, txIds)).all();
+  return new Map(rows.map((r) => [r.transactionId, { country: r.country, currency: r.currency, foreignMinor: r.foreignMinor, rate: r.rate, rateDate: r.rateDate, feeH: r.feeH }]));
+}
+export function getFxCache(db: Db): FxCache | null {
+  const v = getSetting(db, SettingKeys.fxCache);
+  if (!v) return null;
+  try { return JSON.parse(v) as FxCache; } catch { return null; }
+}
+export function setFxCache(db: Db, c: FxCache) {
+  setSetting(db, SettingKeys.fxCache, JSON.stringify(c));
+}
+
+/** "Don't track" → external transfers are recorded as ordinary transfers (AC8.5). */
+export function setRemittanceTracking(db: Db, on: boolean) {
+  setSetting(db, SettingKeys.remittanceTracking, on ? 'yes' : 'no');
+  if (!on) db.update(s.transactions).set({ category: 'transfers' }).where(eq(s.transactions.kind, 'remittance')).run();
+}
 
 // ─────────────── consents ───────────────
 export const CONSENT_VERSIONS = { privacy: '2026-12-14', offers: '2026-12-14', ai: '2026-12-15', notification_access: '2026-12-15' } as const;

@@ -1,6 +1,7 @@
 import { normalizeDigits, parseAmount, type Halalas } from '../money';
 import type { BankCode, ParseResult, ParsedTx, TxKind, Direction, BnplProvider } from '../types';
 import { BANKS, bankFromSender, isFinancialInstitution } from './banks';
+import { detectCountry, looksExternal } from '../remittance';
 
 /**
  * Rule-based parser for Saudi bank SMS / notifications.
@@ -40,13 +41,13 @@ const KIND_RULES: { kind: TxKind; direction: Direction; re: RegExp }[] = [
   { kind: 'remittance', direction: 'out', re: /(حوالة دولية|حوالة خارجية|تحويل دولي|حوالة سريعة صادرة|international transfer|remittance|western union|ويسترن يونيون)/i },
   { kind: 'card_payment', direction: 'out', re: /(سداد بطاقة|سداد البطاقة الائتمانية|credit card payment|card payment received)/i },
   { kind: 'atm', direction: 'out', re: /(سحب نقدي|سحب صراف|صراف آلي|atm withdrawal|cash withdrawal|سحب)/i },
-  { kind: 'fee', direction: 'out', re: /(رسوم|عمولة|fees?\b|charges?\b|ضريبة القيمة المضافة على الرسوم)/i },
+  // A labelled fee line ("رسوم: 15") inside a transfer message is the fee OF that transfer, not a fee transaction.
+  { kind: 'fee', direction: 'out', re: /(رسوم(?!\s*(?:التحويل)?\s*[:：])|عمولة(?!\s*[:：])|fees?\b(?!\s*[:：])|charges?\b(?!\s*[:：])|ضريبة القيمة المضافة على الرسوم)/i },
   { kind: 'transfer_in', direction: 'in', re: /(حوالة واردة|تحويل وارد|حوالة محلية واردة|incoming transfer|transfer received|إيداع|ايداع|deposit|credited to your|received from)/i },
   { kind: 'transfer_out', direction: 'out', re: /(حوالة صادرة|تحويل صادر|حوالة محلية صادرة|حوالة داخلية|outgoing transfer|transfer sent|transferred to|internal transfer|تحويل بين حساباتك|حوالة فورية|سريع)/i },
   { kind: 'purchase', direction: 'out', re: /(شراء|مشتريات|نقاط البيع|سداد فاتورة|سداد|مدفوعات|purchase|pos\b|e-?commerce|online|apple pay|mada pay|paid|payment to|debited|خصم)/i },
 ];
 
-const REMIT_COUNTRY = /(مصر|egypt|الهند|india|باكستان|pakistan|الفلبين|philippines|السودان|sudan|الأردن|jordan|اليمن|yemen)/i;
 
 // ---------- field labels ----------
 const L_AMOUNT = '(?:المبلغ|مبلغ|بمبلغ|بقيمة|قيمة|القيمة|amount|amt|for|of)';
@@ -250,9 +251,13 @@ export function parseMessage({ body, sender, bankHint, receivedAt = new Date() }
     merchant = { name: bnpl.toUpperCase() };
   }
 
+  // Journey 8: a transfer out to a foreign country / currency / non-Saudi IBAN is an external transfer.
+  if (kind === 'transfer_out' && looksExternal(s)) kind = tx.kind = 'remittance';
   if (kind === 'remittance') {
-    const c = REMIT_COUNTRY.exec(s);
-    if (c) tx.remittanceCountry = /مصر|egypt/i.test(c[1]) ? 'EG' : c[1];
+    const c = detectCountry(s);
+    if (c) tx.remittanceCountry = c.code;
+    const fee = findAmountAfter('(?:رسوم التحويل|رسوم|العمولة|عمولة|fees?|charges?)', s);
+    if (fee && fee.amount < tx.amount) tx.feeH = fee.amount;
   }
 
   // Rule: a bank / wallet is never a merchant.

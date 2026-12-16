@@ -121,7 +121,7 @@ export function categorize(input: CategorizeInput, userRules: UserRules = new Ma
     case 'bnpl':
       return { category: 'installments', source: 'kind', merchantKey: mk };
     case 'remittance':
-      return { category: input.remittanceCountry === 'EG' ? 'remittance_eg' : 'transfers', source: 'kind', merchantKey: mk };
+      return { category: 'external_transfer', source: 'kind', merchantKey: mk };
     case 'atm':
       return { category: 'cash', source: 'kind', merchantKey: mk };
     case 'fee':

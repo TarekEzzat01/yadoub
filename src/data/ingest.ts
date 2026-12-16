@@ -3,6 +3,7 @@ import { bankFromPackage } from '../core/parser/banks';
 import { sanitizeForLLM, looksSensitive } from '../core/sanitize';
 import { categorize, lookupMerchant, merchantKey } from '../core/categorize';
 import { looksLikeSalary } from '../core/budget';
+import { COUNTRY_BY_CODE, foreignAmount, rateFor } from '../core/remittance';
 import { matchPayment, applyMatch, applyRefund, paidElsewhereCandidates } from '../core/bnpl/engine';
 import { fromSar } from '../core/money';
 import type { ParsedTx, BankCode } from '../core/types';
@@ -123,7 +124,9 @@ async function processRaw(db: Db, rawId: string, msg: IncomingMessage, opts: Ing
     }
   }
 
-  const decision = categorize({ kind: tx.kind, merchantRaw: tx.merchantRaw, remittanceCountry: tx.remittanceCountry, llmCategory }, R.getUserRules(db));
+  let decision = categorize({ kind: tx.kind, merchantRaw: tx.merchantRaw, remittanceCountry: tx.remittanceCountry, llmCategory }, R.getUserRules(db));
+  // User said "don't track external transfers" → plain transfer (AC8.5).
+  if (tx.kind === 'remittance' && R.getSetting(db, R.SettingKeys.remittanceTracking) === 'no') decision = { ...decision, category: 'transfers' };
   const merchant = tx.direction === 'out' && !tx.bnpl ? R.resolveMerchant(db, tx.merchantRaw, tx.merchantBranch, now) : null;
   const txId = R.newId('t_');
   R.insertTransaction(db, {
@@ -158,8 +161,22 @@ async function processRaw(db: Db, rawId: string, msg: IncomingMessage, opts: Ing
   }
 
   if (tx.kind === 'remittance') {
-    const rate = R.getNumber(db, R.SettingKeys.egpRate);
-    db.insert(remittances).values({ transactionId: txId, egpH: rate ? Math.round(amountSarH * rate) : null, rate: rate ?? null }).run();
+    // Journey 8: the day's rate (or the last known one) is stored with the transfer; none → "—".
+    const country = tx.remittanceCountry ? COUNTRY_BY_CODE[tx.remittanceCountry] : null;
+    const fx = country ? rateFor(R.getFxCache(db), country.currency) : null;
+    db.insert(remittances).values({
+      transactionId: txId,
+      country: country?.code ?? null,
+      currency: country?.currency ?? null,
+      rate: fx?.rate ?? null,
+      rateDate: fx?.date ?? null,
+      foreignMinor: fx ? foreignAmount(amountSarH, fx.rate) : null,
+      feeH: tx.feeH ?? null,
+    }).run();
+    // First external transfer: ask once whether to track them (journey 8, step 2).
+    if (!R.getSetting(db, R.SettingKeys.remittanceTracking) && !R.wasAsked(db, 'remittance_track', 'first')) {
+      R.addReviewCard(db, 'remittance_track', 'first', { kind: 'remittance', transactionId: txId }, now);
+    }
   }
 
   // Subscriptions: known recurring merchants get a one-tap suggestion.

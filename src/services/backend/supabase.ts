@@ -4,6 +4,7 @@ import { Platform } from 'react-native';
 import type { BackendClient } from './types';
 import { BackendNotConfigured } from './types';
 import type { LlmTx } from '../llm/types';
+import type { FxCache } from '../../core/remittance';
 
 const URL_ = process.env.EXPO_PUBLIC_SUPABASE_URL;
 const ANON = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY; // publishable key: safe in the app, RLS protects data
@@ -57,6 +58,13 @@ export class SupabaseBackend implements BackendClient {
   async currentUserId() {
     if (!this.sb) return null;
     return (await this.sb.auth.getUser()).data.user?.id ?? null;
+  }
+
+  async fetchFx(): Promise<FxCache | null> {
+    if (!this.sb) return null;
+    const { data, error } = await this.sb.functions.invoke<{ date: string | null; rates: Record<string, number> | null }>('fx', { method: 'GET' });
+    if (error || !data?.date || !data.rates) return null;
+    return { date: data.date, rates: data.rates };
   }
 
   async classify(sanitizedText: string): Promise<LlmTx | null> {

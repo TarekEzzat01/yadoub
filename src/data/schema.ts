@@ -142,8 +142,15 @@ export const reviewCards = sqliteTable('review_cards', {
 
 export const remittances = sqliteTable('remittances', {
   transactionId: text('transaction_id').primaryKey().references(() => transactions.id, { onDelete: 'cascade' }),
+  /** @deprecated pre-1.3 (Egypt only). Kept for old rows. */
   egpH: integer('egp_h'),
+  /** 1 SAR = rate × currency, saved on the day of the transfer; later updates never change it (AC8.4). */
   rate: real('rate'),
+  country: text('country'), // ISO 3166 alpha-2, null = unknown
+  currency: text('currency'),
+  foreignMinor: integer('foreign_minor'), // received amount ×100 in `currency`
+  rateDate: text('rate_date'),
+  feeH: integer('fee_h'),
 });
 
 export const settings = sqliteTable('settings', {
@@ -159,4 +166,5 @@ export type Installment = typeof installments.$inferSelect;
 export type ReviewCard = typeof reviewCards.$inferSelect;
 export type RawMessage = typeof rawMessages.$inferSelect;
 export type Merchant = typeof merchants.$inferSelect;
+export type Remittance = typeof remittances.$inferSelect;
 export type Subscription = typeof subscriptions.$inferSelect;

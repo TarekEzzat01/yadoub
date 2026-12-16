@@ -82,14 +82,15 @@ export function debtsModel(db: Db, today = new Date()) {
 
 export function insightsModel(db: Db, today = new Date()) {
   const { salaryDay } = salarySettings(db);
-  const cur = currentCycle(today, salaryDay);
+  const cur = activeCycle(db, today);
   const prev = currentCycle(new Date(cur.start.getTime() - 86400_000), salaryDay);
   const sumBy = (from: Date, to: Date) => {
     const rows = R.listTransactions(db, { from: from.toISOString(), to: to.toISOString(), limit: 10000 });
     const map = new Map<string, number>();
     let total = 0;
     for (const r of rows) {
-      if (r.direction === 'out' && SPEND_KINDS.has(r.kind as TxKind)) {
+      // 4b: «الصرف» excludes external transfers (they still reduce "left").
+      if (r.direction === 'out' && SPEND_KINDS.has(r.kind as TxKind) && r.kind !== 'remittance') {
         map.set(r.category, (map.get(r.category) ?? 0) + r.amountSarH);
         total += r.amountSarH;
       }
@@ -196,4 +197,21 @@ export function upcomingModel(db: Db, month: Date) {
   }
   items.sort((x, y) => x.date.localeCompare(y.date));
   return { from, items };
+}
+
+/** Journey 8: «حوالات خارجية» — month/year totals in SAR, each with the received amount at its saved rate. */
+export function externalTransfersModel(db: Db, today = new Date()) {
+  const yearStart = new Date(today.getFullYear(), 0, 1);
+  const monthStart = new Date(today.getFullYear(), today.getMonth(), 1);
+  const txs = R.listTransactions(db, { from: yearStart.toISOString(), limit: 5000 }).filter((t) => t.kind === 'remittance' && t.direction === 'out' && t.category === 'external_transfer');
+  const extra = R.remittanceDetails(db, txs.map((t) => t.id));
+  const items = txs.map((t) => ({ tx: t, ...(extra.get(t.id) ?? { country: null, currency: null, foreignMinor: null, rate: null, rateDate: null, feeH: null }) }));
+  const monthItems = items.filter((i) => new Date(i.tx.occurredAt) >= monthStart);
+  return {
+    visible: items.length > 0 || R.listTransactions(db, { limit: 1, category: 'external_transfer' }).length > 0, // AC8.3: hidden before the first transfer
+    monthH: monthItems.reduce((s, i) => s + i.tx.amountSarH, 0),
+    yearH: items.reduce((s, i) => s + i.tx.amountSarH, 0),
+    monthFeesH: monthItems.reduce((s, i) => s + (i.feeH ?? 0), 0),
+    recent: items.slice(0, 5),
+  };
 }

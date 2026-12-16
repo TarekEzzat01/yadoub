@@ -24,7 +24,8 @@ export const CATEGORIES: Category[] = [
   { key: 'subscriptions', ar: 'اشتراكات', en: 'Subscriptions', icon: 'repeat', color: 'cat.subscriptions', kind: 'spend' },
   { key: 'housing', ar: 'سكن', en: 'Housing', icon: 'home', color: 'cat.housing', kind: 'spend' },
   { key: 'residency', ar: 'إقامة وتأشيرة', en: 'Iqama & visa', icon: 'id', color: 'cat.residency', kind: 'spend' },
-  { key: 'remittance_eg', ar: 'تحويل لمصر', en: 'Sent to Egypt', icon: 'send', color: 'cat.remittance', kind: 'spend' },
+  /** Journey 8 (UX 1.3): any country. Deducted from "left", excluded from spending analysis. */
+  { key: 'external_transfer', ar: 'حوالة خارجية', en: 'External transfer', icon: 'send', color: 'cat.remittance', kind: 'transfer' },
   { key: 'installments', ar: 'أقساط تابي وتمارا', en: 'Tabby & Tamara', icon: 'calendar', color: 'cat.installments', kind: 'debt' },
   { key: 'education', ar: 'تعليم', en: 'Education', icon: 'book', color: 'cat.education', kind: 'spend' },
   { key: 'entertainment', ar: 'ترفيه', en: 'Entertainment', icon: 'ticket', color: 'cat.entertainment', kind: 'spend' },

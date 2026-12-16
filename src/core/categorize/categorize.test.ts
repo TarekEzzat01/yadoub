@@ -20,7 +20,7 @@ describe('categorize', () => {
   });
 
   it('maps kinds: remittance to Egypt, bnpl, salary, atm', () => {
-    expect(categorize({ kind: 'remittance', remittanceCountry: 'EG' }).category).toBe('remittance_eg');
+    expect(categorize({ kind: 'remittance', remittanceCountry: 'EG' }).category).toBe('external_transfer');
     expect(categorize({ kind: 'bnpl', merchantRaw: 'TABBY' }).category).toBe('installments');
     expect(categorize({ kind: 'salary' }).category).toBe('income');
     expect(categorize({ kind: 'atm' }).category).toBe('cash');

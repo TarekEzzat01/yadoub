@@ -133,6 +133,20 @@ export function ReviewCardView({ card }: { card: Card_ }) {
         </>
       );
       break;
+    case 'remittance_track':
+      body = (
+        <>
+          <Text variant="calloutStrong">{tr({ ar: 'شكلك بتبعت حوالات للخارج. نتابعها؟', en: 'Looks like you send money abroad. Track it?' })}</Text>
+          <Text variant="footnote" tone="secondary">
+            {tr({ ar: 'هنعرضلك مجموع الشهر والسنة، والمبلغ بعملة البلد بسعر يومه. الحوالات بتتخصم من «باقي لك» ومش بتدخل في تحليل الصرف.', en: 'We show monthly and yearly totals and the amount in the destination currency at that day’s rate.' })}
+          </Text>
+          <Row gap={space.sm}>
+            <Chip label={tr({ ar: 'أيوه', en: 'Yes' })} selected onPress={() => mutate((db) => { R.setRemittanceTracking(db, true); R.closeReviewCard(db, card.id); })} />
+            <Chip label={tr({ ar: 'لأ', en: 'No' })} onPress={() => mutate((db) => { R.setRemittanceTracking(db, false); R.closeReviewCard(db, card.id); })} />
+          </Row>
+        </>
+      );
+      break;
     case 'salary_check':
       body = (
         <>

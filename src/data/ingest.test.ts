@@ -114,7 +114,7 @@ Card: **1234`, 'SNB', new Date(NOW.getTime() + i * 3600_000)), { llmAllowed: fal
     R.setSetting(db, R.SettingKeys.egpRate, '13.2');
     await ingestMessage(db, msg('حوالة دولية صادرة\nمبلغ: SAR 2,000.00\nإلى: أحمد م - مصر', 'AlRajhiBank'), { llmAllowed: false, now: NOW });
     const tx = R.listTransactions(db)[0];
-    expect(tx.category).toBe('remittance_eg');
+    expect(tx.category).toBe('external_transfer');
   });
 
   it('split keeps the total and hides the parent', async () => {

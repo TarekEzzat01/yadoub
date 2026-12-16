@@ -16,6 +16,7 @@ import { TxRow, formatDay, merchantLabel } from '../../components/TxRow';
 import { ReviewDeck } from '../../components/ReviewDeck';
 import { SubscriptionNotices } from '../../components/SubscriptionNotices';
 import { CaptureBanner } from '../../components/CaptureBanner';
+import { ExternalTransfers } from '../../components/ExternalTransfers';
 import { Runway } from '../../components/Runway';
 import { AnimatedNumber } from '../../components/AnimatedNumber';
 import { PressableScale } from '../../components/PressableScale';
@@ -212,6 +213,8 @@ export default function Home() {
               })}
             </ScrollView>
           </Animated.View>
+
+          <ExternalTransfers />
 
           {/* ── Recent ── */}
           <Animated.View entering={enter(6)}>

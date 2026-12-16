@@ -16,7 +16,8 @@ export async function seedDemo(db: Db, now = new Date()) {
 
   R.setSetting(db, R.SettingKeys.salaryDay, '27');
   R.setSetting(db, R.SettingKeys.salaryH, String(1_000_000));
-  R.setSetting(db, R.SettingKeys.egpRate, '13.2');
+  // Demo FX (fictional snapshot) so external transfers show the received amount.
+  R.setFxCache(db, { date: ymd(now), rates: { EGP: 13.2, INR: 22.4, PKR: 74.1, PHP: 15.3 } });
   R.setSetting(db, R.SettingKeys.banks, JSON.stringify(['alrajhi', 'snb', 'stcbank']));
 
   // Accounts with known balances (as if the user answered the opening-balance question).

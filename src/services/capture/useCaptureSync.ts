@@ -8,7 +8,7 @@ import * as R from '../../data/repo';
 import { BANKS } from '../../core/parser/banks';
 import { formatAmount } from '../../core/money';
 import { showToast } from '../../components/CaptureToast';
-import { backendClassifier } from '../backend';
+import { backend, backendClassifier } from '../backend';
 import { merchantLabel } from '../../components/TxRow';
 import { tr } from '../../i18n';
 import type { BankCode } from '../../core/types';
@@ -32,6 +32,13 @@ export function useCaptureSync(isEntitled: () => boolean) {
         const pkgs = [...new Set([...picked, 'tabby', 'tamara'] as BankCode[])].flatMap((b) => BANKS[b]?.androidPackages ?? []);
         await Capture.setAllowlist(pkgs);
 
+        // Journey 8: refresh the SAR rates once a day (before ingesting, so new transfers get today's rate).
+        const fx = R.getFxCache(db);
+        const today = new Date().toISOString().slice(0, 10);
+        if (backend.configured && fx?.date !== today) {
+          const fresh = await backend.fetchFx().catch(() => null);
+          if (fresh) R.setFxCache(db, fresh);
+        }
         // Before setup is finished the onboarding "try it" screen owns the queue.
         if (R.getSetting(db, R.SettingKeys.onboarded) !== '1') return;
         const resetAt = R.getSetting(db, R.SettingKeys.captureResetAt);

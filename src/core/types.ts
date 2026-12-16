@@ -50,6 +50,8 @@ export interface ParsedTx {
   bnplRefund?: boolean;
   /** Remittance destination country when stated. */
   remittanceCountry?: string;
+  /** Transfer fee when the message states it (shown separately, journey 8). */
+  feeH?: Halalas;
   confidence: number; // 0..1
 }
 

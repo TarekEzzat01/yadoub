@@ -1,4 +1,5 @@
 import type { LlmTx } from '../llm/types';
+import type { FxCache } from '../../core/remittance';
 
 /**
  * Everything the app needs from a server. Supabase implements it today (D-007);
@@ -18,6 +19,8 @@ export interface BackendClient {
   downloadBackup(): Promise<Uint8Array | null>;
   /** Deletes the auth user, backups and entitlement rows on the server. */
   deleteAccount(): Promise<void>;
+  /** Daily SAR exchange rates (no user data in the request). Null when offline / unavailable. */
+  fetchFx(): Promise<FxCache | null>;
 }
 
 export class BackendNotConfigured extends Error {
