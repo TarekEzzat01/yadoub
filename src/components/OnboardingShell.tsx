@@ -3,7 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { router } from 'expo-router';
 import { Text, Row, Button } from '../design/ui';
-import { colors, space } from '../design/tokens';
+import { colors, space, font } from '../design/tokens';
 import { duration } from '../design/motion';
 import { tr } from '../i18n';
 import { PressableScale } from './PressableScale';
@@ -57,7 +57,7 @@ export function OnboardingShell({
         ) : null}
         <Animated.View entering={FadeInDown.duration(duration.slow)} style={{ gap: space.sm }}>
           {eyebrow ? (
-            <Text variant="footnote" tone="accent" style={{ fontFamily: 'IBMPlexSansArabic_600SemiBold' }}>
+            <Text variant="footnote" tone="accent" style={{ fontFamily: font.medium }}>
               {eyebrow}
             </Text>
           ) : null}

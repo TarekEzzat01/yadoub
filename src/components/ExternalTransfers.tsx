@@ -45,6 +45,8 @@ export function ExternalTransfers() {
         );
       })}
       <Text variant="caption" tone="secondary">{tr({ ar: 'الحوالات بتتخصم من «باقي لك» ومش بتدخل في تحليل الصرف.', en: 'Transfers reduce "left" but are not counted as spending.' })}</Text>
+      {/* Source attribution (ExchangeRate-API terms). */}
+      <Text variant="caption" tone="secondary">{tr({ ar: 'أسعار الصرف من ExchangeRate-API · سعر تقريبي', en: 'Rates by ExchangeRate-API · approximate' })}</Text>
     </View>
   );
 }

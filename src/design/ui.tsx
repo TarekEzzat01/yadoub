@@ -1,5 +1,6 @@
-import { Pressable, Text as RNText, View, StyleSheet, type TextProps, type ViewProps, type PressableProps, type StyleProp, type ViewStyle, type TextStyle } from 'react-native';
-import { colors, radius, space, type as typeScale, elevation, minTouch, font, type TypeVariant } from './tokens';
+import { Image, Pressable, Text as RNText, View, StyleSheet, type ImageSourcePropType, type TextProps, type ViewProps, type PressableProps, type StyleProp, type ViewStyle, type TextStyle } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import { colors, ds, radius, space, layout, type as typeScale, minTouch, font, type TypeVariant } from './tokens';
 import { formatAmount } from '../core/money';
 import { BANKS } from '../core/parser/banks';
 import type { BankCode } from '../core/types';
@@ -44,7 +45,7 @@ export function Money({
     <Text variant={variant} tone={tone} style={style} accessibilityLabel={label}>
       <RNText style={{ writingDirection: 'ltr' }}>{`${sign}${formatAmount(halalas)}`}</RNText>
       {unit !== 'none' ? (
-        <Text variant={unitVariant ?? 'footnote'} tone={tone} style={{ fontFamily: font.medium }}>
+        <Text variant={unitVariant ?? 'footnote'} tone={tone === 'primary' ? 'secondary' : tone}>
           {' '}
           {t(unit === 'egp' ? 'common.egp' : 'common.sar')}
         </Text>
@@ -71,14 +72,20 @@ export function Button({
   style,
   ...rest
 }: PressableProps & { label: string; kind?: 'primary' | 'secondary' | 'ghost'; style?: StyleProp<ViewStyle> }) {
+  const disabled = !!rest.disabled;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
+      accessibilityState={{ disabled }}
       {...rest}
-      style={({ pressed }) => [styles.btn, kind === 'primary' ? styles.btnPrimary : kind === 'secondary' ? styles.btnSecondary : styles.btnGhost, pressed && { opacity: 0.85 }, style]}
+      style={({ pressed }) => [styles.btn, kind === 'secondary' ? styles.btnSecondary : kind === 'ghost' ? styles.btnGhost : null, pressed && { opacity: 0.88 }, style]}
     >
-      <Text variant="headline" tone={kind === 'primary' ? 'onAccent' : kind === 'ghost' ? 'accent' : 'primary'}>
+      {kind === 'primary' ? (
+        // DESIGN.md: primary-grad, solid primary button only.
+        <LinearGradient colors={disabled ? [ds.disabled, ds.disabled] : [...ds.primaryGrad]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={StyleSheet.absoluteFill} />
+      ) : null}
+      <Text variant="button" tone={kind === 'primary' ? 'onAccent' : kind === 'ghost' ? 'accent' : 'primary'}>
         {label}
       </Text>
     </Pressable>
@@ -93,7 +100,7 @@ export function Chip({ label, selected, onPress, style }: { label: string; selec
       onPress={onPress}
       style={[styles.chip, selected ? styles.chipOn : styles.chipOff, style]}
     >
-      <Text variant={selected ? 'calloutStrong' : 'callout'} tone={selected ? 'onAccent' : 'primary'}>
+      <Text variant={selected ? 'calloutStrong' : 'callout'} tone={selected ? 'alertInk' : 'primary'}>
         {label}
       </Text>
     </Pressable>
@@ -109,18 +116,26 @@ export function ProgressBar({ value, color = colors.accentBright, height = 8 }: 
   );
 }
 
-/** Letter badge in place of a real logo. */
-export function BankBadge({ bank, size = 40 }: { bank: BankCode; size?: number }) {
-  const b = BANKS[bank];
-  const brand = bank === 'tabby' || bank === 'tamara' ? colors.brand[bank] : { bg: b.hue, fg: colors.onAccent };
+/**
+ * DESIGN.md §7: initials tile (circle, line-soft fill, muted-2 letter). Accepts an image source so
+ * licensed icons can replace the initials later. No real logos at launch (Apple 5.2.1).
+ */
+export function Logo({ label, initials, size = 40, source }: { label: string; initials: string; size?: number; source?: ImageSourcePropType }) {
   return (
-    <View
-      accessibilityLabel={b.nameAr}
-      style={{ width: size, height: size, borderRadius: size * 0.3, backgroundColor: brand.bg, alignItems: 'center', justifyContent: 'center' }}
-    >
-      <RNText style={{ color: brand.fg, fontFamily: font.bold, fontSize: size * (b.mark.length > 3 ? 0.26 : 0.3), writingDirection: 'ltr' }}>{b.mark}</RNText>
+    <View accessibilityLabel={label} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: ds.lineSoft, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+      {source ? (
+        <Image source={source} style={{ width: size, height: size }} accessibilityIgnoresInvertColors />
+      ) : (
+        <RNText style={{ color: ds.muted2, fontFamily: font.medium, fontSize: size * (initials.length > 2 ? 0.26 : 0.34), writingDirection: 'ltr' }}>{initials}</RNText>
+      )}
     </View>
   );
+}
+
+/** A bank / Tabby / Tamara as an initials logo. */
+export function BankBadge({ bank, size = 40 }: { bank: BankCode; size?: number }) {
+  const b = BANKS[bank];
+  return <Logo label={b.nameAr} initials={b.mark} size={size} />;
 }
 
 export function Divider() {
@@ -145,19 +160,13 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
 }
 
 const styles = StyleSheet.create({
-  card: {
-    backgroundColor: colors.surface,
-    borderRadius: radius.xl,
-    borderWidth: 1,
-    borderColor: colors.border,
-    padding: space.lg,
-  },
-  raised: { ...elevation.card, borderRadius: radius.xxl, padding: space.xl },
-  btn: { minHeight: 54, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl },
-  btnPrimary: { backgroundColor: colors.accent },
-  btnSecondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderStrong, minHeight: 48 },
+  // Principle 1: depth from fill tiles, not shadows.
+  card: { backgroundColor: colors.surfaceMuted, borderRadius: radius.card, paddingVertical: layout.cardPadV, paddingHorizontal: layout.cardPadH },
+  raised: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.xxl, padding: space.xl },
+  btn: { minHeight: 54, borderRadius: radius.button, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl, overflow: 'hidden' },
+  btnSecondary: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, minHeight: 50 },
   btnGhost: { backgroundColor: 'transparent', minHeight: minTouch },
-  chip: { minHeight: 38, borderRadius: radius.pill, paddingHorizontal: space.lg, alignItems: 'center', justifyContent: 'center' },
-  chipOn: { backgroundColor: colors.accentDeep },
-  chipOff: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.borderStrong },
+  chip: { minHeight: 40, borderRadius: radius.chip, paddingHorizontal: space.lg, alignItems: 'center', justifyContent: 'center' },
+  chipOn: { backgroundColor: colors.accentSoft, borderWidth: 1, borderColor: colors.accentBright },
+  chipOff: { backgroundColor: colors.surfaceMuted, borderWidth: 1, borderColor: colors.surfaceMuted },
 });

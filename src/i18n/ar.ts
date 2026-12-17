@@ -14,7 +14,7 @@ export const ar = {
     pro: 'PRO',
     of: 'من',
   },
-  tabs: { home: 'الرئيسية', transactions: 'العمليات', debts: 'ديوني', insights: 'التصنيفات', settings: 'الإعدادات' },
+  tabs: { home: 'الرئيسية', transactions: 'العمليات', debts: 'ديوني', insights: 'التحليل', settings: 'الإعدادات' },
   home: {
     greetingMorning: 'صباح الخير',
     greetingEvening: 'مساء الخير',

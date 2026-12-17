@@ -151,7 +151,7 @@ export default function Insights() {
 
 const styles = StyleSheet.create({
   range: { backgroundColor: colors.surfaceMuted, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 6, marginBottom: 6 },
-  total: { fontFamily: font.bold, fontSize: 48, lineHeight: 60, color: colors.text, letterSpacing: -0.5 },
+  total: { fontFamily: font.extraLight, fontSize: 44, lineHeight: 52, color: colors.text, letterSpacing: -1 },
   deltaPill: { borderRadius: radius.pill, paddingHorizontal: space.sm, paddingVertical: 2 },
   panel: { gap: space.lg, padding: space.lg, borderRadius: radius.xl, borderCurve: 'continuous', borderWidth: 1, borderColor: colors.border },
   catRow: { gap: space.sm },

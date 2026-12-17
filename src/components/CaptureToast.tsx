@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { SlideInUp, SlideOutUp } from 'react-native-reanimated';
 import { Text, BankBadge } from '../design/ui';
 import { Icon } from '../design/icons';
-import { colors, radius, space, shadow } from '../design/tokens';
+import { colors, radius, space, shadow, ds } from '../design/tokens';
 import { spring } from '../design/motion';
 import { haptic } from '../design/haptics';
 import type { BankCode } from '../core/types';
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
-    backgroundColor: colors.text,
+    backgroundColor: ds.stageDark, // dark pill toast
     borderRadius: radius.xl,
     borderCurve: 'continuous',
     paddingVertical: space.md,

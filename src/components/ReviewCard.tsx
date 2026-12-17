@@ -263,7 +263,8 @@ function OpeningBalance({ card, bank, last4 }: { card: Card_; bank: BankCode; la
 }
 
 const styles = StyleSheet.create({
-  card: { backgroundColor: colors.surface, borderColor: colors.border, borderRadius: radius.xl, borderCurve: 'continuous', padding: space.lg, boxShadow: '0 6px 20px rgba(21,25,28,0.08)' },
+  // DESIGN.md: read = white + line border (unread styling comes from the list); no shadows.
+  card: { backgroundColor: colors.surface, borderWidth: 1, borderColor: colors.border, borderRadius: radius.card, borderCurve: 'continuous', padding: space.lg },
   qIcon: { width: 36, height: 36, borderRadius: 11, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
   input: { flex: 1, minHeight: 40, borderRadius: radius.md, borderWidth: 1, borderColor: colors.borderStrong, backgroundColor: colors.surface, paddingHorizontal: space.md, fontFamily: font.semibold, fontSize: 16, color: colors.text, textAlign: 'left', writingDirection: 'ltr' },
 });

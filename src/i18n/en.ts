@@ -16,7 +16,7 @@ export const en: typeof ar = {
     pro: 'PRO',
     of: 'of',
   },
-  tabs: { home: 'Home', transactions: 'Activity', debts: 'Debts', insights: 'Spending', settings: 'Settings' },
+  tabs: { home: 'Home', transactions: 'Activity', debts: 'Debts', insights: 'Analysis', settings: 'Settings' },
   home: {
     greetingMorning: 'Good morning',
     greetingEvening: 'Good evening',

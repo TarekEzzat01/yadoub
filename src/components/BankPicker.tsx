@@ -1,7 +1,7 @@
 import { View, StyleSheet } from 'react-native';
 import { Text, BankBadge } from '../design/ui';
 import { Icon } from '../design/icons';
-import { colors, space, radius } from '../design/tokens';
+import { colors, space, radius, font } from '../design/tokens';
 import { haptic } from '../design/haptics';
 import { tr } from '../i18n';
 import { BANKS, BANK_LIST } from '../core/parser/banks';
@@ -27,7 +27,7 @@ export function BankPicker() {
         return (
           <PressableScale key={b} onPress={() => toggle(b)} accessibilityRole="checkbox" accessibilityState={{ checked: on }} accessibilityLabel={BANKS[b].nameAr} style={[styles.cell, on && styles.cellOn]}>
             <BankBadge bank={b} size={40} />
-            <Text variant="footnote" style={{ fontFamily: on ? 'IBMPlexSansArabic_600SemiBold' : undefined }} numberOfLines={1}>
+            <Text variant="footnote" style={{ fontFamily: on ? font.medium : undefined }} numberOfLines={1}>
               {tr({ ar: BANKS[b].nameAr, en: BANKS[b].nameEn })}
             </Text>
             {on ? (

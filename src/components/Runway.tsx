@@ -2,7 +2,7 @@ import { memo } from 'react';
 import { View, StyleSheet } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { Text } from '../design/ui';
-import { hero, space } from '../design/tokens';
+import { hero, space, font } from '../design/tokens';
 import { duration } from '../design/motion';
 import type { RunwayDay } from '../data/selectors';
 import { tr } from '../i18n';
@@ -44,7 +44,7 @@ export const Runway = memo(function Runway({ days, dailyBudgetH }: { days: Runwa
               <View key={d.key} style={styles.col}>
                 <Animated.View
                   entering={FadeIn.delay(Math.min(i, 30) * 12).duration(duration.base)}
-                  style={[styles.bar, { height: h, backgroundColor: over ? hero.barOver : hero.bar, opacity: d.isToday ? 1 : 0.75 }, d.isToday && styles.todayBar]}
+                  style={[styles.bar, { height: h, backgroundColor: d.isToday ? hero.accent : over ? hero.barOver : hero.bar }, d.isToday && styles.todayBar]}
                 />
                 {d.dueH > 0 ? <View style={styles.dueDot} /> : null}
                 {d.isToday ? <View style={styles.todayTick} /> : null}
@@ -63,7 +63,7 @@ export const Runway = memo(function Runway({ days, dailyBudgetH }: { days: Runwa
           {days[0]?.date.getDate()}
         </Text>
         <View style={{ flex: 1, alignItems: 'center' }}>
-          <Text variant="caption" style={{ color: hero.accent, fontFamily: 'IBMPlexSansArabic_600SemiBold' }}>
+          <Text variant="caption" style={{ color: hero.accent, fontFamily: font.medium }}>
             {tr({ ar: `النهارده · صرفت ${formatAmount(today?.spentH ?? 0)}`, en: `Today · spent ${formatAmount(today?.spentH ?? 0)}` })}
           </Text>
         </View>
@@ -78,7 +78,7 @@ export const Runway = memo(function Runway({ days, dailyBudgetH }: { days: Runwa
 const styles = StyleSheet.create({
   row: { flexDirection: 'row', alignItems: 'flex-end', height: H + 10, gap: 3 },
   col: { flex: 1, alignItems: 'center', justifyContent: 'flex-end', height: H + 10 },
-  bar: { width: '100%', maxWidth: 7, borderRadius: 4 },
+  bar: { width: '100%', maxWidth: 4, borderRadius: 2 },
   todayBar: { maxWidth: 9, borderWidth: 2, borderColor: hero.accent },
   todayTick: { position: 'absolute', bottom: -8, width: 5, height: 5, borderRadius: 3, backgroundColor: hero.accent },
   dueDot: { position: 'absolute', top: 0, width: 5, height: 5, borderRadius: 3, backgroundColor: hero.barOver },

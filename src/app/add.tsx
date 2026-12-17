@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
   segItem: { paddingHorizontal: space.xl, minHeight: 38, borderRadius: radius.pill, justifyContent: 'center' },
   segOn: { backgroundColor: colors.surface, boxShadow: '0 1px 3px rgba(21,25,28,0.12)' },
   display: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: space.sm },
-  amount: { fontFamily: font.bold, fontSize: 56, lineHeight: 68, writingDirection: 'ltr', letterSpacing: -1 },
+  amount: { fontFamily: font.light, fontSize: 60, lineHeight: 64, writingDirection: 'ltr', letterSpacing: -2 },
   input: { minHeight: 48, borderRadius: radius.md, backgroundColor: colors.surfaceMuted, paddingHorizontal: space.md, fontFamily: font.regular, fontSize: 16, color: colors.text },
   catChip: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 38, paddingHorizontal: space.md, borderRadius: radius.pill, borderWidth: 1, borderColor: colors.border },
   // Keypad digits read 1-2-3 left to right in both languages. Native: Yoga `direction`; web: no such style key.

@@ -6,11 +6,12 @@ import * as Updates from 'expo-updates';
 import * as SplashScreen from 'expo-splash-screen';
 import {
   useFonts,
-  IBMPlexSansArabic_400Regular,
-  IBMPlexSansArabic_500Medium,
-  IBMPlexSansArabic_600SemiBold,
-  IBMPlexSansArabic_700Bold,
-} from '@expo-google-fonts/ibm-plex-sans-arabic';
+  Alexandria_200ExtraLight,
+  Alexandria_300Light,
+  Alexandria_400Regular,
+  Alexandria_500Medium,
+  Alexandria_600SemiBold,
+} from '@expo-google-fonts/alexandria';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { applyDirection, getLang, onLangChange, setLang, setCalendar, type Lang } from '../i18n';
@@ -121,11 +122,13 @@ function AppStack() {
 }
 
 export default function RootLayout() {
+  // DESIGN.md: one font everywhere — Alexandria.
   const [loaded] = useFonts({
-    IBMPlexSansArabic_400Regular,
-    IBMPlexSansArabic_500Medium,
-    IBMPlexSansArabic_600SemiBold,
-    IBMPlexSansArabic_700Bold,
+    Alexandria_200ExtraLight,
+    Alexandria_300Light,
+    Alexandria_400Regular,
+    Alexandria_500Medium,
+    Alexandria_600SemiBold,
   });
   const [, force] = useState(0);
   useEffect(() => {

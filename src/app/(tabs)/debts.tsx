@@ -18,7 +18,8 @@ import { PressableScale } from '../../components/PressableScale';
 import type { BankCode } from '../../core/types';
 
 const enter = (i: number) => FadeInDown.delay(Math.min(i, stagger.max) * stagger.step).duration(duration.slow);
-const SEG = { tabby: '#12B886', tamara: '#E8768C', cards: colors.accentDeep };
+/** Principle 5: green only for money in → debt parts in ink / orange shades. */
+const SEG = { tabby: colors.accentBright, tamara: colors.accentMuted, cards: colors.textTertiary };
 
 const fmtDate = (ymd: string) =>
   new Date(ymd + 'T12:00:00').toLocaleDateString(dateLocale(), { day: 'numeric', month: 'long' });
@@ -261,10 +262,10 @@ function PlanCard({ v }: { v: PlanView }) {
 }
 
 const styles = StyleSheet.create({
-  total: { fontFamily: font.bold, fontSize: 48, lineHeight: 60, color: colors.text, letterSpacing: -0.5 },
+  total: { fontFamily: font.extraLight, fontSize: 44, lineHeight: 52, color: colors.text, letterSpacing: -1 },
   stackBar: { flexDirection: 'row', height: 14, gap: 3, marginTop: space.md },
   shareCard: { backgroundColor: colors.accentSoft, borderRadius: radius.xl, borderCurve: 'continuous', padding: space.lg, gap: space.md },
-  pct: { fontFamily: font.bold, fontSize: 28, lineHeight: 34, writingDirection: 'ltr' },
+  pct: { fontFamily: font.light, fontSize: 22, lineHeight: 28, writingDirection: 'ltr' },
   gauge: { height: 8, borderRadius: 4, backgroundColor: 'rgba(21,25,28,0.08)', overflow: 'hidden' },
   gaugeFill: { height: 8, borderRadius: 4 },
   gaugeMark: { position: 'absolute', top: 0, bottom: 0, width: 2, backgroundColor: colors.surface },

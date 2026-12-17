@@ -77,7 +77,7 @@ export default function Welcome() {
 
 const styles = StyleSheet.create({
   hero: { backgroundColor: hero.bg, borderRadius: radius.xxl, borderCurve: 'continuous', padding: space.xl, gap: space.md },
-  big: { fontFamily: font.bold, fontSize: 44, lineHeight: 54, color: hero.text, writingDirection: 'ltr' },
+  big: { fontFamily: font.extraLight, fontSize: 44, lineHeight: 52, letterSpacing: -1, color: hero.text, writingDirection: 'ltr' },
   pill: { backgroundColor: hero.pill, borderRadius: radius.lg, padding: space.md },
   icon: { width: 34, height: 34, borderRadius: 11, backgroundColor: colors.accentSoft, alignItems: 'center', justifyContent: 'center' },
 });

@@ -264,7 +264,7 @@ const styles = StyleSheet.create({
   autoPill: { backgroundColor: colors.accentSoft, borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: 6 },
   header: { alignItems: 'center', gap: space.xs, paddingHorizontal: space.xl, paddingTop: space.md, paddingBottom: space.xxl },
   bigIcon: { width: 64, height: 64, borderRadius: 20, borderCurve: 'continuous', alignItems: 'center', justifyContent: 'center', marginBottom: space.sm },
-  amount: { fontFamily: font.bold, fontSize: 44, lineHeight: 56, letterSpacing: -0.5 },
+  amount: { fontFamily: font.extraLight, fontSize: 44, lineHeight: 52, letterSpacing: -1 },
   bankPill: { marginTop: space.sm, backgroundColor: colors.surfaceMuted, borderRadius: radius.pill, paddingVertical: 6, paddingHorizontal: space.md },
   instCard: { flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.md, borderRadius: radius.lg, borderCurve: 'continuous', borderWidth: 1, borderColor: colors.border },
   seg: { flex: 1, height: 5, borderRadius: 3 },

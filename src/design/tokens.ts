@@ -1,108 +1,181 @@
 /**
- * Yadoub design tokens. Screens import from here — never hex literals.
- * White is the primary surface; one deep-green accent; orange only for alerts.
+ * Yadoub design tokens — DESIGN.md (v1.0, 16 Dec 2026) 1:1.
+ * `ds` holds the DESIGN.md values with their names; `colors` are the semantic aliases screens use.
+ * Screens import from here — never hex literals.
  */
-export const palette = {
-  white: '#FFFFFF',
-  green900: '#0E3B2E',
-  green700: '#0B6B4E',
-  green500: '#12B886',
-  green100: '#EAF7F0',
-  green50: '#F3FAF6',
-  orange700: '#B4461A',
-  orange600: '#7A4A0B',
-  orange100: '#FFF4E5',
-  orange200: '#F4D9B0',
+export const ds = {
+  canvas: '#FFFFFF',
   ink: '#15191C',
-  ink2: '#3F464B',
-  mute: '#5B6268',
-  line: '#E4E6E1',
-  line2: '#DDE0DA',
-  fill: '#F4F5F2',
-  track: '#EEF0EC',
-  red600: '#C2362B',
+  muted: '#5B6268',
+  muted2: '#3E4449',
+  disabled: '#B9BEC3',
+  line: '#ECEEF0',
+  lineSoft: '#F1F2F3',
+  fill: '#F6F7F8',
+  orange: '#F27522', // fills, icons, bars, dots, progress. Never small text.
+  orangeText: '#B4500A', // orange text on white (5.6:1)
+  orangeDeep: '#8A3C08', // text on orange-soft
+  orangeIcon: '#D9620F', // stroke icons on orange-soft tiles
+  orangeSoft: '#FFF1EA',
+  orangeSoft2: '#FFE3D4',
+  orangeMuted: '#F7C29C', // past days over allowance, secondary bars
+  primaryGrad: ['#C2560C', '#9A4108'] as const, // solid primary button only
+  positive: '#0E6B45', // income only
+  positiveSoft: '#E8F3EE',
+  danger: '#A01F1F', // overdue, over budget, destructive
+  dangerSoft: '#FDECEC',
+  dangerText: '#7A1616',
+  stageDark: '#15191C',
+  scrim: 'rgba(21,25,28,0.32)',
+  glass: 'rgba(255,255,255,0.62)',
+} as const;
+
+/** Wallet cards: brand-near gradients or neutral (owner decision pending, Apple 5.2.1). Default neutral. */
+export const walletMode: 'neutral' | 'brand' = 'neutral';
+export const walletCards = {
+  alrajhi: ['#3D4BFF', '#121A7A'],
+  snb: ['#0E7C5A', '#064A36'],
+  stcbank: ['#4F008C', '#1D0036'],
+  riyad: ['#0B4EA2', '#062B5C'],
+  alinma: ['#7A4A1E', '#3F2610'],
+  generic: ['#30373C', '#15191C'],
+} as const;
+export function walletGradient(bank: string): readonly [string, string] {
+  if (walletMode === 'neutral') return walletCards.generic;
+  return (walletCards as Record<string, readonly [string, string]>)[bank] ?? walletCards.generic;
+}
+
+/** @deprecated palette kept for older imports; maps onto DESIGN.md values. */
+export const palette = {
+  white: ds.canvas,
+  ink: ds.ink,
+  ink2: ds.muted2,
+  mute: ds.muted,
+  line: ds.line,
+  line2: '#E2E5E8',
+  fill: ds.fill,
+  track: ds.lineSoft,
 } as const;
 
 export const colors = {
-  bg: palette.white,
-  surface: palette.white,
-  surfaceMuted: palette.fill,
-  text: palette.ink,
-  textSecondary: palette.mute,
-  textTertiary: palette.ink2,
-  border: palette.line,
-  borderStrong: palette.line2,
-  accent: palette.green700,
-  accentDeep: palette.green900,
-  accentBright: palette.green500,
-  accentSoft: palette.green100,
-  onAccent: palette.white,
-  alert: palette.orange700,
-  alertInk: palette.orange600,
-  alertSoft: palette.orange100,
-  alertBorder: palette.orange200,
-  track: palette.track,
-  danger: palette.red600,
-  overlay: 'rgba(21,25,28,0.45)',
+  bg: ds.canvas,
+  surface: ds.canvas,
+  surfaceMuted: ds.fill,
+  text: ds.ink,
+  textSecondary: ds.muted,
+  textTertiary: ds.muted2,
+  textDisabled: ds.disabled,
+  border: ds.line,
+  borderStrong: '#E2E5E8',
+  hairline: ds.lineSoft,
+  /** Orange as text / primary action (≥4.5:1 on white). */
+  accent: ds.orangeText,
+  accentDeep: ds.orangeDeep,
+  /** Orange as fill: bars, dots, progress, the add button. Never small text. */
+  accentBright: ds.orange,
+  accentIcon: ds.orangeIcon,
+  accentSoft: ds.orangeSoft,
+  accentSoft2: ds.orangeSoft2,
+  accentMuted: ds.orangeMuted,
+  onAccent: ds.canvas,
+  /** "Look here" (unread, due soon, 80%). */
+  alert: ds.orange,
+  alertInk: ds.orangeDeep,
+  alertSoft: ds.orangeSoft,
+  alertBorder: ds.orangeSoft2,
+  positive: ds.positive,
+  positiveSoft: ds.positiveSoft,
+  danger: ds.danger,
+  dangerSoft: ds.dangerSoft,
+  dangerText: ds.dangerText,
+  track: ds.lineSoft,
+  overlay: ds.scrim,
+  glass: ds.glass,
   shadow: 'rgba(21,25,28,0.06)',
+  /** Category dots/tiles. Muted, so orange stays the only loud color. */
   cat: {
-    groceries: '#12B886',
-    dining: '#E8590C',
-    delivery: '#D9480F',
-    transport: '#1098AD',
-    fuel: '#5C7CFA',
-    shopping: '#7048E8',
-    electronics: '#4263EB',
-    health: '#0CA678',
-    bills: '#1F3C88',
-    subscriptions: '#AE3EC9',
-    housing: '#495057',
-    residency: '#9C6B30',
-    remittance: '#0B6B4E',
-    installments: '#0B2B22',
-    education: '#3B5BDB',
-    entertainment: '#F76707',
-    travel: '#1C7ED6',
+    groceries: '#3E8E6E',
+    dining: '#C46A3A',
+    delivery: '#B5703F',
+    transport: '#3F7F8C',
+    fuel: '#5A6FA8',
+    shopping: '#7563A6',
+    electronics: '#4F68A3',
+    health: '#3E8E78',
+    bills: '#45608C',
+    subscriptions: '#8E5E9C',
+    housing: '#5F666C',
+    residency: '#8C6A3F',
+    remittance: '#3E4449',
+    installments: '#3E4449',
+    education: '#4F68A3',
+    entertainment: '#B9703A',
+    travel: '#3F78A8',
     fees: '#868E96',
-    cash: '#5F3DC4',
-    transfers: '#ADB5BD',
-    income: '#2B8A3E',
+    cash: '#6A5BA0',
+    transfers: '#9AA1A7',
+    income: ds.positive,
     other: '#868E96',
   },
-  /** Approximate brand hues for letter badges (no real logos). */
+  /** DESIGN.md §7: initials tiles, neutral (no brand colors, no logos). */
   brand: {
-    tabby: { bg: '#3BFFC1', fg: '#0B2B22' },
-    tamara: { bg: '#FFB3C1', fg: '#3A0E19' },
+    tabby: { bg: ds.lineSoft, fg: ds.muted2 },
+    tamara: { bg: ds.lineSoft, fg: ds.muted2 },
   },
 } as const;
 
-export const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, xxxl: 32 } as const;
-export const radius = { sm: 8, md: 12, lg: 16, xl: 20, xxl: 24, pill: 999 } as const;
+/** spacing: base 4, gutter 24, section-gap 26, card-pad 14×16, row 58. */
+export const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 26, xxxl: 32 } as const;
+export const layout = { gutter: 24, sectionGap: 26, cardPadV: 14, cardPadH: 16, rowHeight: 58, dockOffset: 16 } as const;
+/** radius: chip 20, input 24, button 27, card 22, hero-card 24, sheet 30, dock pill. */
+export const radius = { sm: 10, md: 14, lg: 18, xl: 22, xxl: 24, chip: 20, input: 24, button: 27, card: 22, sheet: 30, dialog: 32, pill: 999 } as const;
 
 export const font = {
-  regular: 'IBMPlexSansArabic_400Regular',
-  medium: 'IBMPlexSansArabic_500Medium',
-  semibold: 'IBMPlexSansArabic_600SemiBold',
-  bold: 'IBMPlexSansArabic_700Bold',
+  extraLight: 'Alexandria_200ExtraLight',
+  light: 'Alexandria_300Light',
+  regular: 'Alexandria_400Regular',
+  medium: 'Alexandria_500Medium',
+  semibold: 'Alexandria_600SemiBold',
+  /** Principle 2: size carries emphasis, never bold. "bold" = 600 at most. */
+  bold: 'Alexandria_600SemiBold',
 } as const;
 
 export const type = {
-  display: { fontFamily: font.bold, fontSize: 36, lineHeight: 46 },
-  title1: { fontFamily: font.bold, fontSize: 26, lineHeight: 36 },
-  title2: { fontFamily: font.bold, fontSize: 22, lineHeight: 30 },
-  title3: { fontFamily: font.bold, fontSize: 18, lineHeight: 26 },
-  headline: { fontFamily: font.bold, fontSize: 16, lineHeight: 24 },
-  body: { fontFamily: font.regular, fontSize: 15, lineHeight: 23 },
-  bodyStrong: { fontFamily: font.semibold, fontSize: 15, lineHeight: 23 },
-  callout: { fontFamily: font.regular, fontSize: 14, lineHeight: 21 },
-  calloutStrong: { fontFamily: font.semibold, fontSize: 14, lineHeight: 21 },
-  footnote: { fontFamily: font.regular, fontSize: 13, lineHeight: 19 },
-  caption: { fontFamily: font.regular, fontSize: 12, lineHeight: 17 },
-  micro: { fontFamily: font.bold, fontSize: 11, lineHeight: 14 },
+  /** numeral-hero 60/300 */
+  hero: { fontFamily: font.light, fontSize: 60, lineHeight: 64, letterSpacing: -2 },
+  /** numeral-lg 44/200 */
+  display: { fontFamily: font.extraLight, fontSize: 44, lineHeight: 52, letterSpacing: -1 },
+  /** numeral-md 22/300 */
+  numeral: { fontFamily: font.light, fontSize: 22, lineHeight: 28 },
+  /** numeral-row 15/300 */
+  numeralRow: { fontFamily: font.light, fontSize: 15, lineHeight: 22 },
+  /** title 24/500 */
+  title1: { fontFamily: font.medium, fontSize: 24, lineHeight: 32 },
+  title2: { fontFamily: font.medium, fontSize: 20, lineHeight: 28 },
+  /** title-sheet 18/500 */
+  title3: { fontFamily: font.medium, fontSize: 18, lineHeight: 26 },
+  headline: { fontFamily: font.medium, fontSize: 16, lineHeight: 24 },
+  /** body 15/400 */
+  body: { fontFamily: font.regular, fontSize: 15, lineHeight: 24 },
+  bodyStrong: { fontFamily: font.medium, fontSize: 15, lineHeight: 24 },
+  /** body-sm 14/400 */
+  callout: { fontFamily: font.regular, fontSize: 14, lineHeight: 22 },
+  calloutStrong: { fontFamily: font.medium, fontSize: 14, lineHeight: 22 },
+  /** label 13/400 */
+  footnote: { fontFamily: font.regular, fontSize: 13, lineHeight: 20 },
+  /** caption 12/400 */
+  caption: { fontFamily: font.regular, fontSize: 12, lineHeight: 18 },
+  /** micro 11/500 */
+  micro: { fontFamily: font.medium, fontSize: 11, lineHeight: 14 },
+  /** button 16/500 */
+  button: { fontFamily: font.medium, fontSize: 16, lineHeight: 22 },
+  /** nav 11.5/500 (active 600) */
+  nav: { fontFamily: font.medium, fontSize: 11.5, lineHeight: 14 },
 } as const;
 
+/** Principle 1: depth from fill tiles and hairlines, not shadows. Only the dock / sheets float. */
 export const elevation = {
-  card: { shadowColor: '#15191C', shadowOpacity: 0.06, shadowRadius: 20, shadowOffset: { width: 0, height: 6 }, elevation: 2 },
+  card: { shadowColor: '#15191C', shadowOpacity: 0, shadowRadius: 0, shadowOffset: { width: 0, height: 0 }, elevation: 0 },
 } as const;
 
 export const hitSlop = { top: 8, bottom: 8, left: 8, right: 8 } as const;
@@ -111,20 +184,22 @@ export const minTouch = 44;
 export type TypeVariant = keyof typeof type;
 
 export const shadow = {
-  card: '0 1px 2px rgba(21,25,28,0.05)',
+  card: 'none',
   raised: '0 6px 20px rgba(21,25,28,0.08)',
   overlay: '0 12px 32px rgba(21,25,28,0.18)',
+  dock: '0 8px 28px rgba(21,25,28,0.12)',
 } as const;
 
-/** Hero surface (the only dark area). */
+/** The top of Home is white too (principle 1). "hero" keeps its name for existing screens. */
 export const hero = {
-  bg: palette.green900,
-  text: palette.white,
-  textMuted: 'rgba(255,255,255,0.68)',
-  track: 'rgba(255,255,255,0.14)',
-  bar: 'rgba(255,255,255,0.88)',
-  barOver: '#F08A5D',
-  future: 'rgba(255,255,255,0.22)',
-  pill: 'rgba(255,255,255,0.10)',
-  accent: palette.green500,
+  bg: ds.canvas,
+  text: ds.ink,
+  textMuted: ds.muted,
+  track: ds.lineSoft,
+  /** DayBars: past ink 12%, future ink 16%, over allowance orange-muted, today orange. */
+  bar: 'rgba(21,25,28,0.12)',
+  barOver: ds.orangeMuted,
+  future: 'rgba(21,25,28,0.16)',
+  pill: ds.orangeSoft,
+  accent: ds.orange,
 } as const;
