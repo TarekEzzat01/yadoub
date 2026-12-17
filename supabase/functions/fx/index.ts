@@ -7,7 +7,7 @@ import { checkIn, report, withSentry } from '../_shared/sentry.ts';
 
 const SOURCE = 'https://open.er-api.com/v6/latest/SAR';
 
-const TAGS = { feature: 'E3', fn: 'fx' };
+const TAGS = { feature: 'E3', journey: 'J8', fn: 'fx' };
 
 Deno.serve(withSentry(TAGS, async (req) => {
   if (req.method !== 'GET' && req.method !== 'POST') return json({ error: 'method' }, 405);

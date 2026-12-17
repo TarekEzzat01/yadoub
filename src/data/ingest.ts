@@ -49,9 +49,17 @@ export async function ingestMessage(db: Db, msg: IncomingMessage, opts: IngestOp
   return processRaw(db, rawId, msg, opts, now);
 }
 
+/** Sentry tags by entry point: the feature closest to the user (UX map). */
+function captureTags(source: IncomingMessage['source']): { feature: string; journey: string } {
+  if (source === 'ios_shortcut') return { feature: 'CAP1', journey: 'J2' };
+  if (source === 'android_notification') return { feature: 'CAP2', journey: 'J2' };
+  return { feature: 'ON5', journey: 'J1' }; // onboarding "try it"
+}
+
 async function processRaw(db: Db, rawId: string, msg: IncomingMessage, opts: IngestOptions, now: Date): Promise<IngestOutcome> {
   const bankHint: BankCode | null = bankFromPackage(msg.pkg);
-  const parsed = withFeature({ feature: 'CAP3', bank: bankHint ?? undefined }, () =>
+  const cap = captureTags(msg.source);
+  const parsed = withFeature({ ...cap, bank: bankHint ?? undefined }, () =>
     parseMessage({ body: msg.body, sender: msg.sender, bankHint, receivedAt: msg.receivedAt }),
   );
 
@@ -78,14 +86,14 @@ async function processRaw(db: Db, rawId: string, msg: IncomingMessage, opts: Ing
           }
         } catch (e) {
           // network/LLM failure → fall through to a review card
-          reportFeatureError(e, { feature: 'classify', bank: parsed.bank ?? undefined });
+          reportFeatureError(e, { feature: 'CAP4', journey: cap.journey, bank: parsed.bank ?? undefined });
         }
       }
     }
     if (!tx) {
       const amb = parsed as Extract<typeof parsed, { status: 'ambiguous' }>;
       R.setRawStatus(db, rawId, 'ambiguous', null, amb.reason);
-      reportParseFailure({ feature: 'CAP3', bank: amb.bank ?? undefined, reason: amb.reason });
+      reportParseFailure({ ...cap, bank: amb.bank ?? undefined, reason: amb.reason });
       const cardId = R.addReviewCard(db, 'unknown_tx', rawId, { amountH: amb.amount ?? null, bank: amb.bank }, now);
       return { status: 'needs_review', cardId };
     }
@@ -211,7 +219,7 @@ async function processRaw(db: Db, rawId: string, msg: IncomingMessage, opts: Ing
         bnplOutcome = 'refund';
       }
     } else {
-      const m = withFeature({ feature: 'D3' }, () => matchPayment({ provider: tx.bnpl!, amountH: amountSarH, date }, plans));
+      const m = withFeature({ feature: 'D3', journey: 'J4' }, () => matchPayment({ provider: tx.bnpl!, amountH: amountSarH, date }, plans));
       if (m.type === 'installment' || m.type === 'early_payoff') {
         const plan = plans.find((p) => p.id === m.planId)!;
         R.savePlan(db, applyMatch(plan, m, txId, date));

@@ -7,7 +7,7 @@ import { report, withSentry } from '../_shared/sentry.ts';
 const DAILY_LIMIT = Number(Deno.env.get('LLM_DAILY_LIMIT') ?? '50');
 const provider: LlmProvider = new AnthropicProvider();
 
-const TAGS = { feature: 'classify', fn: 'classify' };
+const TAGS = { feature: 'CAP4', journey: 'J2', fn: 'classify' };
 
 Deno.serve(withSentry(TAGS, async (req) => {
   if (req.method !== 'POST') return json({ error: 'method' }, 405);

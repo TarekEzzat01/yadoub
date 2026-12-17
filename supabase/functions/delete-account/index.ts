@@ -3,7 +3,7 @@ import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { json } from '../_shared/guard.ts';
 import { report, withSentry } from '../_shared/sentry.ts';
 
-const TAGS = { feature: 'delete-account', fn: 'delete-account' };
+const TAGS = { feature: 'X2', journey: 'J12', fn: 'delete-account' };
 
 Deno.serve(withSentry(TAGS, async (req) => {
   if (req.method !== 'POST') return json({ error: 'method' }, 405);

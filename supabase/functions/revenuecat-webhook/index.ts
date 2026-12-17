@@ -8,7 +8,7 @@ const ACTIVE = new Set(['INITIAL_PURCHASE', 'RENEWAL', 'UNCANCELLATION', 'PRODUC
 const INACTIVE = new Set(['EXPIRATION', 'BILLING_ISSUE_EXPIRED']);
 // CANCELLATION = auto-renew turned off; access continues until expiration, so it does not deactivate.
 
-const TAGS = { feature: 'subscription', fn: 'revenuecat-webhook' };
+const TAGS = { feature: 'P2', journey: 'J10', fn: 'revenuecat-webhook' };
 
 Deno.serve(withSentry(TAGS, async (req) => {
   const secret = Deno.env.get('REVENUECAT_WEBHOOK_SECRET');
