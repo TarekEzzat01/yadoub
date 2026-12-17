@@ -24,9 +24,9 @@ export default function Banks() {
     <OnboardingShell
       step={1}
       of={5}
-      title={tr({ ar: 'بنوكك إيه؟', en: 'Which banks do you use?' })}
-      body={tr({ ar: 'بنسمع بس للبنوك اللي تختارها. رسايلك بتتقري على موبايلك ومابتطلعش منه.', en: 'We only listen to the banks you pick. Messages are read on your phone and never leave it.' })}
-      cta={!n ? tr({ ar: 'اختار بنك واحد على الأقل', en: 'Pick at least one' }) : choice === null ? tr({ ar: 'اختار تحت: موافق ولا لأ', en: 'Choose below: yes or no' }) : tr({ ar: `التالي (${n})`, en: `Next (${n})` })}
+      title={tr({ ar: 'ما بنوكك؟', en: 'Which banks do you use?' })}
+      body={tr({ ar: 'نتابع فقط البنوك التي تختارها. تُقرأ رسائلك على جوالك ولا تخرج منه.', en: 'We only listen to the banks you pick. Messages are read on your phone and never leave it.' })}
+      cta={!n ? tr({ ar: 'اختر بنكًا واحدًا على الأقل', en: 'Pick at least one' }) : choice === null ? tr({ ar: 'اختر بالأسفل: موافق أم لا', en: 'Choose below: yes or no' }) : tr({ ar: `التالي (${n})`, en: `Next (${n})` })}
       ctaDisabled={!ready}
       onCta={() => {
         mutate((db) => R.setConsent(db, 'privacy', true, new Date()));
@@ -36,16 +36,16 @@ export default function Banks() {
       <BankPicker />
       <View style={styles.box}>
         <Stack gap={space.sm}>
-          <Text variant="bodyStrong">{tr({ ar: 'نفهم الرسايل الغامضة بالذكاء الاصطناعي؟', en: 'Read unclear messages with AI?' })}</Text>
+          <Text variant="bodyStrong">{tr({ ar: 'هل نفهم الرسائل الغامضة بالذكاء الاصطناعي؟', en: 'Read unclear messages with AI?' })}</Text>
           <Text variant="footnote" tone="secondary">
             {tr({
-              ar: 'لو رسالة مش واضحة، بنشيل منها رقم الكارت والرصيد والـ IBAN والأسامي والموبايل، وبنبعت الباقي لخدمة خارجية (Anthropic) تفهمها، ومابيتحفظش. لو لأ، هنسألك إنت. تقدر تغيّر رأيك من الإعدادات.',
+              ar: 'إذا كانت الرسالة غير واضحة، نحذف منها رقم البطاقة والرصيد والـ IBAN والأسماء ورقم الجوال، ونرسل الباقي إلى خدمة خارجية (Anthropic) لفهمها، ولا يُحفظ. وإن رفضت، سنسألك أنت. تستطيع تغيير رأيك من الإعدادات.',
               en: 'If a message is unclear we remove card numbers, balances, IBANs, names and phone numbers and send the rest to an outside service (Anthropic). Nothing is stored. If not, we ask you instead. Change it anytime in Settings.',
             })}
           </Text>
           <Row gap={space.sm}>
             <Chip label={tr({ ar: 'موافق', en: 'Yes' })} selected={choice === true} onPress={() => choose(true)} />
-            <Chip label={tr({ ar: 'لأ، اسألني', en: 'No, ask me' })} selected={choice === false} onPress={() => choose(false)} />
+            <Chip label={tr({ ar: 'لا، اسألني', en: 'No, ask me' })} selected={choice === false} onPress={() => choose(false)} />
           </Row>
         </Stack>
       </View>

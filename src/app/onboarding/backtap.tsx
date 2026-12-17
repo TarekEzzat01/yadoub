@@ -9,15 +9,15 @@ import { OnboardingShell } from '../../components/OnboardingShell';
 export default function BackTap() {
   const steps = [
     { ar: 'افتح الإعدادات ← تسهيلات الاستخدام ← اللمس', en: 'Open Settings → Accessibility → Touch' },
-    { ar: 'انزل لآخر الصفحة واختار "النقر للخلف"', en: 'Scroll down and tap "Back Tap"' },
-    { ar: 'اختار "نقر مزدوج"', en: 'Choose "Double Tap"' },
-    { ar: 'من الاختصارات اختار "يادوب: ضيف عملية"', en: 'Under Shortcuts pick "Yadoub: Add transaction"' },
+    { ar: 'انزل إلى آخر الصفحة واختر "النقر للخلف"', en: 'Scroll down and tap "Back Tap"' },
+    { ar: 'اختر "نقر مزدوج"', en: 'Choose "Double Tap"' },
+    { ar: 'من الاختصارات اختر "يادوب: ضيف عملية"', en: 'Under Shortcuts pick "Yadoub: Add transaction"' },
   ];
   return (
     <OnboardingShell
-      title={tr({ ar: 'ضيف عملية بلمستين على ضهر الموبايل', en: 'Add a transaction with a double tap on the back' })}
-      body={tr({ ar: 'للكاش أو أي حاجة مالهاش رسالة بنك. بيفتح شاشة الإضافة على طول.', en: 'For cash or anything without a bank message. Opens the add screen instantly.' })}
-      cta={tr({ ar: 'تمام', en: 'Done' })}
+      title={tr({ ar: 'أضف عملية بنقرتين على ظهر الجوال', en: 'Add a transaction with a double tap on the back' })}
+      body={tr({ ar: 'للنقد أو أي شيء ليس له رسالة بنك. يفتح شاشة الإضافة مباشرة.', en: 'For cash or anything without a bank message. Opens the add screen instantly.' })}
+      cta={tr({ ar: 'تم', en: 'Done' })}
       onCta={() => router.back()}
     >
       <View style={styles.list}>
@@ -35,7 +35,7 @@ export default function BackTap() {
         ))}
       </View>
       <Text variant="caption" tone="secondary">
-        {tr({ ar: 'متاح على آيفون 8 وأحدث. الشورت كات بيتضاف مع إعداد التسجيل الأوتوماتيك.', en: 'iPhone 8 or later. The Shortcut is added with the auto-logging setup.' })}
+        {tr({ ar: 'متاح على آيفون 8 وأحدث. يُضاف الاختصار مع إعداد التسجيل التلقائي.', en: 'iPhone 8 or later. The Shortcut is added with the auto-logging setup.' })}
       </Text>
     </OnboardingShell>
   );

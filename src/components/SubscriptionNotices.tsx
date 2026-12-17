@@ -29,7 +29,7 @@ export function SubscriptionNotices() {
         <Row gap={space.md}>
           <Icon name="card" size={18} color={colors.alertInk} />
           <Text variant="callout" style={{ flex: 1, color: colors.alertInk }}>
-            {tr({ ar: 'في مشكلة في الدفع. التطبيق شغال عادي، بس حدّث طريقة الدفع من المتجر.', en: 'There is a payment problem. The app keeps working; update your payment method in the store.' })}
+            {tr({ ar: 'هناك مشكلة في الدفع. التطبيق يعمل كالمعتاد، لكن حدّث طريقة الدفع من المتجر.', en: 'There is a payment problem. The app keeps working; update your payment method in the store.' })}
           </Text>
           <Icon name="chevron" size={16} color={colors.alertInk} />
         </Row>
@@ -72,7 +72,7 @@ function TrialCard({ expiresAt, onClose }: { expiresAt: string; onClose: () => v
           {tr({ ar: 'بعدها يبدأ الاشتراك تلقائيًا بالسعر الذي اخترته. إن لم ترغب في الاستمرار، ألغِه من المتجر قبل هذا الموعد.', en: "After that the plan you chose starts automatically. If you don't want to continue, cancel in the store before then." })}
         </Text>
         <Row gap={space.sm}>
-          <Button label={tr({ ar: 'تمام', en: 'OK' })} kind="secondary" style={{ flex: 1 }} onPress={onClose} />
+          <Button label={tr({ ar: 'حسنًا', en: 'OK' })} kind="secondary" style={{ flex: 1 }} onPress={onClose} />
           <Button label={tr({ ar: 'إدارة الاشتراك', en: 'Manage' })} kind="secondary" style={{ flex: 1 }} onPress={() => router.push('/settings/subscription')} />
         </Row>
       </Stack>
@@ -82,10 +82,10 @@ function TrialCard({ expiresAt, onClose }: { expiresAt: string; onClose: () => v
 
 const REASONS = [
   { id: 'price', ar: 'غالي', en: 'Too expensive' },
-  { id: 'not_using', ar: 'مش بستخدمه كفاية', en: "I don't use it enough" },
-  { id: 'inaccurate', ar: 'التسجيل مش دقيق', en: 'Logging is not accurate' },
-  { id: 'alternative', ar: 'لقيت بديل', en: 'Found an alternative' },
-  { id: 'other', ar: 'سبب تاني', en: 'Other reason' },
+  { id: 'not_using', ar: 'لا أستخدمه بما يكفي', en: "I don't use it enough" },
+  { id: 'inaccurate', ar: 'التسجيل غير دقيق', en: 'Logging is not accurate' },
+  { id: 'alternative', ar: 'وجدت بديلًا', en: 'Found an alternative' },
+  { id: 'other', ar: 'سبب آخر', en: 'Other reason' },
 ] as const;
 
 function CancelledCard({ until, onClose }: { until: string; onClose: () => void }) {
@@ -93,9 +93,9 @@ function CancelledCard({ until, onClose }: { until: string; onClose: () => void 
   return (
     <View style={styles.box}>
       <Stack gap={space.sm}>
-        <Text variant="headline">{tr({ ar: `اشتراكك شغال لحد ${day}`, en: `Your subscription runs until ${day}` })}</Text>
+        <Text variant="headline">{tr({ ar: `اشتراكك فعّال حتى ${day}`, en: `Your subscription runs until ${day}` })}</Text>
         <Text variant="callout" tone="tertiary">
-          {tr({ ar: 'كل حاجة شغالة لحد التاريخ ده، وبياناتك هتفضل محفوظة بعده. ممكن تقولنا ليه لغيت؟', en: 'Everything works until then and your data stays after. Mind telling us why you cancelled?' })}
+          {tr({ ar: 'كل شيء يعمل حتى هذا التاريخ، وستبقى بياناتك محفوظة بعده. هل تخبرنا لماذا ألغيت؟', en: 'Everything works until then and your data stays after. Mind telling us why you cancelled?' })}
         </Text>
         <Row gap={space.sm} style={{ flexWrap: 'wrap' }}>
           {REASONS.map((r) => (

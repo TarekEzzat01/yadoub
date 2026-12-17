@@ -86,13 +86,13 @@ export default function Debts() {
         <Animated.View entering={enter(1)} style={[styles.shareCard, share > 0.3 && { backgroundColor: colors.alertSoft }]}>
           <Row style={{ justifyContent: 'space-between' }} align="flex-end">
             <Stack gap={2} style={{ flex: 1 }}>
-              <Text variant="calloutStrong">{tr({ ar: 'الأقساط من راتبك الشهر ده', en: 'Installments vs. your salary' })}</Text>
+              <Text variant="calloutStrong">{tr({ ar: 'الأقساط من راتبك هذا الشهر', en: 'Installments vs. your salary' })}</Text>
               <Text variant="caption" tone="secondary">
                 {share <= 0.15
-                  ? tr({ ar: 'في الأمان. الأحسن تفضل تحت 15%', en: 'Healthy. Try to stay under 15%' })
+                  ? tr({ ar: 'في الحدود الآمنة. الأفضل أن تبقى تحت 15%', en: 'Healthy. Try to stay under 15%' })
                   : share <= 0.3
-                    ? tr({ ar: 'خد بالك قبل ما تقسّط حاجة جديدة', en: 'Careful before adding a new plan' })
-                    : tr({ ar: 'عالية. فكّر تقفل خطة بدري', en: 'High. Consider paying a plan off early' })}
+                    ? tr({ ar: 'انتبه قبل أن تقسّط شيئًا جديدًا', en: 'Careful before adding a new plan' })
+                    : tr({ ar: 'مرتفعة. فكّر في إغلاق خطة مبكرًا', en: 'High. Consider paying a plan off early' })}
               </Text>
             </Stack>
             <Text style={[styles.pct, { color: share > 0.3 ? colors.alert : colors.accent }]}>{share > 1 ? tr({ ar: '+100%', en: '100%+' }) : `${(share * 100).toFixed(1)}%`}</Text>
@@ -115,7 +115,7 @@ export default function Debts() {
         {m.plans.length === 0 ? (
           <View style={styles.empty}>
             <Icon name="check" size={24} color={colors.accent} />
-            <Text variant="callout">{tr({ ar: 'مفيش أقساط مفتوحة. عاش.', en: 'No open installments. Nice.' })}</Text>
+            <Text variant="callout">{tr({ ar: 'لا توجد أقساط مفتوحة. أحسنت.', en: 'No open installments. Nice.' })}</Text>
           </View>
         ) : (
           m.plans.map((p) => <PlanCard key={p.plan.id} v={p} />)
@@ -137,7 +137,7 @@ export default function Debts() {
                   <Stack gap={0} style={{ flex: 1 }}>
                     <Text variant="calloutStrong">{tr({ ar: `بطاقة ${b.nameAr}`, en: `${b.nameEn} card` })}{a.last4 ? ` •••• ${a.last4}` : ''}</Text>
                     <Text variant="caption" tone="secondary">
-                      {tr({ ar: `مستخدم ${Math.round(used * 100)}% من الحد`, en: `${Math.round(used * 100)}% of limit used` })}
+                      {tr({ ar: `مستخدَم ${Math.round(used * 100)}% من الحد`, en: `${Math.round(used * 100)}% of limit used` })}
                     </Text>
                   </Stack>
                   <Money halalas={owedH} variant="calloutStrong" unit="none" />
@@ -152,7 +152,7 @@ export default function Debts() {
                     </Text>
                     {due ? (
                       <Text variant="footnote" tone={relDays(due) <= 3 ? 'alert' : 'tertiary'}>
-                        {tr({ ar: `آخر ميعاد ${fmtDate(due)}`, en: `Due ${fmtDate(due)}` })}
+                        {tr({ ar: `آخر موعد ${fmtDate(due)}`, en: `Due ${fmtDate(due)}` })}
                       </Text>
                     ) : null}
                   </Row>
@@ -168,7 +168,7 @@ export default function Debts() {
         <View>
           <PressableScale onPress={() => setShowClosed((v) => !v)} style={styles.closedToggle} accessibilityState={{ expanded: showClosed }}>
             <Text variant="callout" tone="secondary" style={{ flex: 1 }}>
-              {tr({ ar: `خطط خلصت (${m.closedPlans.length})`, en: `Finished plans (${m.closedPlans.length})` })}
+              {tr({ ar: `خطط منتهية (${m.closedPlans.length})`, en: `Finished plans (${m.closedPlans.length})` })}
             </Text>
             <Icon name={showClosed ? 'close' : 'plus'} size={16} color={colors.textSecondary} />
           </PressableScale>
@@ -180,7 +180,7 @@ export default function Debts() {
                     {p.merchantName ?? BANKS[p.provider].nameAr}
                   </Text>
                   <Text variant="caption" tone="accent">
-                    {p.status === 'refunded' ? tr({ ar: 'اترجعت', en: 'Refunded' }) : p.closedReason === 'early_payoff' ? tr({ ar: 'اتقفلت بدري', en: 'Paid off early' }) : tr({ ar: 'خلصت', en: 'Done' })}
+                    {p.status === 'refunded' ? tr({ ar: 'مُستردّة', en: 'Refunded' }) : p.closedReason === 'early_payoff' ? tr({ ar: 'أُغلقت مبكرًا', en: 'Paid off early' }) : tr({ ar: 'انتهت', en: 'Done' })}
                   </Text>
                 </Row>
               ))
@@ -222,8 +222,8 @@ function PlanCard({ v }: { v: PlanView }) {
           </Text>
           <Text variant="caption" tone="secondary">
             {p.planType === 'pay_later'
-              ? tr({ ar: 'ادفع بعد 30 يوم', en: 'Pay in 30 days' })
-              : tr({ ar: `${formatAmount(p.installmentH)} كل شهر · تخلص ${fmtDate(lastDue)}`, en: `${formatAmount(p.installmentH)} monthly · ends ${fmtDate(lastDue)}` })}
+              ? tr({ ar: 'ادفع بعد 30 يومًا', en: 'Pay in 30 days' })
+              : tr({ ar: `${formatAmount(p.installmentH)} كل شهر · تنتهي ${fmtDate(lastDue)}`, en: `${formatAmount(p.installmentH)} monthly · ends ${fmtDate(lastDue)}` })}
           </Text>
         </Stack>
         <Stack gap={0} style={{ alignItems: 'flex-end' }}>
@@ -233,7 +233,7 @@ function PlanCard({ v }: { v: PlanView }) {
           </Text>
         </Stack>
       </Row>
-      <Row gap={4} accessibilityLabel={tr({ ar: `اتدفع ${v.paid} من ${p.count}`, en: `${v.paid} of ${p.count} paid` })}>
+      <Row gap={4} accessibilityLabel={tr({ ar: `دُفع ${v.paid} من ${p.count}`, en: `${v.paid} of ${p.count} paid` })}>
         {p.installments.map((i) => {
           const late = isLate(i, today);
           const done = i.status !== 'scheduled';
@@ -247,10 +247,10 @@ function PlanCard({ v }: { v: PlanView }) {
             {v.late
               ? tr({ ar: `قسط متأخر من ${fmtDate(next.dueDate)}`, en: `Late since ${fmtDate(next.dueDate)}` })
               : days === 0
-                ? tr({ ar: 'القسط الجاي النهارده', en: 'Next payment today' })
+                ? tr({ ar: 'القسط القادم اليوم', en: 'Next payment today' })
                 : days === 1
-                  ? tr({ ar: 'القسط الجاي بكرة', en: 'Next payment tomorrow' })
-                  : tr({ ar: `القسط الجاي ${fmtDate(next.dueDate)}`, en: `Next payment ${fmtDate(next.dueDate)}` })}
+                  ? tr({ ar: 'القسط القادم غدًا', en: 'Next payment tomorrow' })
+                  : tr({ ar: `القسط القادم ${fmtDate(next.dueDate)}`, en: `Next payment ${fmtDate(next.dueDate)}` })}
           </Text>
           <Text variant="footnote" style={{ fontFamily: font.semibold, writingDirection: 'ltr' }}>
             {formatAmount(next.amountH)}

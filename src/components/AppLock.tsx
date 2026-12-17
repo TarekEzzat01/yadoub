@@ -68,7 +68,7 @@ export async function canEnableLock(): Promise<boolean> {
   const has = await LocalAuthentication.hasHardwareAsync();
   const level = await LocalAuthentication.getEnrolledLevelAsync();
   if (!has && level === LocalAuthentication.SecurityLevel.NONE) return false;
-  const r = await LocalAuthentication.authenticateAsync({ promptMessage: tr({ ar: 'أكّد إنك إنت', en: 'Confirm it is you' }), disableDeviceFallback: false });
+  const r = await LocalAuthentication.authenticateAsync({ promptMessage: tr({ ar: 'أكّد هويتك', en: 'Confirm it is you' }), disableDeviceFallback: false });
   return r.success;
 }
 

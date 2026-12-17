@@ -81,3 +81,11 @@ export function dateLocale(): string {
   const ca = calendar === 'hijri' ? 'islamic-umalqura' : 'gregory';
   return current === 'ar' ? `ar-SA-u-ca-${ca}-nu-latn` : `en-US-u-ca-${ca}`;
 }
+
+/** Arabic day count with correct agreement: يوم واحد / يومان / 3 أيام / 11 يومًا. */
+export function daysAr(n: number): string {
+  if (n === 1) return 'يوم واحد';
+  if (n === 2) return 'يومين';
+  if (n >= 3 && n <= 10) return `${n} أيام`;
+  return `${n} يومًا`;
+}

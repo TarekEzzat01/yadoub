@@ -34,7 +34,7 @@ export default function Subscriptions() {
   const track = (s: Subscription) => {
     mutate((db) => R.setSubscriptionStatus(db, s.id, 'tracked'));
     haptic.success();
-    showToast({ title: tr({ ar: `بنتابع ${name(s.merchantKey)}`, en: `Tracking ${name(s.merchantKey)}` }), subtitle: tr({ ar: 'هيظهر في التقويم ويتحسب في "باقي لك كام"', en: 'Shows in the calendar and in what is left' }) });
+    showToast({ title: tr({ ar: `نتابع ${name(s.merchantKey)}`, en: `Tracking ${name(s.merchantKey)}` }), subtitle: tr({ ar: 'سيظهر في التقويم ويُحسب في "كم باقي لك"', en: 'Shows in the calendar and in what is left' }) });
   };
 
   return (
@@ -58,7 +58,7 @@ export default function Subscriptions() {
         <Stack gap={space.sm}>
           <Row gap={space.xs}>
             <Icon name="sparkle" size={16} color={colors.accent} />
-            <Text variant="headline">{tr({ ar: 'لقيناهم ليك', en: 'Spotted for you' })}</Text>
+            <Text variant="headline">{tr({ ar: 'وجدناها لك', en: 'Spotted for you' })}</Text>
           </Row>
           {suggested.map((s) => (
             <Animated.View key={s.id} entering={FadeInDown.duration(duration.base)} exiting={FadeOutUp.duration(180)} layout={LinearTransition} style={styles.suggest}>
@@ -79,7 +79,7 @@ export default function Subscriptions() {
                   {tr({ ar: 'تابع', en: 'Track' })}
                 </Text>
               </PressableScale>
-              <PressableScale onPress={() => mutate((db) => R.setSubscriptionStatus(db, s.id, 'dismissed'))} hitSlop={8} accessibilityLabel={tr({ ar: 'مش اشتراك', en: 'Not a subscription' })} style={styles.x}>
+              <PressableScale onPress={() => mutate((db) => R.setSubscriptionStatus(db, s.id, 'dismissed'))} hitSlop={8} accessibilityLabel={tr({ ar: 'ليس اشتراكًا', en: 'Not a subscription' })} style={styles.x}>
                 <Icon name="close" size={16} color={colors.textSecondary} />
               </PressableScale>
             </Animated.View>
@@ -89,11 +89,11 @@ export default function Subscriptions() {
 
       <Stack gap={0}>
         <Text variant="headline" style={{ marginBottom: space.sm }}>
-          {tr({ ar: 'بتتابعهم', en: 'Tracked' })}
+          {tr({ ar: 'تتابعها', en: 'Tracked' })}
         </Text>
         {tracked.length === 0 ? (
           <Text variant="callout" tone="secondary">
-            {tr({ ar: 'أول ما نشوف اشتراك متكرر (شاهد، نتفليكس، stc tv…) هيظهرلك فوق وتضيفه بضغطة.', en: 'When we spot a recurring charge (Shahid, Netflix, stc tv…) it shows up above.' })}
+            {tr({ ar: 'عندما نرصد اشتراكًا متكررًا (شاهد، نتفليكس، stc tv…) سيظهر لك في الأعلى وتضيفه بضغطة.', en: 'When we spot a recurring charge (Shahid, Netflix, stc tv…) it shows up above.' })}
           </Text>
         ) : (
           tracked.map((s, i) => (
@@ -106,7 +106,7 @@ export default function Subscriptions() {
               <Stack gap={0} style={{ flex: 1 }}>
                 <Text variant="calloutStrong">{name(s.merchantKey)}</Text>
                 <Text variant="caption" tone="secondary">
-                  {tr({ ar: `الجاي ${fmt(s.nextDate)}`, en: `Next ${fmt(s.nextDate)}` })}
+                  {tr({ ar: `القادم ${fmt(s.nextDate)}`, en: `Next ${fmt(s.nextDate)}` })}
                 </Text>
               </Stack>
               <Money halalas={s.amountH} variant="calloutStrong" unit="none" />

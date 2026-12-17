@@ -45,11 +45,11 @@ export default function CaptureStatus() {
   const causes =
     Platform.OS === 'android'
       ? enabled === false
-        ? [tr({ ar: 'صلاحية قراءة الإشعارات اتشالت. رجّعها من الإعدادات.', en: 'Notification access was turned off. Turn it back on in Settings.' })]
-        : [tr({ ar: 'توفير البطارية ممكن يوقف التطبيق في الخلفية. استثني يادوب منه.', en: 'Battery saver may stop the app in the background. Exclude Yadoub.' })]
+        ? [tr({ ar: 'أُلغيت صلاحية قراءة الإشعارات. أعد تفعيلها من الإعدادات.', en: 'Notification access was turned off. Turn it back on in Settings.' })]
+        : [tr({ ar: 'قد يوقف توفير البطارية التطبيق في الخلفية. استثنِ يادوب منه.', en: 'Battery saver may stop the app in the background. Exclude Yadoub.' })]
       : [
-          tr({ ar: 'الأوتوميشن اتقفل أو اتمسح من تطبيق Shortcuts.', en: 'The automation was turned off or deleted in Shortcuts.' }),
-          tr({ ar: '"اسأل قبل التشغيل" رجع يشتغل. خليه مقفول.', en: '"Ask Before Running" is back on. Turn it off.' }),
+          tr({ ar: 'أُوقفت الأتمتة أو حُذفت من تطبيق Shortcuts.', en: 'The automation was turned off or deleted in Shortcuts.' }),
+          tr({ ar: 'عاد خيار "اسأل قبل التشغيل" للعمل. اجعله مُغلقًا.', en: '"Ask Before Running" is back on. Turn it off.' }),
         ];
 
   return (
@@ -59,7 +59,7 @@ export default function CaptureStatus() {
       <Stack gap={space.xs} style={[styles.card, !ok && styles.warn]}>
         <Row gap={space.sm}>
           <Icon name={ok ? 'check' : 'bolt'} size={18} color={ok ? colors.accent : colors.alertInk} />
-          <Text variant="headline">{!ok ? tr({ ar: 'ممكن يكون التسجيل وقف', en: 'Logging may have stopped' }) : m.last ? tr({ ar: 'التسجيل شغال', en: 'Logging is on' }) : tr({ ar: 'مستنيين أول رسالة من بنكك', en: 'Waiting for the first message from your bank' })}</Text>
+          <Text variant="headline">{!ok ? tr({ ar: 'ربما توقف التسجيل', en: 'Logging may have stopped' }) : m.last ? tr({ ar: 'التسجيل يعمل', en: 'Logging is on' }) : tr({ ar: 'بانتظار أول رسالة من بنكك', en: 'Waiting for the first message from your bank' })}</Text>
         </Row>
         <Text variant="callout" tone="tertiary">
           {m.last
@@ -67,11 +67,11 @@ export default function CaptureStatus() {
                 ar: `آخر رسالة وصلت ${formatDay(m.last.receivedAt)} الساعة ${formatTime(m.last.receivedAt)}${bankName ? ` من ${bankName}` : ''}.`,
                 en: `Last message ${formatDay(m.last.receivedAt)} at ${formatTime(m.last.receivedAt)}${bankName ? ` from ${bankName}` : ''}.`,
               })
-            : tr({ ar: 'لو عملت عملية ومش ظاهرة، دوس "جرّب تاني".', en: 'If you made a payment and it is not here, tap "Test again".' })}
+            : tr({ ar: 'إذا أجريت عملية ولم تظهر، اضغط "اختبر مجددًا".', en: 'If you made a payment and it is not here, tap "Test again".' })}
         </Text>
         {m.travelUntil ? (
           <Text variant="footnote" tone="secondary">
-            {tr({ ar: `التنبيه موقوف لحد ${formatDay(m.travelUntil.toISOString())} (مسافر).`, en: `Alerts paused until ${formatDay(m.travelUntil.toISOString())} (travelling).` })}
+            {tr({ ar: `التنبيه متوقف حتى ${formatDay(m.travelUntil.toISOString())} (مسافر).`, en: `Alerts paused until ${formatDay(m.travelUntil.toISOString())} (travelling).` })}
           </Text>
         ) : null}
       </Stack>
@@ -88,14 +88,14 @@ export default function CaptureStatus() {
       ) : null}
 
       <Stack gap={space.sm}>
-        <Button label={tr({ ar: 'جرّب تاني', en: 'Test again' })} onPress={() => router.push('/onboarding/capture')} />
+        <Button label={tr({ ar: 'اختبر مجددًا', en: 'Test again' })} onPress={() => router.push('/onboarding/capture')} />
         {Platform.OS === 'android' && enabled === false ? <Button label={tr({ ar: 'افتح الإعدادات', en: 'Open Settings' })} kind="secondary" onPress={() => Capture.openSettings()} /> : null}
         <Button
-          label={tr({ ar: 'أنا مسافر (وقّف التنبيه 7 أيام)', en: "I'm travelling (pause 7 days)" })}
+          label={tr({ ar: 'أنا مسافر (أوقف التنبيه 7 أيام)', en: "I'm travelling (pause 7 days)" })}
           kind="ghost"
           onPress={() => {
             mutate((db) => R.setSetting(db, R.SettingKeys.travelUntil, new Date(Date.now() + 7 * 86400_000).toISOString()));
-            showToast({ title: tr({ ar: 'تمام، مش هننبهك 7 أيام', en: "OK, no alerts for 7 days" }) });
+            showToast({ title: tr({ ar: 'حسنًا، لن ننبهك لمدة 7 أيام', en: "OK, no alerts for 7 days" }) });
           }}
         />
       </Stack>

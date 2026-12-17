@@ -19,7 +19,7 @@ export const Runway = memo(function Runway({ days, dailyBudgetH }: { days: Runwa
   const todayIdx = days.findIndex((d) => d.isToday);
   const today = days[todayIdx];
   const label = tr({
-    ar: `الشهر يوم بيوم. النهارده صرفت ${formatAmount(today?.spentH ?? 0)} ريال من ${formatAmount(dailyBudgetH)} في اليوم`,
+    ar: `الشهر يومًا بيوم. اليوم صرفت ${formatAmount(today?.spentH ?? 0)} ريال من ${formatAmount(dailyBudgetH)} في اليوم`,
     en: `Your month day by day. Today you spent SAR ${formatAmount(today?.spentH ?? 0)} of ${formatAmount(dailyBudgetH)} a day`,
   });
   return (
@@ -64,7 +64,7 @@ export const Runway = memo(function Runway({ days, dailyBudgetH }: { days: Runwa
         </Text>
         <View style={{ flex: 1, alignItems: 'center' }}>
           <Text variant="caption" style={{ color: hero.accent, fontFamily: font.medium }}>
-            {tr({ ar: `النهارده · صرفت ${formatAmount(today?.spentH ?? 0)}`, en: `Today · spent ${formatAmount(today?.spentH ?? 0)}` })}
+            {tr({ ar: `اليوم · صرفت ${formatAmount(today?.spentH ?? 0)}`, en: `Today · spent ${formatAmount(today?.spentH ?? 0)}` })}
           </Text>
         </View>
         <Text variant="caption" style={{ color: hero.textMuted }}>

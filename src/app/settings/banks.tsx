@@ -11,14 +11,14 @@ export default function BanksScreen() {
   const insets = useSafeAreaInsets();
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ paddingTop: insets.top + space.sm, paddingHorizontal: space.xl, paddingBottom: insets.bottom + space.xxxl, gap: space.xl }}>
-      <ScreenHeader title={tr({ ar: 'بنوكك', en: 'Your banks' })} subtitle={tr({ ar: 'بنقرا بس رسايل وإشعارات البنوك اللي تختارها.', en: 'We only read messages and notifications from the banks you pick.' })} />
+      <ScreenHeader title={tr({ ar: 'بنوكك', en: 'Your banks' })} subtitle={tr({ ar: 'نقرأ فقط رسائل وإشعارات البنوك التي تختارها.', en: 'We only read messages and notifications from the banks you pick.' })} />
       <BankPicker />
       <Stack gap={space.sm}>
         <Text variant="caption" tone="secondary">
-          {tr({ ar: 'البنك بتاعك مش هنا؟ قولنا وهنضيفه.', en: "Bank missing? Tell us and we'll add it." })}
+          {tr({ ar: 'بنكك غير موجود؟ أخبرنا وسنضيفه.', en: "Bank missing? Tell us and we'll add it." })}
         </Text>
       </Stack>
-      <Button label={tr({ ar: 'تمام', en: 'Done' })} onPress={() => router.back()} />
+      <Button label={tr({ ar: 'تم', en: 'Done' })} onPress={() => router.back()} />
     </ScrollView>
   );
 }

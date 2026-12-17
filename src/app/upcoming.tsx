@@ -43,7 +43,7 @@ export default function Upcoming() {
   const days = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
   const cells: (Date | null)[] = [...Array(lead).fill(null), ...Array.from({ length: days }, (_, i) => new Date(month.getFullYear(), month.getMonth(), i + 1))];
   while (cells.length % 7) cells.push(null);
-  const weekNames = getLang() === 'ar' ? ['سبت', 'أحد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة'] : ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+  const weekNames = getLang() === 'ar' ? ['سبت', 'أحد', 'اثنين', 'ثلاثاء', 'أربعاء', 'خميس', 'جمعة'] : ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
   const list = day ? byDay.get(day) ?? [] : items;
 
   const FILTERS: { id: F; ar: string; en: string }[] = [
@@ -69,7 +69,7 @@ export default function Upcoming() {
 
       <Stack gap={2}>
         <Text variant="footnote" tone="secondary">
-          {tr({ ar: 'باقي تدفع الشهر ده', en: 'Still to pay this month' })}
+          {tr({ ar: 'المتبقي للدفع هذا الشهر', en: 'Still to pay this month' })}
         </Text>
         <Money halalas={left} variant="display" unitVariant="headline" />
       </Stack>
@@ -87,11 +87,11 @@ export default function Upcoming() {
 
       <View style={styles.cal}>
         <Row style={{ justifyContent: 'space-between', marginBottom: space.sm }}>
-          <PressableScale onPress={() => { setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1)); setDay(null); }} style={styles.navBtn} accessibilityLabel={tr({ ar: 'الشهر اللي فات', en: 'Previous month' })}>
+          <PressableScale onPress={() => { setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1)); setDay(null); }} style={styles.navBtn} accessibilityLabel={tr({ ar: 'الشهر السابق', en: 'Previous month' })}>
             <Icon name="back" size={18} />
           </PressableScale>
           <Text variant="headline">{month.toLocaleDateString(loc(), { month: 'long', year: 'numeric' })}</Text>
-          <PressableScale onPress={() => { setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1)); setDay(null); }} style={styles.navBtn} accessibilityLabel={tr({ ar: 'الشهر الجاي', en: 'Next month' })}>
+          <PressableScale onPress={() => { setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1)); setDay(null); }} style={styles.navBtn} accessibilityLabel={tr({ ar: 'الشهر القادم', en: 'Next month' })}>
             <Icon name="chevron" size={18} />
           </PressableScale>
         </Row>
@@ -131,7 +131,7 @@ export default function Upcoming() {
         </Text>
         {list.length === 0 ? (
           <Text variant="callout" tone="secondary">
-            {tr({ ar: 'مفيش مدفوعات في اليوم ده', en: 'Nothing due that day' })}
+            {tr({ ar: 'لا مدفوعات في هذا اليوم', en: 'Nothing due that day' })}
           </Text>
         ) : (
           list.map((it, i) => <ItemRow key={it.key} it={it} border={i < list.length - 1} />)
@@ -177,7 +177,7 @@ function ItemRow({ it, border }: { it: UpcomingItem; border: boolean }) {
           {title}
         </Text>
         <Text variant="caption" tone={it.paid ? 'accent' : 'secondary'}>
-          {it.paid ? tr({ ar: `${sub} · اتدفع`, en: `${sub} · paid` }) : sub}
+          {it.paid ? tr({ ar: `${sub} · مدفوع`, en: `${sub} · paid` }) : sub}
         </Text>
       </Stack>
       <Text variant="calloutStrong" style={{ writingDirection: 'ltr', color: it.paid ? colors.textSecondary : colors.text, textDecorationLine: it.paid ? 'line-through' : 'none' }}>

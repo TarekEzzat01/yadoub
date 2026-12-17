@@ -22,7 +22,7 @@ const FILTERS: { id: Filter; ar: string; en: string }[] = [
   { id: 'all', ar: 'الكل', en: 'All' },
   { id: 'out', ar: 'مصروف', en: 'Spending' },
   { id: 'in', ar: 'دخل', en: 'Income' },
-  { id: 'review', ar: 'محتاج رد', en: 'Needs answer' },
+  { id: 'review', ar: 'تحتاج إلى رد', en: 'Needs answer' },
 ];
 
 export default function Transactions() {
@@ -81,7 +81,7 @@ export default function Transactions() {
           <TextInput
             value={q}
             onChangeText={setQ}
-            placeholder={tr({ ar: 'دوّر بالتاجر أو الملاحظة', en: 'Search merchant or note' })}
+            placeholder={tr({ ar: 'ابحث بالتاجر أو الملاحظة', en: 'Search merchant or note' })}
             placeholderTextColor={colors.textSecondary}
             style={[styles.searchInput, { textAlign: isRTL() ? 'right' : 'left' }]}
             returnKeyType="search"
@@ -109,7 +109,7 @@ export default function Transactions() {
       {cat || filter !== 'all' || q ? (
         <Row style={styles.summary}>
           <Text variant="footnote" tone="secondary">
-            {tr({ ar: 'المصروف في النتايج', en: 'Spending in results' })}
+            {tr({ ar: 'المصروف في النتائج', en: 'Spending in results' })}
           </Text>
           <Money halalas={totalOut} variant="calloutStrong" />
         </Row>
@@ -123,9 +123,9 @@ export default function Transactions() {
         ListEmptyComponent={
           <View style={styles.empty}>
             <Icon name={unfiltered ? 'sparkle' : 'search'} size={28} color={colors.textSecondary} />
-            <Text variant="bodyStrong">{unfiltered ? tr({ ar: 'لسه مفيش عمليات', en: 'No transactions yet' }) : tr({ ar: 'مفيش عمليات بالشكل ده', en: 'No transactions match' })}</Text>
+            <Text variant="bodyStrong">{unfiltered ? tr({ ar: 'لا توجد عمليات بعد', en: 'No transactions yet' }) : tr({ ar: 'لا توجد عمليات مطابقة', en: 'No transactions match' })}</Text>
             <Text variant="footnote" tone="secondary" style={{ textAlign: 'center' }}>
-              {unfiltered ? tr({ ar: 'أول ما تدفع بكارتك العملية هتظهر هنا لوحدها.', en: 'Pay with your card and it shows up here by itself.' }) : tr({ ar: 'جرّب كلمة تانية أو شيل الفلتر.', en: 'Try another word or clear the filter.' })}
+              {unfiltered ? tr({ ar: 'عندما تدفع ببطاقتك ستظهر العملية هنا تلقائيًا.', en: 'Pay with your card and it shows up here by itself.' }) : tr({ ar: 'جرّب كلمة أخرى أو أزل الفلتر.', en: 'Try another word or clear the filter.' })}
             </Text>
           </View>
         }

@@ -15,16 +15,16 @@ export default function NotifyStep() {
     next();
   };
   const points = [
-    { icon: 'calendar', ar: 'قبل كل قسط بيوم، الساعة 7 بالليل', en: 'The evening before each installment, at 7 pm' },
-    { icon: 'bolt', ar: 'لو التسجيل وقف 3 أيام', en: 'If logging stops for 3 days' },
+    { icon: 'calendar', ar: 'قبل كل قسط بيوم، الساعة 7 مساءً', en: 'The evening before each installment, at 7 pm' },
+    { icon: 'bolt', ar: 'إذا توقف التسجيل 3 أيام', en: 'If logging stops for 3 days' },
     { icon: 'sparkle', ar: 'قبل نهاية التجربة بيومين', en: 'Two days before your trial ends' },
   ];
   return (
     <OnboardingShell
       step={4}
       of={5}
-      title={tr({ ar: 'نفكّرك في الوقت الصح', en: 'Reminders at the right time' })}
-      body={tr({ ar: 'تنبيهات قليلة ومفيدة. كلها على موبايلك ومافيهاش أي إعلانات.', en: 'Few, useful reminders. All on your phone, never ads.' })}
+      title={tr({ ar: 'نذكّرك في الوقت المناسب', en: 'Reminders at the right time' })}
+      body={tr({ ar: 'تنبيهات قليلة ومفيدة. كلها على جوالك ولا تحتوي على أي إعلانات.', en: 'Few, useful reminders. All on your phone, never ads.' })}
       cta={tr({ ar: 'فعّل التنبيهات', en: 'Turn on reminders' })}
       onCta={ask}
       secondary={tr({ ar: 'ليس الآن', en: 'Not now' })}

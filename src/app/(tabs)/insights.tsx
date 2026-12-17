@@ -33,7 +33,7 @@ export default function Insights() {
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ paddingTop: insets.top + space.md, paddingHorizontal: space.xl, paddingBottom: 120, gap: space.xxl }}>
       <Row style={{ justifyContent: 'space-between' }} align="flex-end">
         <Text variant="title1" accessibilityRole="header">
-          {tr({ ar: 'صرفت على إيه؟', en: 'Where it went' })}
+          {tr({ ar: 'أين صرفت؟', en: 'Where it went' })}
         </Text>
         <View style={styles.range}>
           <Text variant="caption" tone="tertiary">
@@ -44,7 +44,7 @@ export default function Insights() {
 
       <Animated.View entering={enter(0)}>
         <Text variant="footnote" tone="secondary">
-          {tr({ ar: 'صرفت الشهر ده', en: 'Spent this cycle' })}
+          {tr({ ar: 'صرفت هذا الشهر', en: 'Spent this cycle' })}
         </Text>
         <Row gap={space.sm} align="flex-end">
           <AnimatedNumber value={m.total} style={styles.total} decimals={0} />
@@ -60,13 +60,13 @@ export default function Insights() {
               </Text>
             </View>
             <Text variant="footnote" tone="tertiary">
-              {tr({ ar: 'عن الشهر اللي فات', en: 'vs. last cycle' })}
+              {tr({ ar: 'عن الشهر السابق', en: 'vs. last cycle' })}
               {top && top.amount > top.before ? tr({ ar: ` · السبب الأكبر ${CATEGORY_BY_KEY[top.category]?.ar ?? ''}`, en: ` · mostly ${CATEGORY_BY_KEY[top.category]?.en ?? ''}` }) : ''}
             </Text>
           </Row>
         ) : (
           <Text variant="footnote" tone="secondary">
-            {tr({ ar: 'المقارنة هتظهر بعد أول شهر كامل', en: 'Comparison appears after your first full cycle' })}
+            {tr({ ar: 'ستظهر المقارنة بعد أول شهر كامل', en: 'Comparison appears after your first full cycle' })}
           </Text>
         )}
       </Animated.View>
@@ -75,7 +75,7 @@ export default function Insights() {
       <Animated.View entering={enter(1)} style={styles.panel}>
         {m.cats.length === 0 ? (
           <Text variant="callout" tone="secondary" style={{ textAlign: 'center', paddingVertical: space.xl }}>
-            {tr({ ar: 'لسه مفيش مصاريف الشهر ده', en: 'No spending yet this cycle' })}
+            {tr({ ar: 'لم تصرف شيئًا هذا الشهر بعد', en: 'No spending yet this cycle' })}
           </Text>
         ) : (
           m.cats.map((c, i) => {
@@ -116,13 +116,13 @@ export default function Insights() {
           <Row gap={6}>
             <View style={{ width: 14, height: 8, borderRadius: 4, backgroundColor: colors.textTertiary }} />
             <Text variant="caption" tone="secondary">
-              {tr({ ar: 'الشهر ده', en: 'This cycle' })}
+              {tr({ ar: 'هذا الشهر', en: 'This cycle' })}
             </Text>
           </Row>
           <Row gap={6}>
             <View style={{ width: 2, height: 12, backgroundColor: colors.text }} />
             <Text variant="caption" tone="secondary">
-              {tr({ ar: 'الشهر اللي فات', en: 'Last cycle' })}
+              {tr({ ar: 'الشهر السابق', en: 'Last cycle' })}
             </Text>
           </Row>
         </Row>
@@ -134,8 +134,8 @@ export default function Insights() {
           <Icon name={m.otherShare < 0.15 ? 'check' : 'question'} size={18} color={m.otherShare < 0.15 ? colors.accent : colors.alert} />
           <Text variant="footnote" tone="tertiary" style={{ flex: 1 }}>
             {m.otherShare < 0.15
-              ? tr({ ar: `${Math.round((1 - m.otherShare) * 100)}% من مصاريفك متصنّفة صح`, en: `${Math.round((1 - m.otherShare) * 100)}% of your spending is categorized` })
-              : tr({ ar: `"تاني" فيه ${Math.round(m.otherShare * 100)}%. جاوب الأسئلة تحت عشان التحليل يبقى أدق`, en: `"Other" holds ${Math.round(m.otherShare * 100)}%. Answer below to sharpen this` })}
+              ? tr({ ar: `${Math.round((1 - m.otherShare) * 100)}% من مصاريفك مصنّفة بشكل صحيح`, en: `${Math.round((1 - m.otherShare) * 100)}% of your spending is categorized` })
+              : tr({ ar: `"أخرى" فيها ${Math.round(m.otherShare * 100)}%. أجب عن الأسئلة بالأسفل ليصبح التحليل أدق`, en: `"Other" holds ${Math.round(m.otherShare * 100)}%. Answer below to sharpen this` })}
           </Text>
         </Row>
       </Animated.View>

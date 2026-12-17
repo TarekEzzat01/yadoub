@@ -31,9 +31,9 @@ export default function CaptureSetup() {
   }, []);
 
   const iosSteps = [
-    { ar: 'ضيف الشورت كات الجاهز', en: 'Add the ready-made Shortcut' },
-    { ar: 'اعمل أوتوميشن: "لما توصل رسالة فيها ريال"', en: 'Create an automation: "When a message contains SAR"' },
-    { ar: 'خليه "يشتغل على طول" من غير ما يسأل', en: 'Set it to "Run Immediately"' },
+    { ar: 'أضف الاختصار الجاهز', en: 'Add the ready-made Shortcut' },
+    { ar: 'أنشئ أتمتة: "عند وصول رسالة فيها ريال"', en: 'Create an automation: "When a message contains SAR"' },
+    { ar: 'اجعلها "تعمل فورًا" دون أن تسأل', en: 'Set it to "Run Immediately"' },
   ];
 
   return (
@@ -41,23 +41,23 @@ export default function CaptureSetup() {
       step={2}
       of={5}
       eyebrow={tr({ ar: 'آخر خطوة مهمة', en: 'One important step' })}
-      title={tr({ ar: 'خلّي موبايلك يسجّل مصاريفك لوحده', en: 'Let your phone log spending for you' })}
+      title={tr({ ar: 'دع جوالك يسجّل مصاريفك تلقائيًا', en: 'Let your phone log spending for you' })}
       body={
         isAndroid
-          ? tr({ ar: 'محتاجين نقرا إشعارات بنوكك وتابي وتمارا بس، عشان نسجل العملية أول ما تحصل.', en: 'We need to read notifications from your banks, Tabby and Tamara only, to log each payment as it happens.' })
-          : tr({ ar: 'شورت كات أبل بيبعت رسالة البنك للتطبيق والتطبيق مش مفتوح. أقل من دقيقة.', en: 'An Apple Shortcut hands each bank SMS to the app in the background. Under a minute.' })
+          ? tr({ ar: 'نحتاج إلى قراءة إشعارات بنوكك وتابي وتمارا فقط، لنسجّل العملية فور حدوثها.', en: 'We need to read notifications from your banks, Tabby and Tamara only, to log each payment as it happens.' })
+          : tr({ ar: 'يرسل اختصار أبل رسالة البنك إلى التطبيق وهو مغلق. أقل من دقيقة.', en: 'An Apple Shortcut hands each bank SMS to the app in the background. Under a minute.' })
       }
       cta={tr({ ar: 'التالي', en: 'Next' })}
       onCta={() => router.push('/onboarding/salary')}
     >
       {isAndroid ? (
         <View style={styles.disclosure}>
-          <Text variant="calloutStrong">{tr({ ar: 'إيه اللي هنقراه بالظبط؟', en: 'What exactly we read' })}</Text>
+          <Text variant="calloutStrong">{tr({ ar: 'ماذا سنقرأ بالضبط؟', en: 'What exactly we read' })}</Text>
           {[
-            { ar: 'إشعارات تطبيقات البنوك اللي اخترتها وتابي وتمارا بس', en: 'Only notifications from the banks you chose, Tabby and Tamara' },
-            { ar: 'بنطلّع منها المبلغ والتاجر والكارت، على موبايلك', en: 'We extract amount, merchant and card, on your phone' },
-            { ar: 'مش بنقرا الرسايل القصيرة SMS ولا إشعارات أي تطبيق تاني، وبنتجاهل أي إشعار فيه رمز تحقق', en: 'We do not read SMS or any other app, and we ignore anything with a verification code' },
-            { ar: 'نص الإشعار مابيطلعش من موبايلك', en: 'Notification text never leaves your phone' },
+            { ar: 'إشعارات تطبيقات البنوك التي اخترتها وتابي وتمارا فقط', en: 'Only notifications from the banks you chose, Tabby and Tamara' },
+            { ar: 'نستخرج منها المبلغ والتاجر والبطاقة، على جوالك', en: 'We extract amount, merchant and card, on your phone' },
+            { ar: 'لا نقرأ الرسائل القصيرة SMS ولا إشعارات أي تطبيق آخر، ونتجاهل أي إشعار فيه رمز تحقق', en: 'We do not read SMS or any other app, and we ignore anything with a verification code' },
+            { ar: 'نص الإشعار لا يخرج من جوالك', en: 'Notification text never leaves your phone' },
           ].map((l) => (
             <Row key={l.en} gap={space.sm} align="flex-start">
               <Icon name="check" size={16} color={colors.accent} />
@@ -67,7 +67,7 @@ export default function CaptureSetup() {
             </Row>
           ))}
           <Button
-            label={enabled ? tr({ ar: 'الصلاحية شغالة', en: 'Access is on' }) : tr({ ar: 'أوافق، افتح الإعدادات', en: 'I agree, open settings' })}
+            label={enabled ? tr({ ar: 'الصلاحية مفعّلة', en: 'Access is on' }) : tr({ ar: 'أوافق، افتح الإعدادات', en: 'I agree, open settings' })}
             kind={enabled ? 'secondary' : 'primary'}
             onPress={async () => {
               // Prominent disclosure: explicit agreement recorded before the system settings open (Play policy).
@@ -93,13 +93,13 @@ export default function CaptureSetup() {
               </PressableScale>
             );
           })}
-          <View style={styles.video} accessibilityLabel={tr({ ar: 'فيديو 20 ثانية بيوريك الخطوات', en: '20-second video of the steps' })}>
+          <View style={styles.video} accessibilityLabel={tr({ ar: 'فيديو 20 ثانية يعرض لك الخطوات', en: '20-second video of the steps' })}>
             <Icon name="play" size={28} color={colors.textSecondary} />
             <Text variant="footnote" tone="secondary">
-              {tr({ ar: 'فيديو 20 ثانية بيوريك الخطوات', en: '20-second walkthrough' })}
+              {tr({ ar: 'فيديو 20 ثانية يعرض لك الخطوات', en: '20-second walkthrough' })}
             </Text>
           </View>
-          <Button label={tr({ ar: 'افتح الشورت كات', en: 'Open the Shortcut' })} onPress={() => Linking.openURL(SHORTCUT_URL).catch(() => {})} />
+          <Button label={tr({ ar: 'افتح الاختصار', en: 'Open the Shortcut' })} onPress={() => Linking.openURL(SHORTCUT_URL).catch(() => {})} />
         </View>
       )}
 

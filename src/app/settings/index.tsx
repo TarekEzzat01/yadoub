@@ -37,7 +37,7 @@ export default function Settings() {
   }));
   const [confirmDelete, setConfirmDelete] = useState(false);
   const { state: ent } = useEntitlement();
-  const subLabel = ent.status !== 'active' ? '' : ent.period === 'trial' ? tr({ ar: 'تجربة', en: 'Trial' }) : tr({ ar: 'شغال', en: 'Active' });
+  const subLabel = ent.status !== 'active' ? '' : ent.period === 'trial' ? tr({ ar: 'تجربة', en: 'Trial' }) : tr({ ar: 'فعّال', en: 'Active' });
   const [hijri, setHijri] = useState(getCalendar() === 'hijri');
 
   const changeLang = (l: Lang) => {
@@ -65,8 +65,8 @@ export default function Settings() {
     refresh();
     haptic.success();
     showToast({
-      title: tr({ ar: 'اتمسح كل حاجة', en: 'Everything was deleted' }),
-      subtitle: r.server === 'pending' ? tr({ ar: 'نسخة السيرفر هتتمسح أول ما النت يرجع', en: 'The server copy goes as soon as you are online' }) : undefined,
+      title: tr({ ar: 'حُذف كل شيء', en: 'Everything was deleted' }),
+      subtitle: r.server === 'pending' ? tr({ ar: 'ستُحذف نسخة الخادم فور عودة الاتصال بالإنترنت', en: 'The server copy goes as soon as you are online' }) : undefined,
     });
     router.replace('/onboarding');
   };
@@ -86,8 +86,8 @@ export default function Settings() {
         <SettingRow icon="sparkle" label={tr({ ar: 'اشتراك يادوب', en: 'Yadoub subscription' })} value={subLabel} onPress={() => router.push('/settings/subscription')} last />
       </Section>
 
-      <Section title={tr({ ar: 'الشهر بتاعك', en: 'Your month' })}>
-        <SettingRow icon="cash" label={tr({ ar: 'الراتب ويومه', en: 'Salary & payday' })} value={s.salaryH ? `${formatAmount(s.salaryH, { decimals: 0 })} · ${tr({ ar: 'يوم', en: 'day' })} ${s.salaryDay}` : tr({ ar: 'مش محدد', en: 'Not set' })} onPress={() => router.push('/settings/salary')} />
+      <Section title={tr({ ar: 'شهرك', en: 'Your month' })}>
+        <SettingRow icon="cash" label={tr({ ar: 'الراتب ويومه', en: 'Salary & payday' })} value={s.salaryH ? `${formatAmount(s.salaryH, { decimals: 0 })} · ${tr({ ar: 'يوم', en: 'day' })} ${s.salaryDay}` : tr({ ar: 'غير محدد', en: 'Not set' })} onPress={() => router.push('/settings/salary')} />
         <SettingRow
           icon="calendar"
           label={tr({ ar: 'التواريخ بالهجري', en: 'Hijri dates' })}
@@ -101,7 +101,7 @@ export default function Settings() {
         />
       </Section>
 
-      <Section title={tr({ ar: 'التنبيهات', en: 'Reminders' })} footer={tr({ ar: 'الساعة 7 بالليل قبل ميعاد القسط بيوم. التنبيهات على موبايلك بس.', en: 'At 7 pm the day before an installment is due. Reminders live on your phone only.' })}>
+      <Section title={tr({ ar: 'التنبيهات', en: 'Reminders' })} footer={tr({ ar: 'الساعة 7 مساءً قبل موعد القسط بيوم. التنبيهات على جوالك فقط.', en: 'At 7 pm the day before an installment is due. Reminders live on your phone only.' })}>
         <SettingRow
           icon="calendar"
           label={tr({ ar: 'نبّهني قبل الأقساط', en: 'Remind me before installments' })}
@@ -126,22 +126,22 @@ export default function Settings() {
         </Row>
       </Section>
 
-      <Section title={tr({ ar: 'التسجيل الأوتوماتيك', en: 'Auto-logging' })} footer={tr({ ar: 'رسايلك بتتقري على موبايلك. ما بتطلعش منه.', en: 'Messages are read on your phone and never leave it.' })}>
-        <SettingRow icon="card" label={tr({ ar: 'البنوك اللي بتابعها', en: 'Banks you follow' })} value={s.banks.map((b) => BANKS[b]?.nameAr).filter(Boolean).slice(0, 2).join('، ') + (s.banks.length > 2 ? ` +${s.banks.length - 2}` : '')} onPress={() => router.push('/settings/banks')} />
-        <SettingRow icon="check" label={tr({ ar: 'حالة التسجيل', en: 'Logging status' })} sub={tr({ ar: 'آخر رسالة وصلت إمتى ومن أنهي بنك', en: 'When the last message arrived, and from which bank' })} onPress={() => router.push('/settings/capture')} />
-        <SettingRow icon="bolt" label={Platform.OS === 'android' ? tr({ ar: 'صلاحية قراءة الإشعارات', en: 'Notification access' }) : tr({ ar: 'إعداد الشورت كات', en: 'Set up the Shortcut' })} onPress={() => router.push('/onboarding/capture')} />
-        <SettingRow icon="sparkle" label={tr({ ar: 'الإضافة السريعة بالـ Back Tap', en: 'Quick add with Back Tap' })} sub={tr({ ar: 'لمستين على ضهر الآيفون', en: 'Double-tap the back of your iPhone' })} onPress={() => router.push('/onboarding/backtap')} last />
+      <Section title={tr({ ar: 'التسجيل التلقائي', en: 'Auto-logging' })} footer={tr({ ar: 'تُقرأ رسائلك على جوالك ولا تخرج منه.', en: 'Messages are read on your phone and never leave it.' })}>
+        <SettingRow icon="card" label={tr({ ar: 'البنوك التي تتابعها', en: 'Banks you follow' })} value={s.banks.map((b) => BANKS[b]?.nameAr).filter(Boolean).slice(0, 2).join('، ') + (s.banks.length > 2 ? ` +${s.banks.length - 2}` : '')} onPress={() => router.push('/settings/banks')} />
+        <SettingRow icon="check" label={tr({ ar: 'حالة التسجيل', en: 'Logging status' })} sub={tr({ ar: 'متى وصلت آخر رسالة ومن أي بنك', en: 'When the last message arrived, and from which bank' })} onPress={() => router.push('/settings/capture')} />
+        <SettingRow icon="bolt" label={Platform.OS === 'android' ? tr({ ar: 'صلاحية قراءة الإشعارات', en: 'Notification access' }) : tr({ ar: 'إعداد الاختصار', en: 'Set up the Shortcut' })} onPress={() => router.push('/onboarding/capture')} />
+        <SettingRow icon="sparkle" label={tr({ ar: 'الإضافة السريعة بالـ Back Tap', en: 'Quick add with Back Tap' })} sub={tr({ ar: 'نقرتان على ظهر الآيفون', en: 'Double-tap the back of your iPhone' })} onPress={() => router.push('/onboarding/backtap')} last />
       </Section>
 
       <Section title={tr({ ar: 'البيانات والخصوصية', en: 'Data & privacy' })}>
         {BACKUP_ENABLED ? (
-          <SettingRow icon="shield" label={tr({ ar: 'النسخة الاحتياطية المشفرة', en: 'Encrypted backup' })} sub={tr({ ar: 'بتتشفر على موبايلك قبل ما تترفع', en: 'Encrypted on your phone before upload' })} onPress={() => router.push('/settings/backup')} />
+          <SettingRow icon="shield" label={tr({ ar: 'النسخة الاحتياطية المشفرة', en: 'Encrypted backup' })} sub={tr({ ar: 'تُشفَّر على جوالك قبل رفعها', en: 'Encrypted on your phone before upload' })} onPress={() => router.push('/settings/backup')} />
         ) : null}
         <SettingRow icon="lock" label={tr({ ar: 'سياسة الخصوصية', en: 'Privacy policy' })} onPress={() => router.push('/settings/privacy')} />
         <SettingRow
           icon="lock"
           label={tr({ ar: 'قفل بالبصمة أو Face ID', en: 'Lock with Face ID / fingerprint' })}
-          sub={tr({ ar: 'ورمز الموبايل لو البصمة ماشتغلتش', en: 'Phone passcode as a fallback' })}
+          sub={tr({ ar: 'ورمز الجوال إذا لم تعمل البصمة', en: 'Phone passcode as a fallback' })}
           trailing={
             <Host matchContents>
               <Switch
@@ -156,8 +156,8 @@ export default function Settings() {
         />
         <SettingRow
           icon="question"
-          label={tr({ ar: 'فهم الرسايل الغامضة بالذكاء الاصطناعي', en: 'Understand unclear messages with AI' })}
-          sub={tr({ ar: 'نص متنقّي بيروح لخدمة خارجية (Anthropic) ومابيتحفظش', en: 'Sanitized text goes to an outside service (Anthropic), not stored' })}
+          label={tr({ ar: 'فهم الرسائل الغامضة بالذكاء الاصطناعي', en: 'Understand unclear messages with AI' })}
+          sub={tr({ ar: 'يُرسل نص منقّح إلى خدمة خارجية (Anthropic) ولا يُحفظ', en: 'Sanitized text goes to an outside service (Anthropic), not stored' })}
           trailing={
             <Host matchContents>
               <Switch value={s.ai} onValueChange={(v) => mutate((db) => R.setConsent(db, 'ai', v, new Date()))} />
@@ -166,9 +166,9 @@ export default function Settings() {
         />
         <SettingRow
           icon="sparkle"
-          label={tr({ ar: 'عروض على أماكن بتصرف فيها', en: 'Offers where you already spend' })}
+          label={tr({ ar: 'عروض في أماكن تصرف فيها', en: 'Offers where you already spend' })}
           sub={tr({
-            ar: 'يادوب يقدر يقترح عليك خصومات في الأماكن اللي بتشتري منها أصلًا. بياناتك مش بتتباع، ولا بتتبعت لأي محل.',
+            ar: 'يمكن ليادوب أن يقترح عليك خصومات في الأماكن التي تشتري منها أصلًا. بياناتك لا تُباع، ولا تُرسل إلى أي متجر.',
             en: "Yadoub can suggest discounts at places you already buy from. Your data isn't sold or sent to any store.",
           })}
           trailing={
@@ -177,25 +177,25 @@ export default function Settings() {
             </Host>
           }
         />
-        <SettingRow icon="close" label={tr({ ar: 'امسح حسابي وبياناتي', en: 'Delete my account & data' })} danger onPress={() => setConfirmDelete(true)} last />
+        <SettingRow icon="close" label={tr({ ar: 'احذف حسابي وبياناتي', en: 'Delete my account & data' })} danger onPress={() => setConfirmDelete(true)} last />
       </Section>
 
       {confirmDelete ? (
         <View style={styles.confirm}>
           <Text variant="headline">{tr({ ar: 'متأكد؟', en: 'Are you sure?' })}</Text>
           <Text variant="callout" tone="tertiary">
-            {tr({ ar: 'هنمسح كل العمليات والخطط والقواعد والإعدادات من الموبايل ومن السيرفر. مش هنقدر نرجعهم. الاشتراك نفسه بيتلغي من المتجر بس.', en: 'This deletes every transaction, plan, rule and setting on this phone and our server. It cannot be undone. The subscription itself is cancelled only in the store.' })}
+            {tr({ ar: 'سنحذف كل العمليات والخطط والقواعد والإعدادات من الجوال ومن الخادم. لن نستطيع استرجاعها. أما الاشتراك نفسه فيُلغى من المتجر فقط.', en: 'This deletes every transaction, plan, rule and setting on this phone and our server. It cannot be undone. The subscription itself is cancelled only in the store.' })}
           </Text>
           <Row gap={space.sm}>
-            <Button label={tr({ ar: 'امسح كل حاجة', en: 'Delete everything' })} onPress={deleteAll} style={{ flex: 1, backgroundColor: colors.danger }} />
-            <Button label={tr({ ar: 'لأ', en: 'Cancel' })} kind="secondary" onPress={() => setConfirmDelete(false)} style={{ flex: 1 }} />
+            <Button label={tr({ ar: 'احذف كل شيء', en: 'Delete everything' })} onPress={deleteAll} style={{ flex: 1, backgroundColor: colors.danger }} />
+            <Button label={tr({ ar: 'لا', en: 'Cancel' })} kind="secondary" onPress={() => setConfirmDelete(false)} style={{ flex: 1 }} />
           </Row>
         </View>
       ) : null}
 
       {process.env.EXPO_PUBLIC_DEMO === '1' ? (
         <Section title={tr({ ar: 'المعاينة', en: 'Preview' })}>
-          <SettingRow icon="play" label={tr({ ar: 'شوف شاشات الإعداد من الأول', en: 'Replay onboarding' })} onPress={() => router.push('/onboarding')} last />
+          <SettingRow icon="play" label={tr({ ar: 'اعرض شاشات الإعداد من البداية', en: 'Replay onboarding' })} onPress={() => router.push('/onboarding')} last />
         </Section>
       ) : null}
 

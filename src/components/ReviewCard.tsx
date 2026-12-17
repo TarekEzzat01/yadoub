@@ -21,7 +21,7 @@ const CAT_LABEL: Record<string, { ar: string; en: string }> = {
   groceries: { ar: 'بقالة', en: 'Groceries' },
   shopping: { ar: 'تسوق', en: 'Shopping' },
   delivery: { ar: 'توصيل', en: 'Delivery' },
-  other: { ar: 'تاني', en: 'Other' },
+  other: { ar: 'أخرى', en: 'Other' },
 };
 
 /** Long store names (up to 40 chars from bank SMS) would push the answers off the card. */
@@ -90,16 +90,16 @@ export function ReviewCardView({ card }: { card: Card_ }) {
         <>
           <Text variant="calloutStrong">
             {tr({
-              ar: `قسط ${providerName(p.provider)} ${formatAmount(p.amountH)}${p.merchant ? ` (${clip(p.merchant)})` : ''} اتدفع؟`,
+              ar: `هل دُفع قسط ${providerName(p.provider)} ${formatAmount(p.amountH)}${p.merchant ? ` (${clip(p.merchant)})` : ''}؟`,
               en: `${providerName(p.provider)} installment ${formatAmount(p.amountH)}${p.merchant ? ` (${clip(p.merchant)})` : ''} — paid?`,
             })}
           </Text>
           <Text variant="footnote" tone="secondary">
-            {tr({ ar: `ميعاده كان ${p.dueDate} ومالقيناش خصم ليه.`, en: `It was due ${p.dueDate} and we found no debit for it.` })}
+            {tr({ ar: `كان موعده ${p.dueDate} ولم نجد خصمًا له.`, en: `It was due ${p.dueDate} and we found no debit for it.` })}
           </Text>
           <Row gap={space.sm} style={{ flexWrap: 'wrap' }}>
             <Chip
-              label={tr({ ar: 'اتدفع من كارت تاني', en: 'Paid from another card' })}
+              label={tr({ ar: 'دُفع من بطاقة أخرى', en: 'Paid from another card' })}
               selected
               onPress={() =>
                 mutate((db) => {
@@ -110,7 +110,7 @@ export function ReviewCardView({ card }: { card: Card_ }) {
               }
             />
             <Chip
-              label={tr({ ar: 'لسه', en: 'Not yet' })}
+              label={tr({ ar: 'لم يُدفع بعد', en: 'Not yet' })}
               onPress={() =>
                 mutate((db) => {
                   const plan = R.loadPlans(db).find((x) => x.id === p.planId);
@@ -120,7 +120,7 @@ export function ReviewCardView({ card }: { card: Card_ }) {
               }
             />
             <Chip
-              label={tr({ ar: 'رجّعت المنتج', en: 'I returned it' })}
+              label={tr({ ar: 'أرجعت المنتج', en: 'I returned it' })}
               onPress={() =>
                 mutate((db) => {
                   const plan = R.loadPlans(db).find((x) => x.id === p.planId);
@@ -136,13 +136,13 @@ export function ReviewCardView({ card }: { card: Card_ }) {
     case 'remittance_track':
       body = (
         <>
-          <Text variant="calloutStrong">{tr({ ar: 'شكلك بتبعت حوالات للخارج. نتابعها؟', en: 'Looks like you send money abroad. Track it?' })}</Text>
+          <Text variant="calloutStrong">{tr({ ar: 'يبدو أنك ترسل حوالات للخارج. نتابعها؟', en: 'Looks like you send money abroad. Track it?' })}</Text>
           <Text variant="footnote" tone="secondary">
-            {tr({ ar: 'هنعرضلك مجموع الشهر والسنة، والمبلغ بعملة البلد بسعر يومه. الحوالات بتتخصم من «باقي لك» ومش بتدخل في تحليل الصرف.', en: 'We show monthly and yearly totals and the amount in the destination currency at that day’s rate.' })}
+            {tr({ ar: 'سنعرض لك مجموع الشهر والسنة، والمبلغ بعملة البلد بسعر يومه. تُخصم الحوالات من «باقي لك» ولا تدخل في تحليل الصرف.', en: 'We show monthly and yearly totals and the amount in the destination currency at that day’s rate.' })}
           </Text>
           <Row gap={space.sm}>
-            <Chip label={tr({ ar: 'أيوه', en: 'Yes' })} selected onPress={() => mutate((db) => { R.setRemittanceTracking(db, true); R.closeReviewCard(db, card.id); })} />
-            <Chip label={tr({ ar: 'لأ', en: 'No' })} onPress={() => mutate((db) => { R.setRemittanceTracking(db, false); R.closeReviewCard(db, card.id); })} />
+            <Chip label={tr({ ar: 'نعم', en: 'Yes' })} selected onPress={() => mutate((db) => { R.setRemittanceTracking(db, true); R.closeReviewCard(db, card.id); })} />
+            <Chip label={tr({ ar: 'لا', en: 'No' })} onPress={() => mutate((db) => { R.setRemittanceTracking(db, false); R.closeReviewCard(db, card.id); })} />
           </Row>
         </>
       );
@@ -150,7 +150,7 @@ export function ReviewCardView({ card }: { card: Card_ }) {
     case 'salary_check':
       body = (
         <>
-          <Text variant="calloutStrong">{tr({ ar: `إيداع ${formatAmount(p.amountH)}: ده راتب ولا دخل إضافي؟`, en: `Deposit of ${formatAmount(p.amountH)}: salary or extra income?` })}</Text>
+          <Text variant="calloutStrong">{tr({ ar: `إيداع ${formatAmount(p.amountH)}: هل هو راتب أم دخل إضافي؟`, en: `Deposit of ${formatAmount(p.amountH)}: salary or extra income?` })}</Text>
           <Row gap={space.sm}>
             <Chip
               label={tr({ ar: 'راتب', en: 'Salary' })}
@@ -194,7 +194,7 @@ export function ReviewCardView({ card }: { card: Card_ }) {
             ))}
           </Row>
           <Text variant="caption" tone="secondary">
-            {tr({ ar: 'هنفتكر اختيارك لكل العمليات الجاية من نفس التاجر.', en: "We'll remember this for every future purchase there." })}
+            {tr({ ar: 'سنتذكر اختيارك لكل العمليات القادمة من التاجر نفسه.', en: "We'll remember this for every future purchase there." })}
           </Text>
         </>
       );
@@ -207,8 +207,8 @@ export function ReviewCardView({ card }: { card: Card_ }) {
         <>
           <Text variant="calloutStrong">{t('review.unknown', { amount: p.amountH ? formatAmount(p.amountH) : '?' })}</Text>
           <Row gap={space.sm} style={{ flexWrap: 'wrap' }}>
-            <Chip label={tr({ ar: 'ضيفها', en: 'Add it' })} selected onPress={() => router.push({ pathname: '/add', params: { amount: p.amountH ?? '', card: card.id } })} />
-            <Chip label={tr({ ar: 'مش عملية', en: 'Not a transaction' })} onPress={() => close('dismissed')} />
+            <Chip label={tr({ ar: 'أضفها', en: 'Add it' })} selected onPress={() => router.push({ pathname: '/add', params: { amount: p.amountH ?? '', card: card.id } })} />
+            <Chip label={tr({ ar: 'ليست عملية', en: 'Not a transaction' })} onPress={() => close('dismissed')} />
           </Row>
         </>
       );
@@ -256,7 +256,7 @@ function OpeningBalance({ card, bank, last4 }: { card: Card_; bank: BankCode; la
         <Chip label={t('common.save')} selected onPress={save} />
       </Row>
       <Text variant="caption" tone="secondary">
-        {tr({ ar: 'مرة واحدة بس. بعد كده الرصيد بيتحدّث من رسايل البنك.', en: 'Just once. After this, bank messages keep it updated.' })}
+        {tr({ ar: 'مرة واحدة فقط. بعدها يتحدّث الرصيد من رسائل البنك.', en: 'Just once. After this, bank messages keep it updated.' })}
       </Text>
     </>
   );

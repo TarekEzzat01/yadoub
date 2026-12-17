@@ -60,9 +60,9 @@ export default function TryIt() {
     <OnboardingShell
       step={5}
       of={5}
-      title={tr({ ar: 'جرّب قبل ما تبدأ', en: 'Try it before you start' })}
-      body={tr({ ar: 'هنبعت رسالة بنك تجريبية بـ 1 ريال ونتأكد إنها اتسجلت. مش هتتحسب في مصاريفك.', en: "We'll send a SAR 1 test bank message and check it was logged. It won't count." })}
-      cta={test === 'ok' ? tr({ ar: 'ابدأ', en: 'Start' }) : tr({ ar: 'ابدأ من غير تجربة', en: 'Start without testing' })}
+      title={tr({ ar: 'جرّب قبل أن تبدأ', en: 'Try it before you start' })}
+      body={tr({ ar: 'سنرسل رسالة بنك تجريبية بـ 1 ريال ونتأكد من تسجيلها. لن تُحسب في مصاريفك.', en: "We'll send a SAR 1 test bank message and check it was logged. It won't count." })}
+      cta={test === 'ok' ? tr({ ar: 'ابدأ', en: 'Start' }) : tr({ ar: 'ابدأ دون تجربة', en: 'Start without testing' })}
       onCta={finish}
     >
       <View style={[styles.test, test === 'ok' && styles.ok, test === 'fail' && styles.fail]}>
@@ -71,18 +71,18 @@ export default function TryIt() {
             <Animated.View entering={ZoomIn.springify().damping(spring.card.damping)} style={styles.okIcon}>
               <Icon name="check" size={26} color={colors.onAccent} strokeWidth={2.6} />
             </Animated.View>
-            <Text variant="headline">{tr({ ar: 'شغّال! الرسالة اتسجلت لوحدها', en: 'It works! The message was logged' })}</Text>
+            <Text variant="headline">{tr({ ar: 'يعمل! سُجّلت الرسالة تلقائيًا', en: 'It works! The message was logged' })}</Text>
             <Text variant="footnote" tone="secondary">{result}</Text>
           </Animated.View>
         ) : (
           <Stack gap={space.sm}>
             {test === 'fail' ? (
               <Text variant="callout" tone="alertInk">
-                {tr({ ar: 'الرسالة ماوصلتش. غالبًا خطوة التوصيل ناقصة: الأوتوميشن مش متفعّل أو "يشتغل على طول" مقفول.', en: "The message didn't arrive. The connect step is likely incomplete: the automation is off or not set to Run Immediately." })}
+                {tr({ ar: 'لم تصل الرسالة. غالبًا خطوة الربط ناقصة: الأتمتة غير مفعّلة أو خيار "تعمل فورًا" مغلق.', en: "The message didn't arrive. The connect step is likely incomplete: the automation is off or not set to Run Immediately." })}
               </Text>
             ) : null}
-            <Button label={test === 'running' ? tr({ ar: 'بنجرّب…', en: 'Testing…' }) : tr({ ar: 'جرّب: ابعتلي رسالة تجريبية', en: 'Try: send me a test message' })} onPress={runTest} disabled={test === 'running'} />
-            {test === 'fail' ? <Button label={tr({ ar: 'ارجع لخطوة التوصيل', en: 'Back to the connect step' })} kind="secondary" onPress={() => router.navigate('/onboarding/capture')} /> : null}
+            <Button label={test === 'running' ? tr({ ar: 'جارٍ التجربة…', en: 'Testing…' }) : tr({ ar: 'جرّب: أرسل لي رسالة تجريبية', en: 'Try: send me a test message' })} onPress={runTest} disabled={test === 'running'} />
+            {test === 'fail' ? <Button label={tr({ ar: 'ارجع إلى خطوة الربط', en: 'Back to the connect step' })} kind="secondary" onPress={() => router.navigate('/onboarding/capture')} /> : null}
           </Stack>
         )}
       </View>

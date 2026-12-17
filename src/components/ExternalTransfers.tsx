@@ -16,11 +16,11 @@ export function ExternalTransfers() {
       <Text variant="footnote" tone="secondary" accessibilityRole="header">{tr({ ar: 'حوالات خارجية', en: 'External transfers' })}</Text>
       <Row gap={space.md}>
         <Stack gap={0} style={styles.stat}>
-          <Text variant="caption" tone="secondary">{tr({ ar: 'الشهر ده', en: 'This month' })}</Text>
+          <Text variant="caption" tone="secondary">{tr({ ar: 'هذا الشهر', en: 'This month' })}</Text>
           <Text variant="headline" style={{ writingDirection: 'ltr' }}>{formatAmount(m.monthH, { decimals: 0 })} {tr({ ar: 'ر.س', en: 'SAR' })}</Text>
         </Stack>
         <Stack gap={0} style={styles.stat}>
-          <Text variant="caption" tone="secondary">{tr({ ar: 'السنة دي', en: 'This year' })}</Text>
+          <Text variant="caption" tone="secondary">{tr({ ar: 'هذه السنة', en: 'This year' })}</Text>
           <Text variant="headline" style={{ writingDirection: 'ltr' }}>{formatAmount(m.yearH, { decimals: 0 })} {tr({ ar: 'ر.س', en: 'SAR' })}</Text>
         </Stack>
       </Row>
@@ -29,7 +29,7 @@ export function ExternalTransfers() {
         return (
           <View key={i.tx.id} style={styles.row}>
             <Row style={{ justifyContent: 'space-between' }}>
-              <Text variant="bodyStrong">{c ? tr({ ar: c.ar, en: c.en }) : tr({ ar: 'بلد مش معروف', en: 'Unknown country' })}</Text>
+              <Text variant="bodyStrong">{c ? tr({ ar: c.ar, en: c.en }) : tr({ ar: 'بلد غير معروف', en: 'Unknown country' })}</Text>
               <Text variant="bodyStrong" style={{ writingDirection: 'ltr' }}>{formatAmount(i.tx.amountSarH)} {tr({ ar: 'ر.س', en: 'SAR' })}</Text>
             </Row>
             <Text variant="footnote" tone="secondary">
@@ -44,7 +44,7 @@ export function ExternalTransfers() {
           </View>
         );
       })}
-      <Text variant="caption" tone="secondary">{tr({ ar: 'الحوالات بتتخصم من «باقي لك» ومش بتدخل في تحليل الصرف.', en: 'Transfers reduce "left" but are not counted as spending.' })}</Text>
+      <Text variant="caption" tone="secondary">{tr({ ar: 'تُخصم الحوالات من «باقي لك» ولا تدخل في تحليل الصرف.', en: 'Transfers reduce "left" but are not counted as spending.' })}</Text>
       {/* Source attribution (ExchangeRate-API terms). */}
       <Text variant="caption" tone="secondary">{tr({ ar: 'أسعار الصرف من ExchangeRate-API · سعر تقريبي', en: 'Rates by ExchangeRate-API · approximate' })}</Text>
     </View>

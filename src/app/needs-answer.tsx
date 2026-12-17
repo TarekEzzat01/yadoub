@@ -37,33 +37,33 @@ export default function NeedsAnswer() {
         contentContainerStyle={{ paddingTop: insets.top + space.sm, paddingHorizontal: space.xl, paddingBottom: insets.bottom + space.xxxl, gap: space.md }}
         ListHeaderComponent={
           <View style={{ gap: space.md, marginBottom: space.sm }}>
-            <ScreenHeader title={tr({ ar: 'يحتاج ردّك', en: 'Needs your answer' })} subtitle={unread ? tr({ ar: `${unread} مش مقروء`, en: `${unread} unread` }) : undefined} />
+            <ScreenHeader title={tr({ ar: 'يحتاج ردّك', en: 'Needs your answer' })} subtitle={unread ? tr({ ar: `${unread} غير مقروء`, en: `${unread} unread` }) : undefined} />
             {cards.length ? (
               <Row gap={space.lg}>
                 <PressableScale onPress={() => mutate((d) => R.markCardsRead(d, 'all', new Date()))} accessibilityRole="button" style={styles.link}>
                   <Text variant="calloutStrong" tone="accent">{tr({ ar: 'علّم الكل كمقروء', en: 'Mark all read' })}</Text>
                 </PressableScale>
                 <PressableScale onPress={() => setConfirm(true)} accessibilityRole="button" style={styles.link}>
-                  <Text variant="calloutStrong" style={{ color: colors.danger }}>{tr({ ar: 'امسح الكل', en: 'Clear all' })}</Text>
+                  <Text variant="calloutStrong" style={{ color: colors.danger }}>{tr({ ar: 'احذف الكل', en: 'Clear all' })}</Text>
                 </PressableScale>
               </Row>
             ) : null}
             {confirm ? (
               <View style={styles.confirm}>
                 <Text variant="callout">
-                  {tr({ ar: 'هنشيل الأسئلة بس. العمليات هتفضل محسوبة بتصنيف «غير مصنّف»، وتلاقيها بالفلتر في العمليات.', en: 'Only the questions go. Transactions stay counted as «Uncategorized» and can be found with the filter.' })}
+                  {tr({ ar: 'سنحذف الأسئلة فقط. ستبقى العمليات محسوبة بتصنيف «غير مصنّف»، وتجدها بالفلتر في العمليات.', en: 'Only the questions go. Transactions stay counted as «Uncategorized» and can be found with the filter.' })}
                 </Text>
                 <Row gap={space.sm}>
                   <Button
-                    label={tr({ ar: 'امسح الأسئلة', en: 'Clear questions' })}
+                    label={tr({ ar: 'احذف الأسئلة', en: 'Clear questions' })}
                     style={{ flex: 1, backgroundColor: colors.danger }}
                     onPress={() => {
                       const n = mutate((d) => R.clearAllCards(d, new Date()));
                       setConfirm(false);
-                      showToast({ title: tr({ ar: `اتشال ${n} سؤال`, en: `${n} questions cleared` }) });
+                      showToast({ title: tr({ ar: `حُذفت الأسئلة: ${n}`, en: `${n} questions cleared` }) });
                     }}
                   />
-                  <Button label={tr({ ar: 'لأ', en: 'Cancel' })} kind="secondary" style={{ flex: 1 }} onPress={() => setConfirm(false)} />
+                  <Button label={tr({ ar: 'لا', en: 'Cancel' })} kind="secondary" style={{ flex: 1 }} onPress={() => setConfirm(false)} />
                 </Row>
               </View>
             ) : null}
@@ -71,15 +71,15 @@ export default function NeedsAnswer() {
         }
         renderItem={({ item }) => (
           <View style={[styles.item, !item.readAt && styles.unread]}>
-            {!item.readAt ? <View style={styles.dot} accessibilityLabel={tr({ ar: 'مش مقروء', en: 'Unread' })} /> : null}
+            {!item.readAt ? <View style={styles.dot} accessibilityLabel={tr({ ar: 'غير مقروء', en: 'Unread' })} /> : null}
             <ReviewCardView card={item} />
           </View>
         )}
         ListEmptyComponent={
           <View style={styles.empty}>
-            <Text variant="bodyStrong">{tr({ ar: 'مفيش أسئلة دلوقتي', en: 'No questions right now' })}</Text>
+            <Text variant="bodyStrong">{tr({ ar: 'لا توجد أسئلة الآن', en: 'No questions right now' })}</Text>
             <Text variant="footnote" tone="secondary">
-              {tr({ ar: 'لما عملية تبقى مش واضحة هنسألك هنا.', en: 'When a transaction is unclear, we ask here.' })}
+              {tr({ ar: 'عندما تكون عملية غير واضحة سنسألك هنا.', en: 'When a transaction is unclear, we ask here.' })}
             </Text>
           </View>
         }

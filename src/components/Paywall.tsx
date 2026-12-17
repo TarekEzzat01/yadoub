@@ -58,7 +58,7 @@ export function Paywall({ mode, onActive, onDelete }: { mode: 'onboarding' | 'lo
       onActive();
     } else {
       // Cancelled or failed: stay here, no blame (journey 1 / 10).
-      setMsg(r.reason === 'not_configured' ? tr({ ar: 'الاشتراك مش متاح في النسخة دي.', en: 'Subscriptions are not available in this build.' }) : tr({ ar: 'ماتمّش. جرّب تاني.', en: "It didn't go through. Try again." }));
+      setMsg(r.reason === 'not_configured' ? tr({ ar: 'الاشتراك غير متاح في هذه النسخة.', en: 'Subscriptions are not available in this build.' }) : tr({ ar: 'لم تتم العملية. حاول مرة أخرى.', en: "It didn't go through. Try again." }));
     }
   };
 
@@ -71,34 +71,34 @@ export function Paywall({ mode, onActive, onDelete }: { mode: 'onboarding' | 'lo
     if (s?.status === 'active') {
       haptic.success();
       onActive();
-    } else setMsg(tr({ ar: 'مالقيناش اشتراك شغال على حسابك في المتجر.', en: 'No active subscription found on your store account.' }));
+    } else setMsg(tr({ ar: 'لم نجد اشتراكًا فعّالًا في حسابك على المتجر.', en: 'No active subscription found on your store account.' }));
   };
 
   const cta = trial
-    ? tr({ ar: `ابدأ ${plan!.trialDays} أيام ببلاش`, en: `Start ${plan!.trialDays} days free` })
+    ? tr({ ar: `ابدأ ${plan!.trialDays} أيام مجانًا`, en: `Start ${plan!.trialDays} days free` })
     : tr({ ar: 'اشترك', en: 'Subscribe' });
   const fine = !plan
     ? ''
     : trial
       ? tr({
-          ar: `بعد ${plan.trialDays} أيام: ${plan.priceString} ${plan.period === 'yearly' ? 'في السنة' : 'في الشهر'}. هنفكّرك قبلها بيومين، وتقدر تلغي من المتجر في أي وقت.`,
+          ar: `بعد ${plan.trialDays} أيام: ${plan.priceString} ${plan.period === 'yearly' ? 'في السنة' : 'في الشهر'}. سنذكّرك قبلها بيومين، وتستطيع الإلغاء من المتجر في أي وقت.`,
           en: `After ${plan.trialDays} days: ${plan.priceString} per ${plan.period === 'yearly' ? 'year' : 'month'}. We'll remind you 2 days before; cancel anytime in the store.`,
         })
-      : tr({ ar: 'بيتجدد لوحده. تقدر تلغي من المتجر في أي وقت.', en: 'Renews automatically. Cancel anytime in the store.' });
+      : tr({ ar: 'يتجدد تلقائيًا. تستطيع الإلغاء من المتجر في أي وقت.', en: 'Renews automatically. Cancel anytime in the store.' });
 
   const title =
     mode === 'onboarding'
-      ? tr({ ar: 'جرّب يادوب كامل 7 أيام ببلاش', en: 'Try all of Yadoub free for 7 days' })
-      : tr({ ar: 'اشتراكك خلص', en: 'Your subscription ended' });
+      ? tr({ ar: 'جرّب يادوب كاملًا 7 أيام مجانًا', en: 'Try all of Yadoub free for 7 days' })
+      : tr({ ar: 'انتهى اشتراكك', en: 'Your subscription ended' });
   const body =
     mode === 'onboarding'
-      ? tr({ ar: 'باقة واحدة فيها كل حاجة. التأكيد من صفحة المتجر نفسها.', en: 'One plan with everything. You confirm on the store page itself.' })
-      : tr({ ar: 'بياناتك محفوظة زي ما هي، وبنكمّل نسجّل رسايلك على موبايلك. اشترك وهتلاقيها كلها.', en: "Your data is kept and we keep logging messages on your phone. Subscribe and it's all there." });
+      ? tr({ ar: 'باقة واحدة فيها كل شيء. يتم التأكيد من صفحة المتجر نفسها.', en: 'One plan with everything. You confirm on the store page itself.' })
+      : tr({ ar: 'بياناتك محفوظة كما هي، ونواصل تسجيل رسائلك على جوالك. اشترك وستجدها كلها.', en: "Your data is kept and we keep logging messages on your phone. Subscribe and it's all there." });
 
   const benefits = [
-    { icon: 'bolt', ar: 'كل مصاريفك بتتسجل لوحدها من رسايل البنك', en: 'Every expense logs itself from bank messages' },
+    { icon: 'bolt', ar: 'كل مصاريفك تُسجَّل تلقائيًا من رسائل البنك', en: 'Every expense logs itself from bank messages' },
     { icon: 'calendar', ar: 'كل أقساطك في مكان واحد، وتنبيه قبل كل قسط بيوم', en: 'All installments in one place, with a reminder the day before' },
-    { icon: 'cash', ar: 'باقي لك كام لحد الراتب، كل يوم', en: 'What is left until payday, every day' },
+    { icon: 'cash', ar: 'كم باقي لك حتى الراتب، كل يوم', en: 'What is left until payday, every day' },
   ];
 
   return (
@@ -129,14 +129,14 @@ export function Paywall({ mode, onActive, onDelete }: { mode: 'onboarding' | 'lo
         {/* Plans: prices come from the store (RevenueCat offerings), never hardcoded. */}
         {loadError ? (
           <Stack gap={space.sm} style={styles.notice}>
-            <Text variant="callout">{tr({ ar: 'ماقدرناش نجيب الأسعار من المتجر.', en: "Couldn't load prices from the store." })}</Text>
-            <Button label={tr({ ar: 'جرّب تاني', en: 'Try again' })} kind="secondary" onPress={load} />
+            <Text variant="callout">{tr({ ar: 'لم نتمكن من جلب الأسعار من المتجر.', en: "Couldn't load prices from the store." })}</Text>
+            <Button label={tr({ ar: 'حاول مرة أخرى', en: 'Try again' })} kind="secondary" onPress={load} />
           </Stack>
         ) : !plans ? (
           <Row gap={space.sm} style={styles.notice} accessibilityLiveRegion="polite">
             <ActivityIndicator color={colors.accent} />
             <Text variant="callout" tone="secondary">
-              {tr({ ar: 'بنجيب الأسعار من المتجر…', en: 'Getting prices from the store…' })}
+              {tr({ ar: 'نجلب الأسعار من المتجر…', en: 'Getting prices from the store…' })}
             </Text>
           </Row>
         ) : (
@@ -168,7 +168,7 @@ export function Paywall({ mode, onActive, onDelete }: { mode: 'onboarding' | 'lo
                     </Row>
                     {p.pricePerMonthString ? (
                       <Text variant="caption" tone="secondary">
-                        {tr({ ar: `يعني ${p.pricePerMonthString} في الشهر`, en: `That's ${p.pricePerMonthString} a month` })}
+                        {tr({ ar: `أي ${p.pricePerMonthString} في الشهر`, en: `That's ${p.pricePerMonthString} a month` })}
                       </Text>
                     ) : null}
                   </Stack>
@@ -196,7 +196,7 @@ export function Paywall({ mode, onActive, onDelete }: { mode: 'onboarding' | 'lo
             </Text>
           ) : null}
           <Row gap={space.lg} style={{ justifyContent: 'center', flexWrap: 'wrap' }}>
-            <Link label={busy === 'restore' ? tr({ ar: 'بندوّر…', en: 'Checking…' }) : tr({ ar: 'استعادة المشتريات', en: 'Restore purchases' })} onPress={doRestore} />
+            <Link label={busy === 'restore' ? tr({ ar: 'جارٍ البحث…', en: 'Checking…' }) : tr({ ar: 'استعادة المشتريات', en: 'Restore purchases' })} onPress={doRestore} />
             <Link label={tr({ ar: 'الشروط', en: 'Terms' })} onPress={() => Linking.openURL(TERMS_URL)} />
             <Link label={tr({ ar: 'الخصوصية', en: 'Privacy' })} onPress={() => Linking.openURL(PRIVACY_URL)} />
             {onDelete ? <Link label={tr({ ar: 'امسح بياناتي', en: 'Delete my data' })} onPress={onDelete} danger /> : null}

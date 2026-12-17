@@ -27,7 +27,7 @@ export function planInput(db: Db, ent: EntitlementState, now = new Date()): Plan
     entitled: ent.status !== 'locked',
     installmentRemindersOn: R.getSetting(db, R.SettingKeys.installmentReminders) !== '0',
     installments: plans.flatMap((p) => p.installments.map((i) => ({ id: i.id, planId: p.id, provider: p.provider, merchant: p.merchantName ?? null, dueDate: i.dueDate, amountH: i.amountH, status: i.status, unpaidConfirmedAt: i.unpaidConfirmedAt }))),
-    bestCard: debit ? { label: lang === 'ar' ? `كارت ${BANKS[debit.a.bank as keyof typeof BANKS]?.nameAr ?? ''}` : `Your ${BANKS[debit.a.bank as keyof typeof BANKS]?.nameEn ?? ''} card`, balanceH: debit.bal } : null,
+    bestCard: debit ? { label: lang === 'ar' ? `بطاقة ${BANKS[debit.a.bank as keyof typeof BANKS]?.nameAr ?? ''}` : `Your ${BANKS[debit.a.bank as keyof typeof BANKS]?.nameEn ?? ''} card`, balanceH: debit.bal } : null,
     trialReminderAt: trialReminderAt(ent),
     trialEndsAt: active?.period === 'trial' && active.expiresAt ? new Date(active.expiresAt) : null,
     lastCaptureAt: R.lastCaptureAt(db),

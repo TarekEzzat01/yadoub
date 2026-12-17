@@ -17,14 +17,14 @@ export default function SubscriptionScreen() {
   const a = state.status === 'active' ? state : null;
 
   const line = !a
-    ? tr({ ar: 'مفيش اشتراك شغال', en: 'No active subscription' })
+    ? tr({ ar: 'لا يوجد اشتراك فعّال', en: 'No active subscription' })
     : a.period === 'trial'
       ? a.willRenew
-        ? tr({ ar: `تجربة ببلاش لحد ${fmt(a.expiresAt)}، وبعدها بيبدأ الاشتراك لوحده`, en: `Free trial until ${fmt(a.expiresAt)}, then the subscription starts` })
-        : tr({ ar: `تجربة ببلاش لحد ${fmt(a.expiresAt)}، ومش هتتجدد`, en: `Free trial until ${fmt(a.expiresAt)}; it won't renew` })
+        ? tr({ ar: `تجربة مجانية حتى ${fmt(a.expiresAt)}، وبعدها يبدأ الاشتراك تلقائيًا`, en: `Free trial until ${fmt(a.expiresAt)}, then the subscription starts` })
+        : tr({ ar: `تجربة مجانية حتى ${fmt(a.expiresAt)}، ولن تتجدد`, en: `Free trial until ${fmt(a.expiresAt)}; it won't renew` })
       : a.willRenew
-        ? tr({ ar: `بيتجدد يوم ${fmt(a.expiresAt)}`, en: `Renews on ${fmt(a.expiresAt)}` })
-        : tr({ ar: `شغال لحد ${fmt(a.expiresAt)}، ومش هيتجدد`, en: `Active until ${fmt(a.expiresAt)}; won't renew` });
+        ? tr({ ar: `يتجدد يوم ${fmt(a.expiresAt)}`, en: `Renews on ${fmt(a.expiresAt)}` })
+        : tr({ ar: `فعّال حتى ${fmt(a.expiresAt)}، ولن يتجدد`, en: `Active until ${fmt(a.expiresAt)}; won't renew` });
 
   return (
     <ScrollView style={{ flex: 1, backgroundColor: colors.bg }} contentContainerStyle={{ paddingTop: insets.top + space.sm, paddingHorizontal: space.xl, paddingBottom: insets.bottom + space.xxxl, gap: space.xl }}>
@@ -36,14 +36,14 @@ export default function SubscriptionScreen() {
         </Text>
         {a?.billingIssue ? (
           <Text variant="callout" tone="alert">
-            {tr({ ar: 'في مشكلة في الدفع. التطبيق شغال عادي، بس حدّث طريقة الدفع من المتجر.', en: 'There is a payment problem. The app keeps working; update your payment method in the store.' })}
+            {tr({ ar: 'هناك مشكلة في الدفع. التطبيق يعمل كالمعتاد، لكن حدّث طريقة الدفع من المتجر.', en: 'There is a payment problem. The app keeps working; update your payment method in the store.' })}
           </Text>
         ) : null}
       </Stack>
       <Stack gap={space.sm}>
         <Button label={Platform.OS === 'ios' ? tr({ ar: 'إدارة الاشتراك في App Store', en: 'Manage in the App Store' }) : tr({ ar: 'إدارة الاشتراك في Google Play', en: 'Manage in Google Play' })} kind="secondary" onPress={() => manage()} />
         <Text variant="caption" tone="secondary" style={{ textAlign: 'center' }}>
-          {tr({ ar: 'تغيير الباقة والإلغاء من صفحة المتجر. بياناتك بتفضل محفوظة بعد الإلغاء.', en: 'Change plan or cancel on the store page. Your data stays after you cancel.' })}
+          {tr({ ar: 'تغيير الباقة والإلغاء من صفحة المتجر. تبقى بياناتك محفوظة بعد الإلغاء.', en: 'Change plan or cancel on the store page. Your data stays after you cancel.' })}
         </Text>
         {/* AC13.8: refunds come only from the store; no promise from Yadoub. */}
         <PressableScale onPress={() => Linking.openURL(Platform.OS === 'ios' ? 'https://support.apple.com/118223' : 'https://support.google.com/googleplay/answer/2479637')} accessibilityRole="link" style={{ minHeight: 44, justifyContent: 'center' }}>
@@ -57,7 +57,7 @@ export default function SubscriptionScreen() {
         kind="ghost"
         onPress={async () => {
           const s = await restore().catch(() => null);
-          showToast({ title: s?.status === 'active' ? tr({ ar: 'الاشتراك شغال', en: 'Subscription is active' }) : tr({ ar: 'مالقيناش اشتراك على حسابك في المتجر', en: 'No subscription found on your store account' }) });
+          showToast({ title: s?.status === 'active' ? tr({ ar: 'الاشتراك فعّال', en: 'Subscription is active' }) : tr({ ar: 'لم نجد اشتراكًا في حسابك على المتجر', en: 'No subscription found on your store account' }) });
         }}
       />
       <View />

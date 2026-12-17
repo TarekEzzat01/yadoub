@@ -20,9 +20,9 @@ export default function Welcome() {
   return (
     <OnboardingShell
       step={1}
-      title={tr({ ar: 'اعرف باقي لك كام لحد الراتب', en: 'Know what is left until payday' })}
-      body={tr({ ar: 'مصاريفك بتتسجل لوحدها من رسايل البنك، وكل أقساطك في مكان واحد.', en: 'Spending logs itself from bank messages, and every installment lives in one place.' })}
-      cta={tr({ ar: 'يلا نبدأ', en: "Let's start" })}
+      title={tr({ ar: 'اعرف كم باقي لك حتى الراتب', en: 'Know what is left until payday' })}
+      body={tr({ ar: 'تُسجَّل مصاريفك تلقائيًا من رسائل البنك، وكل أقساطك في مكان واحد.', en: 'Spending logs itself from bank messages, and every installment lives in one place.' })}
+      cta={tr({ ar: 'لنبدأ', en: "Let's start" })}
       onCta={async () => {
         if (!isActive(state)) return router.push('/onboarding/subscribe');
         if (setupStage(db) === 'setup') return router.push('/onboarding/banks'); // resume an unfinished setup
@@ -33,7 +33,7 @@ export default function Welcome() {
     >
       <Animated.View entering={FadeIn.duration(duration.slow)} style={styles.hero}>
         <Text variant="footnote" style={{ color: hero.textMuted }}>
-          {tr({ ar: 'باقي لك لحد الراتب', en: 'Left until payday' })}
+          {tr({ ar: 'باقي لك حتى الراتب', en: 'Left until payday' })}
         </Text>
         <Row gap={space.sm} align="flex-end">
           <Text style={styles.big}>3,240</Text>
@@ -48,7 +48,7 @@ export default function Welcome() {
         </Row>
         <Row style={styles.pill}>
           <Text variant="callout" style={{ color: hero.text, flex: 1 }}>
-            {tr({ ar: 'تقدر تصرف النهارده', en: 'You can spend today' })}
+            {tr({ ar: 'تقدر تصرف اليوم', en: 'You can spend today' })}
           </Text>
           <Text variant="title3" style={{ color: hero.text }}>
             124
@@ -57,8 +57,8 @@ export default function Welcome() {
       </Animated.View>
       <Stack gap={space.md}>
         {[
-          { icon: 'sparkle', ar: 'من غير ما تكتب حاجة: رسالة البنك بتتقري على موبايلك', en: 'No typing: bank messages are read on your phone' },
-          { icon: 'calendar', ar: 'تابي وتمارا والبطاقات في لوحة واحدة، والقسط اللي اتدفع بيتقفل لوحده', en: 'Tabby, Tamara and cards on one board; paid installments close themselves' },
+          { icon: 'sparkle', ar: 'دون أن تكتب شيئًا: تُقرأ رسالة البنك على جوالك', en: 'No typing: bank messages are read on your phone' },
+          { icon: 'calendar', ar: 'تابي وتمارا والبطاقات في لوحة واحدة، والقسط المدفوع يُغلق تلقائيًا', en: 'Tabby, Tamara and cards on one board; paid installments close themselves' },
           { icon: 'send', ar: 'التحويل لمصر بالريال والجنيه', en: 'Transfers to Egypt in SAR and EGP' },
         ].map((r) => (
           <Row key={r.icon} gap={space.md} align="flex-start">

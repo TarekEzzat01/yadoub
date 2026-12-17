@@ -54,11 +54,11 @@ export default function BnplQuestion() {
 
   const kinds: { id: Kind; ar: string; en: string; hint: { ar: string; en: string } }[] = [
     { id: 'new', ar: 'شراء جديد', en: 'New purchase', hint: { ar: 'أول قسط من خطة جديدة', en: 'First payment of a new plan' } },
-    { id: 'old', ar: 'قسط من خطة قديمة', en: 'From an older plan', hint: { ar: 'خطة شغالة من قبل كده', en: 'A plan you already had' } },
+    { id: 'old', ar: 'قسط من خطة قديمة', en: 'From an older plan', hint: { ar: 'خطة قائمة من قبل', en: 'A plan you already had' } },
     ...(provider === 'tamara'
       ? ([
-          { id: 'pay_later', ar: 'ادفع بعد 30 يوم', en: 'Pay in 30 days', hint: { ar: 'مبلغ واحد بعد شهر', en: 'One payment next month' } },
-          { id: 'pay_in_full', ar: 'دفعته كامل', en: 'Paid in full', hint: { ar: 'مفيش أقساط', en: 'No installments' } },
+          { id: 'pay_later', ar: 'ادفع بعد 30 يومًا', en: 'Pay in 30 days', hint: { ar: 'مبلغ واحد بعد شهر', en: 'One payment next month' } },
+          { id: 'pay_in_full', ar: 'دفعته كاملًا', en: 'Paid in full', hint: { ar: 'بدون أقساط', en: 'No installments' } },
         ] as const)
       : []),
   ];
@@ -93,11 +93,11 @@ export default function BnplQuestion() {
     showToast({
       title:
         kind === 'new'
-          ? tr({ ar: `اتعمل جدول ${count} أقساط`, en: `${count}-payment schedule created` })
+          ? tr({ ar: `أُنشئ جدول ${count} أقساط`, en: `${count}-payment schedule created` })
           : kind === 'pay_later'
-            ? tr({ ar: 'هنفكرك قبل ميعاد الدفع', en: "We'll remind you before it's due" })
-            : tr({ ar: 'اتسجل', en: 'Saved' }),
-      subtitle: kind === 'new' || kind === 'pay_later' ? tr({ ar: 'الأقساط الجاية هتتطابق لوحدها', en: 'Future payments will match automatically' }) : undefined,
+            ? tr({ ar: 'سنذكّرك قبل موعد الدفع', en: "We'll remind you before it's due" })
+            : tr({ ar: 'سُجّل', en: 'Saved' }),
+      subtitle: kind === 'new' || kind === 'pay_later' ? tr({ ar: 'ستُطابَق الأقساط القادمة تلقائيًا', en: 'Future payments will match automatically' }) : undefined,
       bank: provider,
     });
     router.back();
@@ -125,14 +125,14 @@ export default function BnplQuestion() {
           <Stack gap={0} style={{ flex: 1 }}>
             <Text variant="title2">{tr({ ar: `${formatAmount(amount)} ر.س ل${pName}`, en: `SAR ${formatAmount(amount)} to ${pName}` })}</Text>
             <Text variant="footnote" tone="secondary">
-              {tr({ ar: 'مالقيناش خطة مفتوحة بالمبلغ ده', en: "We couldn't find an open plan for this amount" })}
+              {tr({ ar: 'لم نجد خطة مفتوحة بهذا المبلغ', en: "We couldn't find an open plan for this amount" })}
             </Text>
           </Stack>
         </Row>
 
         {/* Q1 */}
         <Stack gap={space.sm}>
-          <Text variant="headline">{tr({ ar: 'دي إيه؟', en: 'What is it?' })}</Text>
+          <Text variant="headline">{tr({ ar: 'ما هذه؟', en: 'What is it?' })}</Text>
           <View style={styles.kindGrid}>
             {kinds.map((k) => {
               const on = kind === k.id;
@@ -153,7 +153,7 @@ export default function BnplQuestion() {
         {kind === 'new' ? (
           <Animated.View entering={FadeInDown.duration(duration.base)} style={{ gap: space.xl }}>
             <Stack gap={space.sm}>
-              <Text variant="headline">{tr({ ar: 'كام قسط؟', en: 'How many payments?' })}</Text>
+              <Text variant="headline">{tr({ ar: 'كم قسطًا؟', en: 'How many payments?' })}</Text>
               <Row gap={space.sm}>
                 {[3, 4, 6].map((n) => (
                   <PressableScale key={n} onPress={() => { setCount(n); haptic.select(); }} accessibilityState={{ selected: count === n }} style={[styles.count, count === n && styles.kindOn]}>
@@ -175,7 +175,7 @@ export default function BnplQuestion() {
           <Animated.View entering={FadeInDown.duration(duration.base)} style={{ gap: space.md }}>
             {openPlans.length > 0 ? (
               <>
-                <Text variant="headline">{tr({ ar: 'تبع أنهي خطة؟', en: 'Which plan?' })}</Text>
+                <Text variant="headline">{tr({ ar: 'تابع لأي خطة؟', en: 'Which plan?' })}</Text>
                 {openPlans.map((p) => {
                   const n = nextDue(p);
                   const on = planId === p.id;
@@ -184,7 +184,7 @@ export default function BnplQuestion() {
                       <Stack gap={2} style={{ flex: 1 }}>
                         <Text variant="calloutStrong">{p.merchantName ?? pName}</Text>
                         <Text variant="caption" tone="secondary">
-                          {tr({ ar: `القسط الجاي ${n?.seq} من ${p.count} · ${formatAmount(n?.amountH ?? 0)}`, en: `Next: ${n?.seq} of ${p.count} · ${formatAmount(n?.amountH ?? 0)}` })}
+                          {tr({ ar: `القسط القادم ${n?.seq} من ${p.count} · ${formatAmount(n?.amountH ?? 0)}`, en: `Next: ${n?.seq} of ${p.count} · ${formatAmount(n?.amountH ?? 0)}` })}
                         </Text>
                       </Stack>
                       <View style={[styles.radio, on && styles.radioOn]}>{on ? <Icon name="check" size={14} color={colors.onAccent} strokeWidth={2.6} /> : null}</View>
@@ -195,16 +195,16 @@ export default function BnplQuestion() {
             ) : null}
             {planId === null ? (
               <View style={{ gap: space.md }}>
-                <Text variant="headline">{openPlans.length ? tr({ ar: 'أو خطة مش متسجلة عندنا', en: 'Or a plan we have not seen' }) : tr({ ar: 'الخطة دي', en: 'This plan' })}</Text>
+                <Text variant="headline">{openPlans.length ? tr({ ar: 'أو خطة غير مسجّلة لدينا', en: 'Or a plan we have not seen' }) : tr({ ar: 'هذه الخطة', en: 'This plan' })}</Text>
                 <Row>
                   <Text variant="callout" style={{ flex: 1 }}>
-                    {tr({ ar: 'ده قسط رقم', en: 'This is payment' })}
+                    {tr({ ar: 'هذا القسط رقم', en: 'This is payment' })}
                   </Text>
                   <Stepper value={paidSoFar} min={1} max={oldCount} onChange={setPaidSoFar} />
                 </Row>
                 <Row>
                   <Text variant="callout" style={{ flex: 1 }}>
-                    {tr({ ar: 'من كام قسط؟', en: 'Out of' })}
+                    {tr({ ar: 'من كم قسط؟', en: 'Out of' })}
                   </Text>
                   <Stepper value={oldCount} min={2} max={12} onChange={(v) => { setOldCount(v); if (paidSoFar > v) setPaidSoFar(v); }} />
                 </Row>
@@ -232,14 +232,14 @@ export default function BnplQuestion() {
 function WhatInput({ what, setWhat, cat, setCat }: { what: string; setWhat: (s: string) => void; cat: string; setCat: (s: string) => void }) {
   return (
     <Stack gap={space.sm}>
-      <Text variant="headline">{tr({ ar: 'اشتريت إيه؟', en: 'What did you buy?' })}</Text>
+      <Text variant="headline">{tr({ ar: 'ماذا اشتريت؟', en: 'What did you buy?' })}</Text>
       <TextInput
         value={what}
         onChangeText={setWhat}
         placeholder={tr({ ar: 'مثلًا: سماعات من نون', en: 'e.g. headphones from noon' })}
         placeholderTextColor={colors.textSecondary}
         style={[styles.input, { textAlign: isRTL() ? 'right' : 'left' }]}
-        accessibilityLabel={tr({ ar: 'اشتريت إيه', en: 'What did you buy' })}
+        accessibilityLabel={tr({ ar: 'ماذا اشتريت', en: 'What did you buy' })}
       />
       <Row gap={space.xs} style={{ flexWrap: 'wrap' }}>
         {CATS.map((c) => (
@@ -287,7 +287,7 @@ function SchedulePreview({ plan }: { plan: Plan }) {
             <Animated.View key={`${plan.count}-${i.seq}`} entering={FadeIn.delay(idx * 50).duration(duration.base)} style={styles.stop}>
               <View style={[styles.node, paid ? styles.nodePaid : null]}>{paid ? <Icon name="check" size={12} color={colors.onAccent} strokeWidth={3} /> : null}</View>
               <Text variant="caption" tone={paid ? 'accent' : 'secondary'} style={{ fontSize: 11 }}>
-                {paid ? tr({ ar: 'النهارده', en: 'Today' }) : fmt(i.dueDate)}
+                {paid ? tr({ ar: 'اليوم', en: 'Today' }) : fmt(i.dueDate)}
               </Text>
               <Text variant="caption" style={{ fontFamily: font.semibold, writingDirection: 'ltr' }}>
                 {formatAmount(i.amountH)}
@@ -300,7 +300,7 @@ function SchedulePreview({ plan }: { plan: Plan }) {
       <Row gap={space.xs}>
         <Icon name="bell" size={14} color={colors.accent} />
         <Text variant="caption" tone="secondary">
-          {tr({ ar: 'هنطابق الأقساط الجاية لوحدنا، وهننبهك قبل كل قسط بيوم.', en: "We'll match future payments and remind you a day before each." })}
+          {tr({ ar: 'سنطابق الأقساط القادمة تلقائيًا، وسننبهك قبل كل قسط بيوم.', en: "We'll match future payments and remind you a day before each." })}
         </Text>
       </Row>
     </Animated.View>

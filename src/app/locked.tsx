@@ -21,8 +21,8 @@ export default function Locked() {
     const r = await deleteEverything(db);
     refresh();
     showToast({
-      title: tr({ ar: 'اتمسح كل حاجة', en: 'Everything was deleted' }),
-      subtitle: r.server === 'pending' ? tr({ ar: 'نسخة السيرفر هتتمسح أول ما النت يرجع', en: 'The server copy goes as soon as you are online' }) : undefined,
+      title: tr({ ar: 'حُذف كل شيء', en: 'Everything was deleted' }),
+      subtitle: r.server === 'pending' ? tr({ ar: 'ستُحذف نسخة الخادم فور عودة الاتصال بالإنترنت', en: 'The server copy goes as soon as you are online' }) : undefined,
     });
     router.replace('/onboarding');
   };
@@ -32,16 +32,16 @@ export default function Locked() {
       <Paywall mode={state.status === 'locked' && !state.hadAccess ? 'onboarding' : 'locked'} onActive={() => router.replace('/')} onDelete={() => setConfirm(true)} />
       {confirm ? (
         <View style={styles.sheet} accessibilityViewIsModal>
-          <Text variant="headline">{tr({ ar: 'نمسح كل بياناتك؟', en: 'Delete all your data?' })}</Text>
+          <Text variant="headline">{tr({ ar: 'هل نحذف كل بياناتك؟', en: 'Delete all your data?' })}</Text>
           <Text variant="callout" tone="tertiary">
             {tr({
-              ar: 'هنمسح كل العمليات والخطط والإعدادات من الموبايل ومن السيرفر. الاشتراك نفسه بيتلغي من المتجر بس.',
+              ar: 'سنحذف كل العمليات والخطط والإعدادات من الجوال ومن الخادم. أما الاشتراك نفسه فيُلغى من المتجر فقط.',
               en: 'This deletes every transaction, plan and setting on this phone and our server. The subscription itself is cancelled only in the store.',
             })}
           </Text>
           <Row gap={space.sm}>
-            <Button label={tr({ ar: 'امسح نهائي', en: 'Delete for good' })} onPress={wipe} style={{ flex: 1, backgroundColor: colors.danger }} />
-            <Button label={tr({ ar: 'لأ', en: 'Cancel' })} kind="secondary" onPress={() => setConfirm(false)} style={{ flex: 1 }} />
+            <Button label={tr({ ar: 'احذف نهائيًا', en: 'Delete for good' })} onPress={wipe} style={{ flex: 1, backgroundColor: colors.danger }} />
+            <Button label={tr({ ar: 'لا', en: 'Cancel' })} kind="secondary" onPress={() => setConfirm(false)} style={{ flex: 1 }} />
           </Row>
         </View>
       ) : null}

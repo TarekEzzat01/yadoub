@@ -64,8 +64,8 @@ export function planNotifications(p: PlanInput): PlannedNotification[] {
     out.push({
       id: `trial-${p.trialEndsAt.toISOString().slice(0, 10)}`,
       at: p.trialReminderAt,
-      title: L('التجربة بتخلص بعد يومين', 'Your trial ends in 2 days'),
-      body: L(`الاشتراك بيبدأ ${fmtDate(p.trialEndsAt, p.lang)}. لو مش عايز تكمّل، الغيه من المتجر قبلها.`, `The subscription starts ${fmtDate(p.trialEndsAt, p.lang)}. Cancel in the store before then if you don't want it.`),
+      title: L('التجربة تنتهي بعد يومين', 'Your trial ends in 2 days'),
+      body: L(`يبدأ الاشتراك ${fmtDate(p.trialEndsAt, p.lang)}. إن لم ترغب في الاستمرار، ألغِه من المتجر قبلها.`, `The subscription starts ${fmtDate(p.trialEndsAt, p.lang)}. Cancel in the store before then if you don't want it.`),
       url: '/settings/subscription',
     });
   }
@@ -86,11 +86,11 @@ export function planNotifications(p: PlanInput): PlannedNotification[] {
       const total = items.reduce((s, i) => s + i.amountH, 0);
       const one = items.length === 1 ? items[0] : null;
       const what = one
-        ? L(`بكرة قسط ${PROVIDER[one.provider].ar} ${formatAmount(one.amountH)}${one.merchant ? ` (${one.merchant})` : ''}.`, `Tomorrow: ${PROVIDER[one.provider].en} installment ${formatAmount(one.amountH)}${one.merchant ? ` (${one.merchant})` : ''}.`)
-        : L(`بكرة ${items.length} أقساط بـ ${formatAmount(total)}.`, `Tomorrow: ${items.length} installments, ${formatAmount(total)}.`);
+        ? L(`غدًا قسط ${PROVIDER[one.provider].ar} ${formatAmount(one.amountH)}${one.merchant ? ` (${one.merchant})` : ''}.`, `Tomorrow: ${PROVIDER[one.provider].en} installment ${formatAmount(one.amountH)}${one.merchant ? ` (${one.merchant})` : ''}.`)
+        : L(`غدًا ${items.length} أقساط بـ ${formatAmount(total)}.`, `Tomorrow: ${items.length} installments, ${formatAmount(total)}.`);
       // The balance sentence only when a bank message stated it (R5).
-      const card = p.bestCard ? L(` ${p.bestCard.label} فيه ${formatAmount(p.bestCard.balanceH, { decimals: 0 })}.`, ` ${p.bestCard.label} has ${formatAmount(p.bestCard.balanceH, { decimals: 0 })}.`) : '';
-      out.push({ id: `inst-${day}`, at, title: L('قسط بكرة', 'Installment tomorrow'), body: what + card, url: one ? `/debts?plan=${one.planId}` : '/debts' });
+      const card = p.bestCard ? L(` ${p.bestCard.label} فيها ${formatAmount(p.bestCard.balanceH, { decimals: 0 })}.`, ` ${p.bestCard.label} has ${formatAmount(p.bestCard.balanceH, { decimals: 0 })}.`) : '';
+      out.push({ id: `inst-${day}`, at, title: L('قسط غدًا', 'Installment tomorrow'), body: what + card, url: one ? `/debts?plan=${one.planId}` : '/debts' });
     }
 
     // "Not yet" answer → one reminder the next evening (journey 4, step 5).
@@ -103,7 +103,7 @@ export function planNotifications(p: PlanInput): PlannedNotification[] {
         id: `late-${i.id}`,
         at,
         title: L('قسط متأخر', 'Late installment'),
-        body: L(`قسط ${PROVIDER[i.provider].ar} ${formatAmount(i.amountH)}${i.merchant ? ` (${i.merchant})` : ''} لسه مستني.`, `${PROVIDER[i.provider].en} installment ${formatAmount(i.amountH)}${i.merchant ? ` (${i.merchant})` : ''} is still due.`),
+        body: L(`قسط ${PROVIDER[i.provider].ar} ${formatAmount(i.amountH)}${i.merchant ? ` (${i.merchant})` : ''} لم يُدفع بعد.`, `${PROVIDER[i.provider].en} installment ${formatAmount(i.amountH)}${i.merchant ? ` (${i.merchant})` : ''} is still due.`),
         url: `/debts?plan=${i.planId}`,
       });
     }
@@ -118,8 +118,8 @@ export function planNotifications(p: PlanInput): PlannedNotification[] {
       out.push({
         id: 'capture-stalled',
         at,
-        title: L('التسجيل وقف؟', 'Is logging still on?'),
-        body: L(`مسجلناش أي عملية من ${STALL_DAYS} أيام. نتأكد إن التسجيل شغال؟`, `Nothing logged for ${STALL_DAYS} days. Shall we check logging still works?`),
+        title: L('هل توقف التسجيل؟', 'Is logging still on?'),
+        body: L(`لم نسجّل أي عملية منذ ${STALL_DAYS} أيام. نتأكد أن التسجيل يعمل؟`, `Nothing logged for ${STALL_DAYS} days. Shall we check logging still works?`),
         url: '/settings/capture',
       });
     }

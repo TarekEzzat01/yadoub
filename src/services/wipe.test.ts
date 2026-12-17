@@ -8,6 +8,8 @@ const mockDel = jest.fn(async () => {});
 jest.mock('./backend', () => ({ backend: { configured: true, currentUserId: async () => 'u1', deleteAccount: () => mockDel(), signOut: async () => {} } }));
 const mockDrain = jest.fn(async () => [{ body: 'x' }]);
 jest.mock('./capture', () => ({ Capture: { drain: () => mockDrain() } }));
+jest.mock('./analytics', () => ({ track: () => {}, resetAnalytics: () => {} }));
+jest.mock('expo-secure-store', () => ({ deleteItemAsync: async () => {} }));
 
 import { deleteEverything, retryPendingServerDelete } from './wipe';
 

@@ -27,9 +27,9 @@ export function SetupGate() {
           <View style={styles.badge}>
             <Text variant="micro" tone="alertInk">{tr({ ar: 'مثال', en: 'Example' })}</Text>
           </View>
-          <Text variant="title3">{tr({ ar: 'ده شكل يادوب ببيانات مثال', en: 'This is Yadoub with example data' })}</Text>
+          <Text variant="title3">{tr({ ar: 'هذا شكل يادوب ببيانات مثال', en: 'This is Yadoub with example data' })}</Text>
           <Text variant="callout" tone="secondary">
-            {tr({ ar: 'ابدأ الإعداد عشان نسجّل مصاريفك إنت. الأرقام اللي ورا دي هتتمسح.', en: 'Start setup so we log your own spending. These numbers will be removed.' })}
+            {tr({ ar: 'ابدأ الإعداد لنسجّل مصاريفك أنت. ستُحذف الأرقام التي في الخلفية.', en: 'Start setup so we log your own spending. These numbers will be removed.' })}
           </Text>
         </Stack>
         <Button
@@ -54,7 +54,7 @@ export function SetupGate() {
               style={[styles.code, bad && { borderColor: colors.danger }]}
             />
             <Button
-              label={tr({ ar: 'ادخل', en: 'Enter' })}
+              label={tr({ ar: 'دخول', en: 'Enter' })}
               kind="secondary"
               onPress={() => {
                 if (code.trim().toUpperCase() !== REVIEW_CODE) return setBad(true);
@@ -66,7 +66,7 @@ export function SetupGate() {
         ) : (
           <PressableScale onPress={() => setAskCode(true)} accessibilityRole="link" style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'center' }}>
             <Text variant="footnote" tone="secondary" style={{ textDecorationLine: 'underline' }}>
-              {tr({ ar: 'عندي رمز مراجعة', en: 'I have a review code' })}
+              {tr({ ar: 'لديّ رمز مراجعة', en: 'I have a review code' })}
             </Text>
           </PressableScale>
         )}

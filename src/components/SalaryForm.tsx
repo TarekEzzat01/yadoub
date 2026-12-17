@@ -27,9 +27,9 @@ export function SalaryForm({ onDone, cta }: { onDone: () => void; cta: string })
   return (
     <View style={{ gap: space.xl }}>
       <Stack gap={space.sm}>
-        <Text variant="headline">{tr({ ar: 'الراتب بينزل يوم كام؟', en: 'Payday' })}</Text>
+        <Text variant="headline">{tr({ ar: 'في أي يوم ينزل الراتب؟', en: 'Payday' })}</Text>
         <Text variant="footnote" tone="secondary">
-          {tr({ ar: 'الشهر عندنا بيبدأ من اليوم ده، مش من أول الشهر.', en: 'Your month starts on this day, not the 1st.' })}
+          {tr({ ar: 'يبدأ الشهر عندنا من هذا اليوم، لا من أول الشهر.', en: 'Your month starts on this day, not the 1st.' })}
         </Text>
         <View style={styles.days}>
           {Array.from({ length: 31 }, (_, i) => i + 1).map((d) => (
@@ -42,7 +42,7 @@ export function SalaryForm({ onDone, cta }: { onDone: () => void; cta: string })
         </View>
       </Stack>
       <Stack gap={space.sm}>
-        <Text variant="headline">{tr({ ar: 'الراتب كام؟ (اختياري)', en: 'Salary (optional)' })}</Text>
+        <Text variant="headline">{tr({ ar: 'كم الراتب؟ (اختياري)', en: 'Salary (optional)' })}</Text>
         <Row style={styles.inputRow}>
           <TextInput value={amount} onChangeText={setAmount} keyboardType="decimal-pad" placeholder="10,000" placeholderTextColor={colors.textSecondary} style={styles.input} accessibilityLabel={tr({ ar: 'الراتب', en: 'Salary' })} />
           <Text variant="callout" tone="secondary">
@@ -50,7 +50,7 @@ export function SalaryForm({ onDone, cta }: { onDone: () => void; cta: string })
           </Text>
         </Row>
         <Text variant="caption" tone="secondary">
-          {tr({ ar: 'بيفضل على موبايلك. بنستخدمه بس عشان نحسبلك "باقي لك كام".', en: 'Stays on your phone. Only used to compute what is left.' })}
+          {tr({ ar: 'يبقى على جوالك. نستخدمه فقط لنحسب لك "كم باقي لك".', en: 'Stays on your phone. Only used to compute what is left.' })}
         </Text>
       </Stack>
       <Button label={cta} onPress={save} />

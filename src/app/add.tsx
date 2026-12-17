@@ -76,7 +76,7 @@ export default function Add() {
       if (card) R.closeReviewCard(db, card);
     });
     haptic.success();
-    showToast({ title: tr({ ar: 'اتضافت', en: 'Added' }), subtitle: `${dir === 'out' ? '-' : '+'}${formatAmount(h)} ${tr({ ar: 'ر.س', en: 'SAR' })}${merchant ? ` · ${merchant}` : ''}` });
+    showToast({ title: tr({ ar: 'أُضيفت', en: 'Added' }), subtitle: `${dir === 'out' ? '-' : '+'}${formatAmount(h)} ${tr({ ar: 'ر.س', en: 'SAR' })}${merchant ? ` · ${merchant}` : ''}` });
     router.back();
   };
 
@@ -104,10 +104,10 @@ export default function Add() {
         <TextInput
           value={merchant}
           onChangeText={setMerchant}
-          placeholder={tr({ ar: 'على إيه؟ (مثلًا: بقالة الحي)', en: 'What for? (e.g. corner shop)' })}
+          placeholder={tr({ ar: 'على ماذا؟ (مثلًا: بقالة الحي)', en: 'What for? (e.g. corner shop)' })}
           placeholderTextColor={colors.textSecondary}
           style={[styles.input, { textAlign: isRTL() ? 'right' : 'left' }]}
-          accessibilityLabel={tr({ ar: 'على إيه', en: 'What for' })}
+          accessibilityLabel={tr({ ar: 'على ماذا', en: 'What for' })}
         />
 
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.xs }}>
@@ -137,7 +137,7 @@ export default function Add() {
         <Row gap={space.xs} style={{ justifyContent: 'center' }}>
           <Icon name="sparkle" size={14} color={colors.textSecondary} />
           <Text variant="caption" tone="secondary">
-            {tr({ ar: 'على الآيفون: لمستين على ضهر الموبايل بيفتحوا الشاشة دي', en: 'On iPhone: double-tap the back of your phone to open this' })}
+            {tr({ ar: 'على الآيفون: انقر مرتين على ظهر الجوال لفتح هذه الشاشة', en: 'On iPhone: double-tap the back of your phone to open this' })}
           </Text>
         </Row>
       </ScrollView>

@@ -20,7 +20,7 @@ describe('installment reminders (journey 9)', () => {
   it('7 pm the day before, local notification, deep link to the plan (AC9.2, AC9.3)', () => {
     const [n] = planNotifications({ ...base, installments: [inst({})] });
     expect(n.at).toEqual(new Date(2026, 11, 19, 19, 0));
-    expect(n.body).toContain('بكرة قسط تابي 100.25');
+    expect(n.body).toContain('غدًا قسط تابي 100.25');
     expect(n.body).toContain('سماعات');
     expect(n.url).toBe('/debts?plan=p1');
   });
@@ -35,7 +35,7 @@ describe('installment reminders (journey 9)', () => {
   });
   it('balance sentence only when a message stated it', () => {
     expect(planNotifications({ ...base, installments: [inst({})] })[0].body).not.toContain('فيه');
-    expect(planNotifications({ ...base, installments: [inst({})], bestCard: { label: 'كارت الراجحي', balanceH: 391000 } })[0].body).toContain('كارت الراجحي فيه 3,910');
+    expect(planNotifications({ ...base, installments: [inst({})], bestCard: { label: 'بطاقة الراجحي', balanceH: 391000 } })[0].body).toContain('بطاقة الراجحي فيها 3,910');
   });
   it('turned off in settings → none', () => {
     expect(planNotifications({ ...base, installmentRemindersOn: false, installments: [inst({})] })).toHaveLength(0);

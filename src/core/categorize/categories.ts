@@ -35,7 +35,7 @@ export const CATEGORIES: Category[] = [
   { key: 'transfers', ar: 'تحويلات', en: 'Transfers', icon: 'arrows', color: 'cat.transfers', kind: 'transfer' },
   { key: 'card_payment', ar: 'سداد بطاقة', en: 'Card payment', icon: 'card', color: 'cat.transfers', kind: 'transfer' },
   { key: 'income', ar: 'دخل', en: 'Income', icon: 'arrowDown', color: 'cat.income', kind: 'income' },
-  { key: 'other', ar: 'تاني', en: 'Other', icon: 'dots', color: 'cat.other', kind: 'spend' },
+  { key: 'other', ar: 'أخرى', en: 'Other', icon: 'dots', color: 'cat.other', kind: 'spend' },
   /** UX 1.3: questions cleared without an answer. Still counted; findable by filter. Never deleted. */
   { key: 'uncategorized', ar: 'غير مصنّف', en: 'Uncategorized', icon: 'question', color: 'cat.other', kind: 'spend' },
 ];

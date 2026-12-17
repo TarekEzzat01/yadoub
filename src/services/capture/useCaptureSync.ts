@@ -62,7 +62,7 @@ export function useCaptureSync(isEntitled: () => boolean) {
         if (last) {
           const tx = R.getTransaction(db, last)!;
           showToast({
-            title: count > 1 ? tr({ ar: `اتسجلت ${count} عمليات لوحدها`, en: `${count} transactions logged` }) : tr({ ar: `اتسجلت لوحدها · ${merchantLabel(tx)}`, en: `Logged · ${merchantLabel(tx)}` }),
+            title: count > 1 ? tr({ ar: `سُجّلت ${count} عمليات تلقائيًا`, en: `${count} transactions logged` }) : tr({ ar: `سُجّلت تلقائيًا · ${merchantLabel(tx)}`, en: `Logged · ${merchantLabel(tx)}` }),
             subtitle: count > 1 ? undefined : `${tx.direction === 'out' ? '-' : '+'}${formatAmount(tx.amountSarH)}`,
           });
         }

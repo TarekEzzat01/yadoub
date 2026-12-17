@@ -52,8 +52,8 @@ export default function TransactionDetail() {
     haptic.success();
     const c = CATEGORY_BY_KEY[key];
     showToast({
-      title: tr({ ar: `بقت ${c.ar}`, en: `Now ${c.en}` }),
-      subtitle: canRemember && remember ? tr({ ar: `وهنفتكر ده لكل عمليات ${merchant}`, en: `and we'll remember it for ${merchant}` }) : undefined,
+      title: tr({ ar: `أصبحت ${c.ar}`, en: `Now ${c.en}` }),
+      subtitle: canRemember && remember ? tr({ ar: `وسنتذكر هذا لكل عمليات ${merchant}`, en: `and we'll remember it for ${merchant}` }) : undefined,
     });
   };
 
@@ -68,7 +68,7 @@ export default function TransactionDetail() {
             <Row gap={6} style={styles.autoPill}>
               <Icon name="sparkle" size={14} color={colors.accent} />
               <Text variant="caption" tone="accent" style={{ fontFamily: font.semibold }}>
-                {tr({ ar: 'اتسجلت لوحدها', en: 'Logged automatically' })}
+                {tr({ ar: 'سُجّلت تلقائيًا', en: 'Logged automatically' })}
               </Text>
             </Row>
           ) : null}
@@ -141,9 +141,9 @@ export default function TransactionDetail() {
             {canRemember ? (
               <Row style={styles.rememberRow}>
                 <Stack gap={0} style={{ flex: 1 }}>
-                  <Text variant="callout">{tr({ ar: `افتكر ده لكل عمليات ${merchant}`, en: `Remember for every ${merchant} purchase` })}</Text>
+                  <Text variant="callout">{tr({ ar: `تذكّر هذا لكل عمليات ${merchant}`, en: `Remember for every ${merchant} purchase` })}</Text>
                   <Text variant="caption" tone="secondary">
-                    {tr({ ar: 'والقديمة كمان هتتصلّح', en: 'Past ones get fixed too' })}
+                    {tr({ ar: 'وستُصحَّح القديمة أيضًا', en: 'Past ones get fixed too' })}
                   </Text>
                 </Stack>
                 <Host matchContents>
@@ -162,7 +162,7 @@ export default function TransactionDetail() {
               value={note}
               onChangeText={setNote}
               onBlur={() => note !== (tx.note ?? '') && mutate((db) => R.updateTransaction(db, tx.id, { note: note.trim() || null }))}
-              placeholder={tr({ ar: 'مثلًا: عشا مع الشباب', en: 'e.g. dinner with friends' })}
+              placeholder={tr({ ar: 'مثلًا: عشاء مع الأصدقاء', en: 'e.g. dinner with friends' })}
               placeholderTextColor={colors.textSecondary}
               multiline
               style={[styles.note, { textAlign: isRTL() ? 'right' : 'left' }]}
@@ -176,7 +176,7 @@ export default function TransactionDetail() {
               <SplitEditor totalH={tx.amountSarH} baseCategory={tx.category} onCancel={() => setSplitOpen(false)} onSave={(parts) => {
                 mutate((db) => R.splitTransaction(db, tx.id, parts));
                 haptic.success();
-                showToast({ title: tr({ ar: 'اتقسمت على تصنيفين', en: 'Split into two' }) });
+                showToast({ title: tr({ ar: 'قُسّمت على تصنيفين', en: 'Split into two' }) });
                 router.back();
               }} />
             ) : (
@@ -199,7 +199,7 @@ export default function TransactionDetail() {
               <PressableScale onPress={() => setShowRaw((v) => !v)} style={styles.rawToggle} accessibilityState={{ expanded: showRaw }}>
                 <Icon name="lock" size={16} color={colors.textSecondary} />
                 <Text variant="footnote" tone="secondary" style={{ flex: 1 }}>
-                  {tr({ ar: 'الرسالة الأصلية · محفوظة على موبايلك بس', en: 'Original message · stays on your phone' })}
+                  {tr({ ar: 'الرسالة الأصلية · محفوظة على جوالك فقط', en: 'Original message · stays on your phone' })}
                 </Text>
                 <Icon name={showRaw ? 'close' : 'plus'} size={16} color={colors.textSecondary} />
               </PressableScale>

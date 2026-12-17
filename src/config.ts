@@ -19,8 +19,14 @@ export const MAX_REVIEW_CARDS_HOME = 3;
 export const INSTALLMENT_REMINDER_DAYS_BEFORE = 1;
 
 /** Legal pages linked from the subscription page (required by both stores). PLACEHOLDER until the site exists. */
-export const TERMS_URL = 'https://yadoub.app/terms';
-export const PRIVACY_URL = 'https://yadoub.app/privacy';
+/**
+ * Website + support contact: ONE place. PLACEHOLDERS until the domain chat confirms the spelling
+ * (candidate: yadob.io). Change SITE_URL / SUPPORT_EMAIL here only.
+ */
+export const SITE_URL = 'https://yadob.io';
+export const SUPPORT_EMAIL = 'support@yadob.io';
+export const TERMS_URL = `${SITE_URL}/terms`;
+export const PRIVACY_URL = `${SITE_URL}/privacy`;
 
 /** Q4: no accounts in the MVP. Encrypted backup + sign-in come in 1.1 (code kept, entry hidden). */
 export const BACKUP_ENABLED = false;
@@ -33,8 +39,8 @@ export const BACKUP_ENABLED = false;
 export const REVIEW_CODE = 'YADOUB2026';
 
 /** Website pages (Website chat builds them). PLACEHOLDERS until Tarek sends the final links. */
-export const SUPPORT_URL = 'https://yadoub.app/support';
-export const DELETE_DATA_URL = 'https://yadoub.app/delete-data';
+export const SUPPORT_URL = `${SITE_URL}/support`;
+export const DELETE_DATA_URL = `${SITE_URL}/delete-data`;
 
 /** Every Keychain/Keystore item the app writes — wiped by "delete everything" (journey 12). */
 export const SECURE_KEYS = ['yadoub.backup.key'] as const;

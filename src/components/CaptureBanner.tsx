@@ -33,8 +33,8 @@ export function CaptureBanner() {
         <Icon name="bolt" size={18} color={colors.alertInk} />
         <Text variant="callout" style={{ flex: 1, color: colors.alertInk }}>
           {permissionOff
-            ? tr({ ar: 'صلاحية قراءة الإشعارات اتشالت، فالتسجيل واقف. رجّعها.', en: 'Notification access was removed, so logging stopped. Turn it back on.' })
-            : tr({ ar: 'مسجلناش أي عملية من 3 أيام. نتأكد إن التسجيل شغال؟', en: 'Nothing logged for 3 days. Check logging still works?' })}
+            ? tr({ ar: 'أُلغيت صلاحية قراءة الإشعارات، فتوقف التسجيل. أعد تفعيلها.', en: 'Notification access was removed, so logging stopped. Turn it back on.' })
+            : tr({ ar: 'لم نسجّل أي عملية منذ 3 أيام. نتأكد أن التسجيل يعمل؟', en: 'Nothing logged for 3 days. Check logging still works?' })}
         </Text>
         <Icon name="chevron" size={16} color={colors.alertInk} />
       </Row>

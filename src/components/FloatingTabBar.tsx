@@ -59,7 +59,7 @@ export function FloatingTabBar({ state, descriptors, navigateToTab }: BottomTabB
     <>
       {menu ? (
         <Animated.View entering={FadeIn.duration(duration.fast)} exiting={FadeOut.duration(duration.exit)} style={StyleSheet.absoluteFill}>
-          <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]} onPress={() => setMenu(false)} accessibilityLabel={tr({ ar: 'قفل', en: 'Close' })} />
+          <Pressable style={[StyleSheet.absoluteFill, { backgroundColor: colors.overlay }]} onPress={() => setMenu(false)} accessibilityLabel={tr({ ar: 'إغلاق', en: 'Close' })} />
           <Animated.View entering={FadeInDown.duration(duration.base)} style={[styles.menu, { bottom: Math.max(insets.bottom, space.md) + layout.dockOffset + 74 }]}>
             <Glass style={styles.menuGlass}>
               {ADD_MENU.map((m, i) => (

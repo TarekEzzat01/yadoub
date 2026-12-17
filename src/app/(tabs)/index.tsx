@@ -7,7 +7,7 @@ import { Text, Row, Stack, BankBadge, Money } from '../../design/ui';
 import { Icon } from '../../design/icons';
 import { colors, space, radius, hero, font, minTouch, walletGradient } from '../../design/tokens';
 import { duration, stagger } from '../../design/motion';
-import { t, tr, dateLocale } from '../../i18n';
+import { t, tr, dateLocale, daysAr, getLang } from '../../i18n';
 import { formatAmount } from '../../core/money';
 import { BANKS } from '../../core/parser/banks';
 import { useData, useQuery } from '../../data/store';
@@ -49,21 +49,21 @@ export default function Home() {
               <Text style={styles.logoY}>Y</Text>
             </View>
             <Row gap={space.sm}>
-              <HeroIcon name="calendar" label={tr({ ar: 'المدفوعات الجاية', en: 'Upcoming' })} onPress={() => router.push('/upcoming')} />
+              <HeroIcon name="calendar" label={tr({ ar: 'المدفوعات القادمة', en: 'Upcoming' })} onPress={() => router.push('/upcoming')} />
               <HeroIcon name="settings" label={t('tabs.settings')} onPress={() => router.push('/settings')} />
             </Row>
           </Row>
 
           <Animated.View entering={enter(0)} style={{ marginTop: space.lg }}>
             <Text variant="footnote" style={{ color: hero.textMuted }}>
-              {hour < 12 ? t('home.greetingMorning') : t('home.greetingEvening')} · {s.daysLeft <= 1 ? t('home.salaryToday') : t('home.salaryIn', { n: s.daysLeft })}
+              {hour < 12 ? t('home.greetingMorning') : t('home.greetingEvening')} · {s.daysLeft <= 1 ? t('home.salaryToday') : t('home.salaryIn', { n: getLang() === 'ar' ? daysAr(s.daysLeft) : s.daysLeft })}
             </Text>
             <Row gap={space.sm} style={{ marginTop: space.xs }}>
               <Text variant="callout" style={{ color: hero.text }}>
-                {s.over > 0 ? tr({ ar: 'عدّيت الراتب بـ', en: 'Over your salary by' }) : t('home.remaining')}
+                {s.over > 0 ? tr({ ar: 'تجاوزت الراتب بـ', en: 'Over your salary by' }) : t('home.remaining')}
               </Text>
               {s.estimated ? (
-                <View style={styles.estimate} accessibilityLabel={tr({ ar: 'رقم تقديري لحد ما الراتب ينزل', en: 'Estimate until your salary arrives' })}>
+                <View style={styles.estimate} accessibilityLabel={tr({ ar: 'رقم تقديري حتى ينزل الراتب', en: 'Estimate until your salary arrives' })}>
                   <Text variant="micro" style={{ color: hero.text }}>
                     {tr({ ar: 'تقديري', en: 'Estimate' })}
                   </Text>
@@ -72,7 +72,7 @@ export default function Home() {
             </Row>
             {s.salaryLateDays > 0 ? (
               <Text variant="footnote" style={{ color: hero.textMuted }}>
-                {tr({ ar: `الراتب متأخر ${s.salaryLateDays} يوم`, en: `Salary is ${s.salaryLateDays} days late` })}
+                {tr({ ar: `الراتب متأخر ${daysAr(s.salaryLateDays)}`, en: `Salary is ${s.salaryLateDays} days late` })}
               </Text>
             ) : null}
             <Row gap={space.sm} align="flex-end" style={{ marginTop: -2 }}>
@@ -81,7 +81,7 @@ export default function Home() {
               ) : (
                 <PressableScale onPress={() => router.push('/settings/salary')} accessibilityRole="link" style={{ paddingVertical: space.sm }}>
                   <Text variant="title3" style={{ color: hero.text, textDecorationLine: 'underline' }}>
-                    {tr({ ar: 'حدّد راتبك عشان نحسب', en: 'Set your salary to calculate' })}
+                    {tr({ ar: 'حدّد راتبك لنحسب', en: 'Set your salary to calculate' })}
                   </Text>
                 </PressableScale>
               )}
@@ -115,8 +115,8 @@ export default function Home() {
                 : s.remaining <= 0
                   ? tr({ ar: 'لا يبقى شيء حتى الراتب', en: 'Nothing left until payday' })
                   : s.todayAllowance === 0
-                    ? tr({ ar: 'صرفت حد اليوم كله · يتجدد 12 بالليل', en: "You've used today's limit · resets at midnight" })
-                    : tr({ ar: `من ${formatAmount(s.todayLimit, { decimals: 0 })} ر.س · يتجدد 12 بالليل`, en: `of SAR ${formatAmount(s.todayLimit, { decimals: 0 })} · resets at midnight` })}
+                    ? tr({ ar: 'صرفت حد اليوم كله · يتجدد 12 ليلًا', en: "You've used today's limit · resets at midnight" })
+                    : tr({ ar: `من ${formatAmount(s.todayLimit, { decimals: 0 })} ر.س · يتجدد 12 ليلًا`, en: `of SAR ${formatAmount(s.todayLimit, { decimals: 0 })} · resets at midnight` })}
             </Text>
           </Animated.View>
         </View>
@@ -137,10 +137,10 @@ export default function Home() {
           {m.upcoming.length > 0 && (
             <Animated.View entering={enter(4)}>
               <Row style={{ justifyContent: 'space-between', marginBottom: space.sm }}>
-                <Text variant="footnote" tone="secondary" accessibilityRole="header">{tr({ ar: 'الأقساط الجاية', en: 'Upcoming installments' })}</Text>
+                <Text variant="footnote" tone="secondary" accessibilityRole="header">{tr({ ar: 'الأقساط القادمة', en: 'Upcoming installments' })}</Text>
                 <PressableScale onPress={() => router.push('/debts')} hitSlop={10} accessibilityRole="link">
                   <Text variant="footnote" tone="accent" style={{ fontFamily: font.semibold }}>
-                    {tr({ ar: `${formatAmount(m.installmentsThisMonthH)} ر.س الشهر ده`, en: `SAR ${formatAmount(m.installmentsThisMonthH)} this month` })}
+                    {tr({ ar: `${formatAmount(m.installmentsThisMonthH)} ر.س هذا الشهر`, en: `SAR ${formatAmount(m.installmentsThisMonthH)} this month` })}
                   </Text>
                 </PressableScale>
               </Row>
@@ -244,9 +244,9 @@ export default function Home() {
             </Row>
             {m.recent.length === 0 ? (
               <View style={styles.empty}>
-                <Text variant="calloutStrong">{tr({ ar: 'مستنيين أول رسالة من بنكك', en: 'Waiting for the first message from your bank' })}</Text>
+                <Text variant="calloutStrong">{tr({ ar: 'بانتظار أول رسالة من بنكك', en: 'Waiting for the first message from your bank' })}</Text>
                 <Text variant="footnote" tone="secondary">
-                  {tr({ ar: 'أول ما تدفع بكارتك، العملية هتظهر هنا لوحدها. دفعت كاش؟ دوس +.', en: 'Pay with your card and it shows up here by itself. Paid cash? Tap +.' })}
+                  {tr({ ar: 'عندما تدفع ببطاقتك، ستظهر العملية هنا تلقائيًا. دفعت نقدًا؟ اضغط +.', en: 'Pay with your card and it shows up here by itself. Paid cash? Tap +.' })}
                 </Text>
               </View>
             ) : null}
@@ -281,23 +281,23 @@ function DemoTrigger() {
       const tx = R.getTransaction(db, r.transactionId)!;
       const acc = tx.accountId ? R.listAccounts(db).find((a) => a.id === tx.accountId) : null;
       showToast({
-        title: tr({ ar: `اتسجلت لوحدها · ${merchantLabel(tx)}`, en: `Logged automatically · ${merchantLabel(tx)}` }),
-        subtitle: `${tx.direction === 'out' ? '-' : '+'}${formatAmount(tx.amountSarH)} ${t('common.sar')}${r.bnpl === 'matched' ? tr({ ar: ' · اتطابق مع قسط', en: ' · matched an installment' }) : r.bnpl === 'question' ? tr({ ar: ' · محتاج رد', en: ' · needs an answer' }) : ''}`,
+        title: tr({ ar: `سُجّلت تلقائيًا · ${merchantLabel(tx)}`, en: `Logged automatically · ${merchantLabel(tx)}` }),
+        subtitle: `${tx.direction === 'out' ? '-' : '+'}${formatAmount(tx.amountSarH)} ${t('common.sar')}${r.bnpl === 'matched' ? tr({ ar: ' · مطابقة لقسط', en: ' · matched an installment' }) : r.bnpl === 'question' ? tr({ ar: ' · تحتاج إلى رد', en: ' · needs an answer' }) : ''}`,
         bank: (acc?.bank as BankCode) ?? null,
       });
     } else if (r.status === 'needs_review') {
-      showToast({ title: tr({ ar: 'رسالة مش واضحة', en: 'Unclear message' }), subtitle: tr({ ar: 'ضفناها في "محتاج رد"', en: 'Added to "Needs an answer"' }) });
+      showToast({ title: tr({ ar: 'رسالة غير واضحة', en: 'Unclear message' }), subtitle: tr({ ar: 'أضفناها إلى "تحتاج إلى رد"', en: 'Added to "Needs an answer"' }) });
     }
   };
   return (
-    <PressableScale onPress={send} style={styles.demo} accessibilityLabel={tr({ ar: 'جرّب: ابعت رسالة بنك تجريبية', en: 'Try: send a sample bank message' })}>
+    <PressableScale onPress={send} style={styles.demo} accessibilityLabel={tr({ ar: 'جرّب: أرسل رسالة بنك تجريبية', en: 'Try: send a sample bank message' })}>
       <View style={styles.demoIcon}>
         <Icon name="send" size={16} color={colors.accent} />
       </View>
       <Stack gap={0} style={{ flex: 1 }}>
-        <Text variant="calloutStrong">{tr({ ar: 'جرّب: ابعت رسالة بنك تجريبية', en: 'Try it: send a sample bank SMS' })}</Text>
+        <Text variant="calloutStrong">{tr({ ar: 'جرّب: أرسل رسالة بنك تجريبية', en: 'Try it: send a sample bank SMS' })}</Text>
         <Text variant="caption" tone="secondary">
-          {tr({ ar: 'شوف العملية بتتسجل وتتصنف لوحدها', en: 'Watch it get logged and categorized' })}
+          {tr({ ar: 'شاهد العملية تُسجَّل وتُصنَّف تلقائيًا', en: 'Watch it get logged and categorized' })}
         </Text>
       </Stack>
       <Icon name="chevron" size={18} color={colors.textSecondary} />
