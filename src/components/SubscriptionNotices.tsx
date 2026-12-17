@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 import { router } from 'expo-router';
-import { Text, Row, Stack, Chip } from '../design/ui';
+import { Text, Row, Stack, Chip, Button } from '../design/ui';
 import { Icon } from '../design/icons';
 import { colors, space, radius } from '../design/tokens';
 import { tr, dateLocale } from '../i18n';
@@ -49,41 +49,36 @@ export function SubscriptionNotices() {
 function TrialCard({ expiresAt, onClose }: { expiresAt: string; onClose: () => void }) {
   useEffect(() => track('trial_reminder_shown'), []);
   const day = new Date(expiresAt).toLocaleDateString(dateLocale(), { weekday: 'long', day: 'numeric', month: 'long' });
+  // What the trial already did (DESIGN.md: three stats on the day-5 card).
+  const since = new Date(new Date(expiresAt).getTime() - 7 * 86400_000).toISOString();
+  const stats = useQuery((db) => R.trialStats(db, since));
   return (
     <View style={styles.box} accessibilityRole="summary">
-      <Row gap={space.md} align="flex-start">
-        <Stack gap={space.xs} style={{ flex: 1 }}>
-          <Text variant="headline">{tr({ ar: `التجربة بتخلص ${day}`, en: `Your trial ends ${day}` })}</Text>
-          <Text variant="callout" tone="tertiary">
-            {tr({
-              ar: 'بعدها الاشتراك بيبدأ لوحده بالسعر اللي اخترته. لو مش عايز تكمّل، الغيه من المتجر قبلها.',
-              en: "After that the plan you chose starts automatically. If you don't want to continue, cancel in the store before then.",
-            })}
-          </Text>
-          <PressableScale onPress={() => router.push('/settings/subscription')} accessibilityRole="link" style={{ paddingVertical: space.xs }}>
-            <Text variant="calloutStrong" tone="accent">
-              {tr({ ar: 'تفاصيل الاشتراك', en: 'Subscription details' })}
-            </Text>
-          </PressableScale>
-        </Stack>
-        <PressableScale
-          onPress={onClose}
-          accessibilityLabel={tr({ ar: 'قفل', en: 'Close' })}
-          hitSlop={12}
-          style={styles.close}
-        >
-          <Icon name="close" size={16} color={colors.textSecondary} />
-        </PressableScale>
-      </Row>
+      <Stack gap={space.md}>
+        <Text variant="headline">{tr({ ar: `التجربة تنتهي ${day}`, en: `Your trial ends ${day}` })}</Text>
+        <Row gap={space.sm}>
+          {[
+            { n: stats.logged, ar: 'عملية سجّلناها', en: 'logged' },
+            { n: stats.matched, ar: 'قسط طابقناه', en: 'matched' },
+            { n: stats.reminders, ar: 'تذكير', en: 'reminders' },
+          ].map((x) => (
+            <Stack key={x.en} gap={0} style={styles.stat}>
+              <Text variant="numeral">{x.n}</Text>
+              <Text variant="caption" tone="secondary">{tr(x)}</Text>
+            </Stack>
+          ))}
+        </Row>
+        <Text variant="callout" tone="tertiary">
+          {tr({ ar: 'بعدها يبدأ الاشتراك تلقائيًا بالسعر الذي اخترته. إن لم ترغب في الاستمرار، ألغِه من المتجر قبل هذا الموعد.', en: "After that the plan you chose starts automatically. If you don't want to continue, cancel in the store before then." })}
+        </Text>
+        <Row gap={space.sm}>
+          <Button label={tr({ ar: 'تمام', en: 'OK' })} kind="secondary" style={{ flex: 1 }} onPress={onClose} />
+          <Button label={tr({ ar: 'إدارة الاشتراك', en: 'Manage' })} kind="secondary" style={{ flex: 1 }} onPress={() => router.push('/settings/subscription')} />
+        </Row>
+      </Stack>
     </View>
   );
 }
-
-const styles = StyleSheet.create({
-  box: { padding: space.lg, borderRadius: radius.xl, borderCurve: 'continuous', backgroundColor: colors.surfaceMuted },
-  alert: { backgroundColor: colors.alertSoft, borderWidth: 1, borderColor: colors.alertBorder },
-  close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginTop: -10, marginEnd: -10 },
-});
 
 const REASONS = [
   { id: 'price', ar: 'غالي', en: 'Too expensive' },
@@ -119,3 +114,10 @@ function CancelledCard({ until, onClose }: { until: string; onClose: () => void 
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  box: { padding: space.lg, borderRadius: radius.card, borderCurve: 'continuous', backgroundColor: colors.surfaceMuted },
+  alert: { backgroundColor: colors.dangerSoft, borderWidth: 1, borderColor: colors.dangerSoft },
+  stat: { flex: 1, padding: space.sm, borderRadius: radius.md, backgroundColor: colors.surface },
+  close: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginTop: -10, marginEnd: -10 },
+});

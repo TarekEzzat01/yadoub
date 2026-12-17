@@ -5,6 +5,12 @@ import type { Halalas } from './money';
  * country/currency from the message, compute the received amount at the day's rate.
  */
 
+/** Display label for a currency: Arabic symbol where common, else the ISO code. */
+export function currencyLabel(code: string, lang: 'ar' | 'en'): string {
+  if (lang !== 'ar') return code;
+  return ({ EGP: 'ج.م', SAR: 'ر.س', JOD: 'د.أ', AED: 'د.إ', SDG: 'ج.س', MAD: 'د.م', TND: 'د.ت' } as Record<string, string>)[code] ?? code;
+}
+
 export interface Country {
   code: string; // ISO 3166-1 alpha-2
   currency: string; // ISO 4217

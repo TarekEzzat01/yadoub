@@ -61,3 +61,17 @@ describe('B4: salary detection', () => {
     expect(looksLikeSalary({ amount: 800000, date: d('2027-01-01'), salaryDay: 30, salaryH: 800000 })).toBe(true); // across month end
   });
 });
+
+describe('B2: «تقدر تصرف اليوم X من Y»', () => {
+  const cycle = salaryCycle(d('2026-12-17'), 27, [d('2026-11-27')]); // 10 days left
+  const spend = (amount: number, at: Date) => ({ amount, kind: 'purchase' as const, direction: 'out' as const, occurredAt: at });
+  it('Y fixed from the morning, X = Y − spent today', () => {
+    const s = summarize({ today: new Date(2026, 11, 17, 18), salaryAmount: 300000, cycle, txs: [spend(5000, new Date(2026, 11, 17, 9))] });
+    expect(s.todayLimit).toBe(30000); // 3,000 left this morning ÷ 10 days
+    expect(s.todayAllowance).toBe(25000);
+  });
+  it('spent the whole day → 0, never negative', () => {
+    const s = summarize({ today: new Date(2026, 11, 17, 18), salaryAmount: 300000, cycle, txs: [spend(40000, new Date(2026, 11, 17, 9))] });
+    expect(s.todayAllowance).toBe(0);
+  });
+});

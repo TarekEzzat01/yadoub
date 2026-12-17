@@ -93,30 +93,18 @@ export const colors = {
   glass: ds.glass,
   shadow: 'rgba(21,25,28,0.06)',
   /** Category dots/tiles. Muted, so orange stays the only loud color. */
+  /**
+   * Category tiles/dots: one neutral tone (principle 3: orange means "look here"; charts use
+   * orange for the top / above-usual category and orange-muted for the rest). Income stays green.
+   */
   cat: {
-    groceries: '#3E8E6E',
-    dining: '#C46A3A',
-    delivery: '#B5703F',
-    transport: '#3F7F8C',
-    fuel: '#5A6FA8',
-    shopping: '#7563A6',
-    electronics: '#4F68A3',
-    health: '#3E8E78',
-    bills: '#45608C',
-    subscriptions: '#8E5E9C',
-    housing: '#5F666C',
-    residency: '#8C6A3F',
-    remittance: '#3E4449',
-    installments: '#3E4449',
-    education: '#4F68A3',
-    entertainment: '#B9703A',
-    travel: '#3F78A8',
-    fees: '#868E96',
-    cash: '#6A5BA0',
-    transfers: '#9AA1A7',
-    income: ds.positive,
-    other: '#868E96',
+    groceries: ds.muted2, dining: ds.muted2, delivery: ds.muted2, transport: ds.muted2, fuel: ds.muted2,
+    shopping: ds.muted2, electronics: ds.muted2, health: ds.muted2, bills: ds.muted2, subscriptions: ds.muted2,
+    housing: ds.muted2, residency: ds.muted2, remittance: ds.muted2, installments: ds.muted2, education: ds.muted2,
+    entertainment: ds.muted2, travel: ds.muted2, fees: ds.muted2, cash: ds.muted2, transfers: ds.muted2,
+    income: ds.positive, other: ds.muted2,
   },
+
   /** DESIGN.md §7: initials tiles, neutral (no brand colors, no logos). */
   brand: {
     tabby: { bg: ds.lineSoft, fg: ds.muted2 },

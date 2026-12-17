@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Text, Row, Stack, BankBadge, Money } from '../../design/ui';
 import { Icon } from '../../design/icons';
-import { colors, space, radius, hero, font, minTouch } from '../../design/tokens';
+import { colors, space, radius, hero, font, minTouch, walletGradient } from '../../design/tokens';
 import { duration, stagger } from '../../design/motion';
 import { t, tr, dateLocale } from '../../i18n';
 import { formatAmount } from '../../core/money';
@@ -108,6 +108,16 @@ export default function Home() {
                 {t('common.sar')}
               </Text>
             </Row>
+            {/* DESIGN.md TodayAllowance: «X ر.س من Y · يتجدد 12 بالليل», never negative. */}
+            <Text variant="caption" tone="secondary" style={{ marginTop: space.xs, paddingHorizontal: space.sm }}>
+              {!s.hasIncome
+                ? ''
+                : s.remaining <= 0
+                  ? tr({ ar: 'لا يبقى شيء حتى الراتب', en: 'Nothing left until payday' })
+                  : s.todayAllowance === 0
+                    ? tr({ ar: 'صرفت حد اليوم كله · يتجدد 12 بالليل', en: "You've used today's limit · resets at midnight" })
+                    : tr({ ar: `من ${formatAmount(s.todayLimit, { decimals: 0 })} ر.س · يتجدد 12 بالليل`, en: `of SAR ${formatAmount(s.todayLimit, { decimals: 0 })} · resets at midnight` })}
+            </Text>
           </Animated.View>
         </View>
 
@@ -127,7 +137,7 @@ export default function Home() {
           {m.upcoming.length > 0 && (
             <Animated.View entering={enter(4)}>
               <Row style={{ justifyContent: 'space-between', marginBottom: space.sm }}>
-                <Text variant="headline">{tr({ ar: 'الأقساط الجاية', en: 'Upcoming installments' })}</Text>
+                <Text variant="footnote" tone="secondary" accessibilityRole="header">{tr({ ar: 'الأقساط الجاية', en: 'Upcoming installments' })}</Text>
                 <PressableScale onPress={() => router.push('/debts')} hitSlop={10} accessibilityRole="link">
                   <Text variant="footnote" tone="accent" style={{ fontFamily: font.semibold }}>
                     {tr({ ar: `${formatAmount(m.installmentsThisMonthH)} ر.س الشهر ده`, en: `SAR ${formatAmount(m.installmentsThisMonthH)} this month` })}
@@ -170,7 +180,7 @@ export default function Home() {
           {/* ── Wallet ── */}
           <Animated.View entering={enter(5)}>
             <Row style={{ justifyContent: 'space-between', marginBottom: space.sm }}>
-              <Text variant="headline">{t('home.cards')}</Text>
+              <Text variant="footnote" tone="secondary" accessibilityRole="header">{t('home.cards')}</Text>
               <PressableScale onPress={() => router.push('/settings/banks')} hitSlop={10} accessibilityRole="link">
                 <Text variant="footnote" tone="accent" style={{ fontFamily: font.semibold }}>
                   {t('home.addBank')}
@@ -181,7 +191,7 @@ export default function Home() {
               {m.accounts.map((a) => {
                 const b = BANKS[a.bank as BankCode];
                 return (
-                  <PressableScale key={a.id} style={[styles.bankCard, { backgroundColor: b.hue }]} accessibilityLabel={`${b.nameAr} ${a.last4 ?? ''}`}>
+                  <PressableScale key={a.id} style={[styles.bankCard, { backgroundColor: walletGradient(a.bank)[0] }]} accessibilityLabel={`${b.nameAr} ${a.last4 ?? ''}`}>
                     <View style={styles.bankGloss} />
                     <Row style={{ justifyContent: 'space-between' }}>
                       <Text variant="calloutStrong" tone="onAccent">
@@ -219,7 +229,7 @@ export default function Home() {
           {/* ── Recent ── */}
           <Animated.View entering={enter(6)}>
             <Row style={{ justifyContent: 'space-between' }}>
-              <Text variant="headline">{t('home.recent')}</Text>
+              <Text variant="footnote" tone="secondary" accessibilityRole="header">{t('home.recent')}</Text>
               <PressableScale onPress={() => router.push('/transactions')} hitSlop={10} accessibilityRole="link">
                 <Text variant="footnote" tone="accent" style={{ fontFamily: font.semibold }}>
                   {t('common.seeAll')}

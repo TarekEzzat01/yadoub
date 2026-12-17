@@ -20,7 +20,7 @@ export function ReviewDeck({ cards, total }: { cards: ReviewCard[]; total: numbe
   return (
     <View>
       <Row style={{ justifyContent: 'space-between', marginBottom: space.sm }}>
-        <Text variant="headline">{t('home.needsAnswer')}</Text>
+        <Text variant="footnote" tone="secondary" accessibilityRole="header">{t('home.needsAnswer')}</Text>
         {total > 1 ? (
           <PressableScale onPress={() => router.push('/needs-answer')} accessibilityRole="link" style={styles.count} hitSlop={12}>
             <Text variant="micro" tone="alertInk">

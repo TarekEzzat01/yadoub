@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import { Text, Money, Stack, BankBadge } from '../design/ui';
+import { Text, Money, Stack, BankBadge, Logo } from '../design/ui';
 import { Icon } from '../design/icons';
 import { colors, radius, space } from '../design/tokens';
 import { CATEGORY_BY_KEY, MERCHANTS } from '../core/categorize';
@@ -10,6 +10,14 @@ import type { Transaction, Account } from '../data/schema';
 import type { BankCode } from '../core/types';
 
 const MERCHANT_BY_KEY = new Map(MERCHANTS.map((m) => [m.key, m]));
+
+/** Initials for the logo tile: first letter of the first two words (Arabic or Latin). */
+export function initialsOf(name: string): string {
+  const words = name.replace(/[^\p{L}\p{N}\s]/gu, ' ').trim().split(/\s+/).filter(Boolean);
+  if (!words.length) return '·';
+  const first = words[0].replace(/^ال(?=\p{L}{2,})/u, '');
+  return (words.length > 1 && /^[A-Za-z]/.test(first) ? first[0] + words[1][0] : first.slice(0, /^[A-Za-z]/.test(first) ? 2 : 1)).toUpperCase();
+}
 
 export function categoryColor(key: string): string {
   const cat = CATEGORY_BY_KEY[key] ?? CATEGORY_BY_KEY.other;
@@ -68,13 +76,7 @@ export const TxRow = memo(function TxRow({
 
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title}، ${meta}`} style={({ pressed }) => [styles.row, showBorder && styles.border, pressed && { opacity: 0.7 }]}>
-      {provider ? (
-        <BankBadge bank={provider} size={40} />
-      ) : (
-        <View style={[styles.icon, { backgroundColor: color + '1A' }]}>
-          <Icon name={cat.icon} size={20} color={color} />
-        </View>
-      )}
+      {provider ? <BankBadge bank={provider} size={40} /> : <Logo label={title} initials={initialsOf(title)} size={40} />}
       <Stack gap={0} style={{ flex: 1 }}>
         <Text variant="calloutStrong" numberOfLines={1}>
           {title}
@@ -83,7 +85,8 @@ export const TxRow = memo(function TxRow({
           {tx.needsReview ? `${t('home.needsAnswer')} · ${meta}` : meta}
         </Text>
       </Stack>
-      <Money halalas={tx.amountSarH} signed={tx.direction} variant="calloutStrong" unit="none" tone={tx.direction === 'in' ? 'accent' : 'primary'} />
+      {/* DESIGN.md: amount ltr, weight 300; green only for money in. */}
+      <Money halalas={tx.amountSarH} signed={tx.direction} variant="numeralRow" unit="none" tone={tx.direction === 'in' ? 'positive' : 'primary'} />
     </Pressable>
   );
 });

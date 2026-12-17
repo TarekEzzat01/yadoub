@@ -567,6 +567,14 @@ export function lastCaptureAt(db: Db): Date | null {
 export function lastCapture(db: Db): s.RawMessage | undefined {
   return db.select().from(s.rawMessages).where(sql`${s.rawMessages.source} != 'manual_test'`).orderBy(desc(s.rawMessages.receivedAt)).limit(1).get();
 }
+/** Day-5 trial card: what the app did during the trial. */
+export function trialStats(db: Db, sinceIso: string) {
+  const logged = countAutoCapturedSince(db, sinceIso);
+  const matched = Number(db.select({ n: sql<number>`count(*)` }).from(s.installments).where(and(eq(s.installments.status, 'paid'), gte(s.installments.paidAt, sinceIso), sql`${s.installments.transactionId} is not null`)).get()!.n);
+  const reminders = Number(db.select({ n: sql<number>`count(*)` }).from(s.installments).where(and(eq(s.installments.status, 'scheduled'), gte(s.installments.dueDate, sinceIso.slice(0, 10)))).get()!.n);
+  return { logged: Number(logged), matched, reminders };
+}
+
 export function countCapturesSince(db: Db, sinceIso: string): number {
   return Number(db.select({ n: sql<number>`count(*)` }).from(s.rawMessages).where(and(sql`${s.rawMessages.source} != 'manual_test'`, gte(s.rawMessages.receivedAt, sinceIso))).get()!.n);
 }

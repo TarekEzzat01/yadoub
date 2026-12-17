@@ -105,7 +105,7 @@ export default function Insights() {
                   </Text>
                 </Row>
                 <View style={styles.track}>
-                  <Animated.View entering={FadeIn.delay(120 + i * 40).duration(duration.slow)} style={{ width: `${(Math.max(0, c.amount) / max) * 100}%`, height: 8, borderRadius: 4, backgroundColor: col }} />
+                  <Animated.View entering={FadeIn.delay(120 + i * 40).duration(duration.slow)} style={{ width: `${(Math.max(0, c.amount) / max) * 100}%`, height: 8, borderRadius: 4, backgroundColor: i === 0 || up ? colors.accentBright : colors.accentMuted }} />
                   {c.before > 0 ? <View style={[styles.prevTick, { left: undefined, start: `${(c.before / max) * 100}%` }]} /> : null}
                 </View>
               </PressableScale>

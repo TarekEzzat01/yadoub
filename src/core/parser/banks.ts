@@ -6,6 +6,8 @@ export interface BankInfo {
   nameEn: string;
   /** Letters shown instead of a real logo. */
   mark: string;
+  /** Arabic initials for the logo tile (DESIGN.md §7). */
+  markAr: string;
   /** Approximate brand hue — used only for the letter badge. */
   hue: string;
   /** SMS sender IDs / notification titles (lowercased, spaces removed). */
@@ -22,6 +24,7 @@ export const BANKS: Record<BankCode, BankInfo> = {
     nameAr: 'الراجحي',
     nameEn: 'Al Rajhi',
     mark: 'ARB',
+    markAr: 'رج',
     hue: '#1F3C88',
     senders: ['alrajhibank', 'alrajhi', 'الراجحي'],
     androidPackages: ['com.alrajhiretailapp'],
@@ -32,6 +35,7 @@ export const BANKS: Record<BankCode, BankInfo> = {
     nameAr: 'الأهلي',
     nameEn: 'SNB',
     mark: 'SNB',
+    markAr: 'أه',
     hue: '#00754A',
     senders: ['snb-alahli', 'snb', 'alahli', 'ncb', 'الأهلي', 'الاهلي'],
     androidPackages: ['com.alahli.mobile.android', 'com.snb.alahlimobile'],
@@ -42,6 +46,7 @@ export const BANKS: Record<BankCode, BankInfo> = {
     nameAr: 'الرياض',
     nameEn: 'Riyad Bank',
     mark: 'RB',
+    markAr: 'رض',
     hue: '#0D4F8B',
     senders: ['riyadbank', 'riyad', 'بنكالرياض'],
     androidPackages: ['com.riyadbank.mobile'],
@@ -52,6 +57,7 @@ export const BANKS: Record<BankCode, BankInfo> = {
     nameAr: 'stc bank',
     nameEn: 'stc bank',
     mark: 'stc',
+    markAr: 'إس',
     hue: '#4F008C',
     senders: ['stcbank', 'stcpay', 'stc bank'],
     androidPackages: ['com.stc.pay', 'sa.com.stcbank'],
@@ -62,6 +68,7 @@ export const BANKS: Record<BankCode, BankInfo> = {
     nameAr: 'الإنماء',
     nameEn: 'Alinma',
     mark: 'ALN',
+    markAr: 'إن',
     hue: '#7A5A2B',
     senders: ['alinma', 'alinmabank', 'الإنماء', 'الانماء'],
     androidPackages: ['com.alinma.retail.mobile'],
@@ -72,6 +79,7 @@ export const BANKS: Record<BankCode, BankInfo> = {
     nameAr: 'البلاد',
     nameEn: 'Bank Albilad',
     mark: 'BLD',
+    markAr: 'بل',
     hue: '#C8102E',
     senders: ['bankalbilad', 'albilad', 'البلاد'],
     androidPackages: ['sa.com.bankalbilad.mobile'],
@@ -82,6 +90,7 @@ export const BANKS: Record<BankCode, BankInfo> = {
     nameAr: 'العربي',
     nameEn: 'ANB',
     mark: 'ANB',
+    markAr: 'عر',
     hue: '#00843D',
     senders: ['anb', 'arabnationalbank', 'العربي'],
     androidPackages: ['com.anb.mobile'],
@@ -92,6 +101,7 @@ export const BANKS: Record<BankCode, BankInfo> = {
     nameAr: 'ساب',
     nameEn: 'SAB',
     mark: 'SAB',
+    markAr: 'سا',
     hue: '#DB0011',
     senders: ['sab', 'sabb', 'ساب'],
     androidPackages: ['com.sabb.mobile'],
@@ -102,6 +112,7 @@ export const BANKS: Record<BankCode, BankInfo> = {
     nameAr: 'تابي',
     nameEn: 'tabby',
     mark: 'tabby',
+    markAr: 'تب',
     hue: '#3BFFC1',
     senders: ['tabby'],
     androidPackages: ['ai.tabby.android'],
@@ -112,6 +123,7 @@ export const BANKS: Record<BankCode, BankInfo> = {
     nameAr: 'تمارا',
     nameEn: 'tamara',
     mark: 'tmr',
+    markAr: 'تم',
     hue: '#FFB3C1',
     senders: ['tamara'],
     androidPackages: ['co.tamara.app'],

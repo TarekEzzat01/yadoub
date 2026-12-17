@@ -4,9 +4,9 @@ import { colors, ds, radius, space, layout, type as typeScale, minTouch, font, t
 import { formatAmount } from '../core/money';
 import { BANKS } from '../core/parser/banks';
 import type { BankCode } from '../core/types';
-import { t } from '../i18n';
+import { t, getLang } from '../i18n';
 
-type Tone = 'primary' | 'secondary' | 'tertiary' | 'accent' | 'alert' | 'alertInk' | 'onAccent';
+type Tone = 'primary' | 'secondary' | 'tertiary' | 'accent' | 'alert' | 'alertInk' | 'onAccent' | 'positive' | 'danger';
 const toneColor: Record<Tone, string> = {
   primary: colors.text,
   secondary: colors.textSecondary,
@@ -15,6 +15,8 @@ const toneColor: Record<Tone, string> = {
   alert: colors.alert,
   alertInk: colors.alertInk,
   onAccent: colors.onAccent,
+  positive: colors.positive,
+  danger: colors.danger,
 };
 
 export function Text({ variant = 'body', tone = 'primary', style, ...rest }: TextProps & { variant?: TypeVariant; tone?: Tone }) {
@@ -135,7 +137,7 @@ export function Logo({ label, initials, size = 40, source }: { label: string; in
 /** A bank / Tabby / Tamara as an initials logo. */
 export function BankBadge({ bank, size = 40 }: { bank: BankCode; size?: number }) {
   const b = BANKS[bank];
-  return <Logo label={b.nameAr} initials={b.mark} size={size} />;
+  return <Logo label={b.nameAr} initials={getLang() === 'ar' ? b.markAr : b.mark} size={size} />;
 }
 
 export function Divider() {
@@ -145,7 +147,8 @@ export function Divider() {
 export function SectionHeader({ title, action, onAction }: { title: string; action?: string; onAction?: () => void }) {
   return (
     <Row style={{ justifyContent: 'space-between' }}>
-      <Text variant="headline" accessibilityRole="header">
+      {/* DESIGN.md §2: section label 13px muted; action in orange-text. */}
+      <Text variant="footnote" tone="secondary" accessibilityRole="header">
         {title}
       </Text>
       {action ? (

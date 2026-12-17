@@ -3,7 +3,7 @@ import { Text, Row, Stack } from '../design/ui';
 import { colors, space, radius } from '../design/tokens';
 import { tr, dateLocale } from '../i18n';
 import { formatAmount } from '../core/money';
-import { COUNTRY_BY_CODE } from '../core/remittance';
+import { COUNTRY_BY_CODE, currencyLabel } from '../core/remittance';
 import { useQuery } from '../data/store';
 import { externalTransfersModel } from '../data/selectors';
 
@@ -13,7 +13,7 @@ export function ExternalTransfers() {
   if (!m.visible) return null;
   return (
     <View style={{ gap: space.sm }}>
-      <Text variant="headline">{tr({ ar: 'حوالات خارجية', en: 'External transfers' })}</Text>
+      <Text variant="footnote" tone="secondary" accessibilityRole="header">{tr({ ar: 'حوالات خارجية', en: 'External transfers' })}</Text>
       <Row gap={space.md}>
         <Stack gap={0} style={styles.stat}>
           <Text variant="caption" tone="secondary">{tr({ ar: 'الشهر ده', en: 'This month' })}</Text>
@@ -35,7 +35,7 @@ export function ExternalTransfers() {
             <Text variant="footnote" tone="secondary">
               {i.foreignMinor !== null && i.currency
                 ? tr({
-                    ar: `يوصل ${formatAmount(i.foreignMinor, { decimals: 0 })} ${i.currency} · سعر تقريبي · ${new Date(i.rateDate ?? i.tx.occurredAt).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' })}`,
+                    ar: `يصل ${formatAmount(i.foreignMinor, { decimals: 0 })} ${currencyLabel(i.currency, 'ar')} · سعر تقريبي · ${new Date(i.rateDate ?? i.tx.occurredAt).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' })}`,
                     en: `Arrives ${formatAmount(i.foreignMinor, { decimals: 0 })} ${i.currency} · approx. rate · ${new Date(i.rateDate ?? i.tx.occurredAt).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short' })}`,
                   })
                 : tr({ ar: 'المبلغ بعملة البلد: —', en: 'Amount in local currency: —' })}

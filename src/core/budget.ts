@@ -90,7 +90,11 @@ export interface BudgetSummary {
   spent: Halalas;
   committed: Halalas;
   remaining: Halalas;
+  /** B2: what is left to spend today (X in «X من Y»). Never negative. */
   todayAllowance: Halalas;
+  /** Today's limit (Y): what was left at the start of today ÷ days to payday, whole riyals. */
+  todayLimit: Halalas;
+  spentToday: Halalas;
   daysLeft: number;
   /** 0..1 share of income used (spent + committed). */
   used: number;
@@ -116,10 +120,19 @@ export function summarize(params: {
 
   let spent = 0;
   let salaryIn = 0;
+  let spentToday = 0;
+  const dayStart = startOfDay(today);
   for (const tx of txs) {
     if (!inCycle(tx.occurredAt)) continue;
-    if (tx.direction === 'out' && SPEND_KINDS.has(tx.kind)) spent += tx.amount;
-    if (tx.direction === 'in' && tx.kind === 'refund') spent -= tx.amount;
+    const isToday = tx.occurredAt >= dayStart;
+    if (tx.direction === 'out' && SPEND_KINDS.has(tx.kind)) {
+      spent += tx.amount;
+      if (isToday) spentToday += tx.amount;
+    }
+    if (tx.direction === 'in' && tx.kind === 'refund') {
+      spent -= tx.amount;
+      if (isToday) spentToday -= tx.amount;
+    }
     if (tx.direction === 'in' && tx.kind === 'salary') salaryIn += tx.amount;
   }
   spent = Math.max(0, spent);
@@ -136,7 +149,7 @@ export function summarize(params: {
     spent,
     committed,
     remaining,
-    todayAllowance: Math.max(0, Math.floor(remaining / dl / 100) * 100),
+    ...today_(raw, Math.max(0, spentToday), dl),
     daysLeft: dl,
     used: income > 0 ? Math.min(1, (spent + committed) / income) : 0,
     hasIncome: income > 0,
@@ -144,6 +157,13 @@ export function summarize(params: {
     estimated: cycle.estimated && salaryIn === 0,
     salaryLateDays: cycle.salaryLateDays,
   };
+}
+
+/** Y is fixed for the day (from what was left this morning); X = Y − spent today. Recomputed after each transaction and at midnight (AC7.6). */
+function today_(rawRemaining: Halalas, spentToday: Halalas, days: number) {
+  const atMorning = Math.max(0, rawRemaining + spentToday);
+  const limit = Math.floor(atMorning / days / 100) * 100;
+  return { todayLimit: limit, spentToday, todayAllowance: Math.max(0, limit - spentToday) };
 }
 
 function startOfDay(d: Date) {
