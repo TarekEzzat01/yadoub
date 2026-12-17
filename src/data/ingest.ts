@@ -9,6 +9,7 @@ import { fromSar } from '../core/money';
 import type { ParsedTx, BankCode } from '../core/types';
 import type { LlmClassifier } from '../services/llm/types';
 import { LLM_MIN_CONFIDENCE, LLM_REVIEW_BELOW } from '../config';
+import { reportFeatureError, reportParseFailure, withFeature } from '../core/featureMonitor';
 import * as R from './repo';
 import { eq } from 'drizzle-orm';
 import { remittances, rawMessages } from './schema';
@@ -50,7 +51,9 @@ export async function ingestMessage(db: Db, msg: IncomingMessage, opts: IngestOp
 
 async function processRaw(db: Db, rawId: string, msg: IncomingMessage, opts: IngestOptions, now: Date): Promise<IngestOutcome> {
   const bankHint: BankCode | null = bankFromPackage(msg.pkg);
-  const parsed = parseMessage({ body: msg.body, sender: msg.sender, bankHint, receivedAt: msg.receivedAt });
+  const parsed = withFeature({ feature: 'CAP3', bank: bankHint ?? undefined }, () =>
+    parseMessage({ body: msg.body, sender: msg.sender, bankHint, receivedAt: msg.receivedAt }),
+  );
 
   if (parsed.status === 'ignored') {
     R.setRawStatus(db, rawId, 'ignored', null, parsed.reason);
@@ -73,14 +76,16 @@ async function processRaw(db: Db, rawId: string, msg: IncomingMessage, opts: Ing
             llmCategory = r.category;
             source = 'llm';
           }
-        } catch {
+        } catch (e) {
           // network/LLM failure → fall through to a review card
+          reportFeatureError(e, { feature: 'classify', bank: parsed.bank ?? undefined });
         }
       }
     }
     if (!tx) {
       const amb = parsed as Extract<typeof parsed, { status: 'ambiguous' }>;
       R.setRawStatus(db, rawId, 'ambiguous', null, amb.reason);
+      reportParseFailure({ feature: 'CAP3', bank: amb.bank ?? undefined, reason: amb.reason });
       const cardId = R.addReviewCard(db, 'unknown_tx', rawId, { amountH: amb.amount ?? null, bank: amb.bank }, now);
       return { status: 'needs_review', cardId };
     }
@@ -206,7 +211,7 @@ async function processRaw(db: Db, rawId: string, msg: IncomingMessage, opts: Ing
         bnplOutcome = 'refund';
       }
     } else {
-      const m = matchPayment({ provider: tx.bnpl, amountH: amountSarH, date }, plans);
+      const m = withFeature({ feature: 'D3' }, () => matchPayment({ provider: tx.bnpl!, amountH: amountSarH, date }, plans));
       if (m.type === 'installment' || m.type === 'early_payoff') {
         const plan = plans.find((p) => p.id === m.planId)!;
         R.savePlan(db, applyMatch(plan, m, txId, date));

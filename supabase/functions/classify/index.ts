@@ -2,11 +2,14 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.120.0';
 import { AnthropicProvider, type LlmProvider } from '../_shared/llm.ts';
 import { looksSensitive, json } from '../_shared/guard.ts';
+import { report, withSentry } from '../_shared/sentry.ts';
 
 const DAILY_LIMIT = Number(Deno.env.get('LLM_DAILY_LIMIT') ?? '50');
 const provider: LlmProvider = new AnthropicProvider();
 
-Deno.serve(async (req) => {
+const TAGS = { feature: 'classify', fn: 'classify' };
+
+Deno.serve(withSentry(TAGS, async (req) => {
   if (req.method !== 'POST') return json({ error: 'method' }, 405);
   const auth = req.headers.get('Authorization') ?? '';
   const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
@@ -36,6 +39,7 @@ Deno.serve(async (req) => {
   } catch (e) {
     // Log the error class only — never the text.
     console.error('classify_failed', (e as Error)?.name ?? 'Error');
+    await report(e, TAGS);
     return json({ result: null }, 200);
   }
-});
+}));

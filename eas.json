@@ -11,6 +11,11 @@
       "channel": "development",
       "ios": {
         "simulator": false
+      },
+      "env": {
+        "EXPO_PUBLIC_APP_ENV": "development",
+        "SENTRY_ORG": "tarkit-cm",
+        "SENTRY_PROJECT": "yadoub-mobile"
       }
     },
     "preview": {
@@ -19,6 +24,11 @@
       "channel": "preview",
       "android": {
         "buildType": "apk"
+      },
+      "env": {
+        "EXPO_PUBLIC_APP_ENV": "preview",
+        "SENTRY_ORG": "tarkit-cm",
+        "SENTRY_PROJECT": "yadoub-mobile"
       }
     },
     "production": {
@@ -27,6 +37,11 @@
       "autoIncrement": true,
       "android": {
         "buildType": "app-bundle"
+      },
+      "env": {
+        "EXPO_PUBLIC_APP_ENV": "production",
+        "SENTRY_ORG": "tarkit-cm",
+        "SENTRY_PROJECT": "yadoub-mobile"
       }
     }
   },

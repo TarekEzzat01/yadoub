@@ -74,10 +74,40 @@ export function scrubEvent<E extends Frameless>(event: E): E {
   delete e.request;
   delete e.user;
   if (e.contexts) {
-    const { os, device, app, runtime } = e.contexts as Record<string, unknown>;
-    e.contexts = { os, device, app, runtime };
+    const { os, device, app, runtime, trace } = e.contexts as Record<string, unknown>;
+    e.contexts = { os, device, app, runtime, trace };
   }
+  if (e.tags) e.tags = keepTags(e.tags);
   return e;
+}
+
+/** Our own tags are IDs only; anything else that looks user-made is dropped. */
+const OWN_TAGS = new Set(['feature', 'journey', 'bank', 'parse_reason']);
+function keepTags(tags: Record<string, unknown>): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(tags)) {
+    if (OWN_TAGS.has(k)) {
+      if (typeof v === 'string' && /^[\w.-]{1,40}$/.test(v)) out[k] = v;
+    } else if (typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean') {
+      out[k] = typeof v === 'string' ? scrubText(v) : v; // SDK tags (os, device, release…)
+    }
+  }
+  return out;
+}
+
+type Span = { description?: string; op?: string; data?: unknown };
+type Txn = Frameless & { transaction?: string; spans?: Span[] };
+
+/** Sentry beforeSendTransaction: timings and route names only. URLs lose their query, span data is dropped. */
+export function scrubTransaction<T extends Txn>(event: T): T {
+  const e = scrubEvent(event);
+  if (e.transaction) e.transaction = scrubUrl(e.transaction);
+  if (e.spans) e.spans = e.spans.map((sp) => ({ ...sp, description: sp.description ? scrubUrl(sp.description) : sp.description, data: undefined }));
+  return e;
+}
+
+function scrubUrl(s: string): string {
+  return scrubText(s.replace(/[?#].*$/, ''));
 }
 
 /** Only navigation and app lifecycle crumbs survive, without data; console/http/touch crumbs are dropped. */

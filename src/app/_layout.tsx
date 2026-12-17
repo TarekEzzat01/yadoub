@@ -28,7 +28,7 @@ import { retryPendingServerDelete } from '../services/wipe';
 import { useNotificationSync } from '../services/notifications/useNotificationSync';
 import { AppLock } from '../components/AppLock';
 import { track } from '../services/analytics';
-import { initMonitoring } from '../services/monitoring';
+import { initMonitoring, wrapRoot } from '../services/monitoring';
 
 const DEMO = process.env.EXPO_PUBLIC_DEMO === '1';
 initMonitoring();
@@ -121,7 +121,7 @@ function AppStack() {
   );
 }
 
-export default function RootLayout() {
+function RootLayout() {
   // DESIGN.md: one font everywhere — Alexandria.
   const [loaded] = useFonts({
     Alexandria_200ExtraLight,
@@ -160,3 +160,5 @@ export default function RootLayout() {
     </GestureHandlerRootView>
   );
 }
+
+export default wrapRoot(RootLayout);

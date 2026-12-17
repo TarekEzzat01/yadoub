@@ -214,3 +214,27 @@
 - **كروت البنوك:** محايدة، وده قرار نهائي (`walletMode='neutral'`).
 - **الموقع والدعم:** `SITE_URL` و`SUPPORT_EMAIL` في `config.ts` بس. القيمة المؤقتة `yadob.io`، لحد ما شات الدومين يأكد الإملاء.
 - **إصلاح اختبار:** `wipe.test.ts` كان واقف من M8، لأن `analytics` بيستورد posthog والـ Jest مش متجهّز له. اتعمله mock. من هنا ورايح التحقق بيشوف عدد الـ suites مش عدد الـ tests بس.
+
+## D-034 — ربط Sentry بالتطبيق والسيرفر (طلب شات User Experience بموافقة طارق)
+- **التطبيق:** `@sentry/react-native` موجود من M8. اتضاف:
+  - الـ Expo plugin، و`getSentryExpoConfig` في metro.
+  - `environment` من `EXPO_PUBLIC_APP_ENV` في `eas.json`. الـ release والـ dist بييجوا تلقائي من نسخة التطبيق ورقم الـ build.
+  - traces وprofiling: 1.0 في التطوير، و0.1 في الإنتاج. `Sentry.wrap` على الـ root عشان crash-free sessions.
+- **اسم الوظيفة:** `src/core/featureMonitor.ts` بيبعت `feature` و`journey` و`bank` كـ tags، من غير ما الـ core يستورد Sentry. اتربط بـ:
+  - `CAP3`: قراءة الرسالة.
+  - `D3`: مطابقة القسط.
+  - `classify`: الذكاء الاصطناعي.
+- **تنبيه تغيير شكل رسايل البنك:** أي رسالة بنك ماتتقريش بتطلع `parse_failed` بـ fingerprint لكل بنك. لو العدد زاد فجأة عند بنك واحد، يبقى غيّر شكل رسايله.
+- **الخصوصية:**
+  - الـ tags بتاعتنا لازم تبقى IDs قصيرة، وأي قيمة تانية بتتشال.
+  - الـ transactions بتتبعت من غير query string ولا span data.
+  - نفس `scrubEvent` القديم شغال على كل حاجة.
+- **السيرفر:** `_shared/sentry.ts` (`@sentry/deno` 11.24.0):
+  - `withSentry` على الـ 4 functions، و`report` في نقط الفشل.
+  - بيتبعت اسم نوع الخطأ والـ stack بس: لا body، ولا نص، ولا رد الـ AI، ولا user.
+  - check-in `fx-daily` مع كل تحديث للأسعار.
+- **ماتعملش:**
+  - **Session Replay:** متأجل. حتى مع إخفاء النصوص والصور، ده تسجيل للشاشة، والبريف بيقول «events بس». محتاج قرار طارق ويتكتب في PRIVACY.md.
+  - **Uptime وAlerts:** بتتعمل من لوحة Sentry، ومحتاجة حساب طارق.
+  - **Cron حقيقي لسعر الصرف:** الـ fx بيتحدث لما التطبيق يطلبه. لو مفيش مستخدمين في يوم، الـ monitor هيطلّع تنبيه غلط. الحل pg_cron، وده بعد الإطلاق.
+  - **الـ deploy واختبار الخطأين:** مستنيين موافقة طارق، و`SENTRY_DSN` في Supabase، و`SENTRY_AUTH_TOKEN` في EAS.
